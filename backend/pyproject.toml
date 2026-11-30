@@ -23,10 +23,10 @@ dependencies = [
     "httpcore2>=2.10.0",
     "pyasn1>=0.6.5",
     "alembic==1.20.1",
-    "reportlab==5.1.0",
+    "reportlab==5.1.2",
     "Pillow==13.0.0",
     "mutagen==1.48.1",
-    "pypdf==7.1.1",
+    "pypdf==7.2.0",
 ]
 
 [tool.ruff]
