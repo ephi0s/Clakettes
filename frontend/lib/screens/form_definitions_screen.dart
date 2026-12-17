@@ -60,11 +60,13 @@ class _FormDefinitionsScreenState extends State<FormDefinitionsScreen> {
     final titleCtl = TextEditingController();
     final descCtl = TextEditingController();
     String selectedType = FormType.festivalRegistration;
-    final result = await showDialog<Map<String, dynamic>>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          title: Text(l10n.newForm),
+    Map<String, dynamic>? result;
+    try {
+      result = await showDialog<Map<String, dynamic>>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, setDialogState) => AlertDialog(
+            title: Text(l10n.newForm),
           content: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               SemanticTextField(controller: titleCtl, label: l10n.titleRequired, semanticLabel: l10n.formTitle, helperText: l10n.formTitle),
@@ -96,13 +98,17 @@ class _FormDefinitionsScreenState extends State<FormDefinitionsScreen> {
           ],
         ),
       ),
-    );
+      );
+    } finally {
+      titleCtl.dispose();
+      descCtl.dispose();
+    }
     if (result == null) return;
     try {
       final form = await api.createForm(result);
       if (mounted) _openFormDetail(form);
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorFor(e)), behavior: SnackBarBehavior.floating));
+      if (mounted) showAppSnack(context, l10n.errorFor(e));
     }
   }
 
@@ -122,8 +128,14 @@ class _FormDefinitionsScreenState extends State<FormDefinitionsScreen> {
     if (form.id == null) return;
     final confirm = await showConfirmDialog(context, title: l10n.deleteForm, message: l10n.deleteFormMessage(form.title));
     if (confirm == true) {
-      await api.deleteForm(form.id!);
-      _loadData();
+      try {
+        await api.deleteForm(form.id!);
+        _loadData();
+      } catch (e) {
+        if (mounted) {
+          showAppSnack(context, l10n.errorFor(e));
+        }
+      }
     }
   }
 
@@ -133,14 +145,11 @@ class _FormDefinitionsScreenState extends State<FormDefinitionsScreen> {
     try {
       final cloned = await api.cloneForm(form.id!);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(l10n.translate('cloneFormMessage').replaceFirst('{title}', cloned.title)),
-          behavior: SnackBarBehavior.floating,
-        ));
+        showAppSnack(context, l10n.translate('cloneFormMessage').replaceFirst('{title}', cloned.title));
         _loadData();
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorFor(e)), behavior: SnackBarBehavior.floating));
+      if (mounted) showAppSnack(context, l10n.errorFor(e));
     }
   }
 

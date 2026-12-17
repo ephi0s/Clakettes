@@ -165,9 +165,7 @@ class _DavSubscriptionSectionState extends State<DavSubscriptionSection> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
-    );
+    showAppSnack(context, message);
   }
 
   @override

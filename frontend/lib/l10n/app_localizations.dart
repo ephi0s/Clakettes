@@ -27,17 +27,23 @@ class AppLocalizations {
   static const LocalizationsDelegate<AppLocalizations> delegate =
       _AppLocalizationsDelegate();
 
-  /// Carga el archivo ARB del locale actual (recurre a `app_en.arb`).
+  /// Carga el archivo ARB del locale actual sobre la base inglesa.
+  ///
+  /// Las claves que falten en el idioma del dispositivo se resuelven una a una
+  /// con `app_en.arb`, en vez de caer al texto de la clave.
   Future<bool> load() async {
-    String jsonString;
-    try {
-      jsonString = await rootBundle
-          .loadString('assets/l10n/app_${locale.languageCode}.arb');
-    } catch (e) {
-      jsonString = await rootBundle.loadString('assets/l10n/app_en.arb');
+    final english = json.decode(
+        await rootBundle.loadString('assets/l10n/app_en.arb')) as Map<String, dynamic>;
+    Map<String, dynamic> localized = <String, dynamic>{};
+    if (locale.languageCode != 'en') {
+      try {
+        localized = json.decode(await rootBundle
+            .loadString('assets/l10n/app_${locale.languageCode}.arb')) as Map<String, dynamic>;
+      } catch (e) {
+        localized = <String, dynamic>{};
+      }
     }
-    Map<String, dynamic> jsonMap = json.decode(jsonString);
-    _localizedStrings = jsonMap;
+    _localizedStrings = {...english, ...localized};
     return true;
   }
 
@@ -187,8 +193,6 @@ class AppLocalizations {
   String get offlineDescription => translate('offlineDescription');
   String get online => translate('online');
   String get syncPending => translate('syncPending');
-  String get syncNow => translate('syncNow');
-  String get syncLater => translate('syncLater');
   String get syncing => translate('syncing');
   String get syncSuccess => translate('syncSuccess');
   String get syncFailed => translate('syncFailed');
@@ -800,6 +804,9 @@ class AppLocalizations {
   String get nodeEmptyHint => translate('nodeEmptyHint');
   String get nodeAddShort => translate('nodeAddShort');
   String get nodeTitle => translate('nodeTitle');
+  String get backendFallbackSubtitle => translate('backendFallbackSubtitle');
+  String get chatReadLabel => translate('chatReadLabel');
+  String get conflictRemoteNotice => translate('conflictRemoteNotice');
   String get paymentsTitle => translate('paymentsTitle');
   String get paymentsProcessing => translate('paymentsProcessing');
   String get paymentsPayMock => translate('paymentsPayMock');

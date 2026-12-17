@@ -56,29 +56,32 @@ class _CommitteesScreenState extends State<CommitteesScreen> {
   Future<void> _createCommittee() async {
     final nameCtl = TextEditingController();
     final descCtl = TextEditingController();
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.newCommittee),
-        content: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            SemanticTextField(controller: nameCtl, label: l10n.nameRequired, semanticLabel: l10n.committeeName, helperText: l10n.committeeName),
-            SemanticTextField(controller: descCtl, label: l10n.description, semanticLabel: l10n.description, helperText: l10n.optional),
-          ]),
+    try {
+      final result = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(l10n.newCommittee),
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              SemanticTextField(controller: nameCtl, label: l10n.nameRequired, semanticLabel: l10n.committeeName, helperText: l10n.committeeName),
+              SemanticTextField(controller: descCtl, label: l10n.description, semanticLabel: l10n.description, helperText: l10n.optional),
+            ]),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.create)),
+          ],
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.create)),
-        ],
-      ),
-    );
-    if (result == true && nameCtl.text.isNotEmpty) {
-      try {
+      );
+      if (result == true && nameCtl.text.isNotEmpty) {
         await api.createCommittee(widget.festivalId, Committee(festivalId: widget.festivalId, name: nameCtl.text, description: descCtl.text));
         _loadData();
-      } catch (e) {
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorFor(e)), behavior: SnackBarBehavior.floating));
       }
+    } catch (e) {
+      if (mounted) showAppSnack(context, l10n.errorFor(e));
+    } finally {
+      nameCtl.dispose();
+      descCtl.dispose();
     }
   }
 
@@ -87,8 +90,12 @@ class _CommitteesScreenState extends State<CommitteesScreen> {
     if (c.id == null) return;
     final confirm = await showConfirmDialog(context, title: l10n.deleteCommittee, message: l10n.deleteEntityMessage(c.name));
     if (confirm == true) {
-      await api.deleteCommittee(c.id!);
-      _loadData();
+      try {
+        await api.deleteCommittee(c.id!);
+        _loadData();
+      } catch (e) {
+        if (mounted) showAppSnack(context, l10n.errorFor(e));
+      }
     }
   }
 
@@ -184,10 +191,14 @@ class _CommitteeMembersDialogState extends State<_CommitteeMembersDialog> {
     final userIdCtl = TextEditingController();
     final notesCtl = TextEditingController();
     String role = 'member';
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
+    bool? confirmed;
+    String userIdText = '';
+    String notesText = '';
+    try {
+      confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, setDialogState) => AlertDialog(
           title: Text('${l10n.add} ${l10n.members}'),
           content: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -216,15 +227,21 @@ class _CommitteeMembersDialogState extends State<_CommitteeMembersDialog> {
               ),
             ]),
           ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.add)),
-          ],
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.add)),
+            ],
+          ),
         ),
-      ),
-    );
+      );
+    } finally {
+      userIdText = userIdCtl.text;
+      notesText = notesCtl.text;
+      userIdCtl.dispose();
+      notesCtl.dispose();
+    }
     if (confirmed != true || !mounted) return;
-    final userId = int.tryParse(userIdCtl.text.trim());
+    final userId = int.tryParse(userIdText.trim());
     if (userId == null) {
       showAppSnack(context, l10n.invalidValue);
       return;
@@ -237,7 +254,7 @@ class _CommitteeMembersDialogState extends State<_CommitteeMembersDialog> {
           committeeId: widget.committee.id!,
           userId: userId,
           roleInCommittee: role,
-          notes: notesCtl.text.trim().isEmpty ? null : notesCtl.text.trim(),
+          notes: notesText.trim().isEmpty ? null : notesText.trim(),
         ),
       );
       if (mounted) showAppSnack(context, l10n.saved);

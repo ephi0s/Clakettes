@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../models/user_model.dart';
 import '../services/api_service.dart';
-import '../services/offline_cache_service.dart';
+import '../services/offline_list_loader.dart';
 import '../services/node_service.dart';
 import '../widgets/reusable_widgets.dart';
 import '../services/auth_service.dart';
@@ -32,7 +32,6 @@ class _UsersScreenState extends State<UsersScreen> {
   bool _isLoading = true;
   bool _hasError = false;
   bool _isOfflineData = false;
-  final String _searchQuery = '';
   bool _isLoggedIn = false;
   late AppLocalizations l10n;
 
@@ -52,80 +51,32 @@ class _UsersScreenState extends State<UsersScreen> {
       _isOfflineData = false;
     });
 
-    try {
-      final result = await _apiService.getUsers(size: 100);
-      if (!mounted) return;
-      final remoteData = result.items.map((u) => u.toJson()).toList();
-      final nodeOrigin = NodeService().activeNode?.domain ?? '';
-      if (!mounted) return;
-      setState(() {
-        _allUsers = result.items;
-        _applyFilter();
-        _isLoading = false;
-      });
-      try {
-        final cache = OfflineCacheService.instance;
-        final reconciliation = cache.reconcile('user', remoteData, nodeOrigin);
-        final action = reconciliation['action'] as String? ?? 'use_remote';
-        if (action == 'use_local') {
-          final cached = cache.get('user');
-          if (cached is List && cached.isNotEmpty) {
-            setState(() {
-              _allUsers = cached.map((j) => User.fromJson(Map<String, dynamic>.from(j))).toList();
-              _applyFilter();
-              _isOfflineData = true;
-            });
-            return;
-          }
-        } else {
-          if (action == 'conflict') _showConflictNotice();
-          await cache.putWithOrigin('user', remoteData, nodeOrigin);
-        }
-      } catch (e) {
-        debugPrint('Cache error: $e');
-      }
-    } catch (e) {
-      debugPrint('Error: $e');
-      if (!mounted) return;
-      dynamic cached;
-      try {
-        cached = OfflineCacheService.instance.get('user');
-      } catch (cacheError) {
-        debugPrint('Cache error: $cacheError');
-      }
-      if (cached is List && cached.isNotEmpty) {
-        _allUsers = cached.map((j) => User.fromJson(Map<String, dynamic>.from(j))).toList();
-        _applyFilter();
-      }
-      if (!mounted) return;
-      setState(() {
-        _isLoading = false;
-        _hasError = _allUsers.isEmpty;
-        _isOfflineData = _allUsers.isNotEmpty;
-      });
-    }
+    final result = await loadListWithOfflineCache<User>(
+      cacheKey: 'user',
+      fetchRemote: () async => (await _apiService.getUsers(size: 100)).items,
+      toJson: (u) => u.toJson(),
+      fromJson: User.fromJson,
+      nodeOrigin: NodeService().activeNode?.domain ?? '',
+      onConflict: _showConflictNotice,
+    );
+    if (!mounted) return;
+    setState(() {
+      _allUsers = result.items;
+      _applyFilter();
+      _isLoading = false;
+      _hasError = result.hasError;
+      _isOfflineData = result.isOffline;
+    });
   }
 
   void _showConflictNotice() {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Datos en conflicto: se muestra la versión remota.'),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    showAppSnack(context, l10n.conflictRemoteNotice);
   }
 
-  /// Recalcula la lista filtrada a partir de la búsqueda actual.
+  /// Sincroniza la lista filtrada con la lista cargada.
   void _applyFilter() {
-    if (_searchQuery.isEmpty) {
-      _filteredUsers = List.from(_allUsers);
-    } else {
-      _filteredUsers = _allUsers.where((u) =>
-          (u.fullName?.toLowerCase().contains(_searchQuery.toLowerCase()) ?? false) ||
-          u.username.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-          (u.email?.toLowerCase().contains(_searchQuery.toLowerCase()) ?? false)).toList();
-    }
+    _filteredUsers = List.from(_allUsers);
   }
 
   /// Refresca el estado de sesión usado para restringir las acciones de creación.

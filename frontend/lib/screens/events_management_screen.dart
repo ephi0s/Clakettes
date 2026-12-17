@@ -124,7 +124,7 @@ class _EventsManagementScreenState extends State<EventsManagementScreen> {
         );
         _loadData();
       } catch (e) {
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorFor(e)), behavior: SnackBarBehavior.floating));
+        if (mounted) showAppSnack(context, l10n.errorFor(e));
       }
     }
   }
@@ -134,8 +134,14 @@ class _EventsManagementScreenState extends State<EventsManagementScreen> {
     if (e.id == null) return;
     final confirm = await showConfirmDialog(context, title: l10n.deleteEvent, message: l10n.deleteEntityMessage(e.title));
     if (confirm == true) {
-      await api.deleteEvent(e.id!);
-      _loadData();
+      try {
+        await api.deleteEvent(e.id!);
+        _loadData();
+      } catch (e) {
+        if (mounted) {
+          showAppSnack(context, l10n.errorFor(e));
+        }
+      }
     }
   }
 
@@ -148,12 +154,12 @@ class _EventsManagementScreenState extends State<EventsManagementScreen> {
       await downloadFile(bytes, 'calendar.ics');
       if (!mounted) return;
       setState(() { _isExporting = false; });
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.exportSuccess), behavior: SnackBarBehavior.floating));
+      showAppSnack(context, l10n.exportSuccess);
     } catch (e) {
       debugPrint('Error: $e');
       if (!mounted) return;
       setState(() { _isExporting = false; });
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorFor(e)), behavior: SnackBarBehavior.floating));
+      showAppSnack(context, l10n.errorFor(e));
     }
   }
 

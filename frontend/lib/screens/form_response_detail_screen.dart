@@ -92,39 +92,42 @@ class _FormResponseDetailScreenState extends State<FormResponseDetailScreen> {
     try {
       await api.approveResponse(widget.response.id!);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.responseApproved), behavior: SnackBarBehavior.floating));
+        showAppSnack(context, l10n.responseApproved);
         Navigator.pop(context, true);
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorFor(e)), behavior: SnackBarBehavior.floating));
+      if (mounted) showAppSnack(context, l10n.errorFor(e));
     }
   }
 
   /// Rechaza la respuesta, recopilando antes un motivo opcional.
   Future<void> _reject() async {
-    final reason = await showDialog<String>(
-      context: context,
-      builder: (ctx) {
-        final ctl = TextEditingController();
-        return AlertDialog(
+    final ctl = TextEditingController();
+    String? reason;
+    try {
+      reason = await showDialog<String>(
+        context: context,
+        builder: (ctx) => AlertDialog(
           title: Text(l10n.rejectReason),
           content: TextField(controller: ctl, decoration: InputDecoration(labelText: l10n.reviewNotes), maxLines: 3),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
             FilledButton(onPressed: () => Navigator.pop(ctx, ctl.text), child: Text(l10n.reject)),
           ],
-        );
-      },
-    );
+        ),
+      );
+    } finally {
+      ctl.dispose();
+    }
     if (reason == null || widget.response.id == null) return;
     try {
       await api.rejectResponse(widget.response.id!, reason: reason);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.responseRejected), behavior: SnackBarBehavior.floating));
+        showAppSnack(context, l10n.responseRejected);
         Navigator.pop(context, true);
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorFor(e)), behavior: SnackBarBehavior.floating));
+      if (mounted) showAppSnack(context, l10n.errorFor(e));
     }
   }
 

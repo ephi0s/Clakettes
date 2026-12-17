@@ -128,8 +128,6 @@
   "offlineDescription": "Sen conexión a internet. Os cambios gardaranse localmente e sincronizaranse ao reconectar.",
   "online": "Volviches a estar en liña",
   "syncPending": "Tes {count} cambio(s) pendente(s) de sincronizar",
-  "syncNow": "Sincronizar agora",
-  "syncLater": "Despois",
   "syncing": "Sincronizando...",
   "syncSuccess": "Todos os cambios sincronizáronse correctamente",
   "syncFailed": "{count} cambio(s) non puideron sincronizarse",
@@ -842,5 +840,8 @@
   "juryFestivalLoadFailed": "Non se puido cargar o festival.",
   "juryShortFilmsLoadFailed": "Non se puideron cargar as curtametraxes.",
   "createUserRolesHint": "Os roles do festival asígnanse despois desde o perfil",
-  "screeningLabel": "Proxección"
+  "screeningLabel": "Proxección",
+  "chatReadLabel": "Lido",
+  "conflictRemoteNotice": "Datos en conflito: amósase a versión remota.",
+  "backendFallbackSubtitle": "Selección e reserva do backend"
 }

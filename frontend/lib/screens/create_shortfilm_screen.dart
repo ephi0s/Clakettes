@@ -88,12 +88,7 @@ class _CreateShortFilmScreenState extends State<CreateShortFilmScreen> {
     final isLoggedIn = await AuthService().isLoggedIn();
     if (!isLoggedIn) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.loginRequired),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        showAppSnack(context, l10n.loginRequired);
       }
       return;
     }
@@ -136,12 +131,7 @@ class _CreateShortFilmScreenState extends State<CreateShortFilmScreen> {
       }
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.success),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        showAppSnack(context, l10n.success);
         Navigator.pop(context, true);
       }
     } catch (e) {
@@ -157,12 +147,7 @@ class _CreateShortFilmScreenState extends State<CreateShortFilmScreen> {
         );
       }
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(ConnectivityMonitor.instance.isOnline ? l10n.loadError : '${l10n.success}. ${l10n.syncPending.replaceAll('{count}', '1')}'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        showAppSnack(context, ConnectivityMonitor.instance.isOnline ? l10n.loadError : '${l10n.success}. ${l10n.syncPending.replaceAll('{count}', '1')}');
         Navigator.pop(context, true);
       }
     } finally {

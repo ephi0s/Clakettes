@@ -92,19 +92,20 @@ void main() {
   });
 
   testWidgets('read message renders accessible read indicator', (tester) async {
+    final l10n = AppLocalizations.test(const Locale('en'), loadTestLocalizations());
     await tester.pumpWidget(wrapWithLocalization(ChatBubbleWidget(
       bubble: ChatBubble(
         message: Message(id: 9, content: 'hola', senderId: 2, isRead: true),
         isMe: false,
       ),
-      l10n: AppLocalizations.test(const Locale('en'), loadTestLocalizations()),
+      l10n: l10n,
     )));
     await tester.pump();
     await tester.pump();
 
     expect(find.byType(ChatBubbleWidget), findsOneWidget);
     expect(find.text('hola'), findsOneWidget);
-    expect(find.text(ChatBubbleWidget.readLabel), findsOneWidget);
+    expect(find.text(l10n.chatReadLabel), findsOneWidget);
     expect(find.byIcon(Icons.done_all), findsOneWidget);
   });
 }
