@@ -1,9 +1,6 @@
 ---
 name: flutter-apply-architecture-best-practices
 description: Clakettes architecture for Flutter. Singletons (AuthService, ApiService, ConnectivityMonitor, OfflineCacheService, SyncQueueService, LocaleService) + StatefulWidget setState() + Streams — NOT MVVM, NOT Provider, NOT get_it. Covers layers, service init order, auth flow, offline sync and navigation. Use when structuring features or refactoring in this project.
-metadata:
-  model: models/gemini-3.1-pro-preview
-  last_modified: Tue, 24 Nov 2026 00:00:00 GMT
 ---
 # Clakettes Flutter Architecture
 

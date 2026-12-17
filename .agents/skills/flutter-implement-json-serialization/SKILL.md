@@ -1,9 +1,6 @@
 ---
 name: flutter-implement-json-serialization
 description: Clakettes model serialization. Plain classes with fromJson/toJson plus Hive TypeAdapters via build_runner where offline persistence applies. Use when adding or changing lib/models/.
-metadata:
-  model: models/gemini-3.1-pro-preview
-  last_modified: Sat, 10 Oct 2026 00:00:00 GMT
 ---
 # Clakettes JSON Serialization
 

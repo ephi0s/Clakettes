@@ -1,9 +1,6 @@
 ---
 name: docs-i18n-sync
 description: Sincroniza la documentación de Clakettes en todos los idiomas. El español es canónico y cada cambio se replica a los documentos hermanos y los README, sin introducir recuentos volátiles. Use when editing docs or READMEs in any locale.
-metadata:
-  model: models/gemini-3.1-pro-preview
-  last_modified: Tue, 24 Nov 2026 00:00:00 GMT
 ---
 # Skill: docs-i18n-sync
 

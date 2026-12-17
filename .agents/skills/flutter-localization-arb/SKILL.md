@@ -1,9 +1,6 @@
 ---
 name: flutter-localization-arb
 description: Expert guidance for Clakettes manual i18n system. Covers locales (en,es,fr,de,it,ca,eu,gl,oc), ARB JSON files loaded at runtime via rootBundle, AppLocalizations class (manual, no gen-l10n), nested JSON keys for roles/validation, parameter interpolation ({param}), LocaleService singleton with SharedPreferences persistence, auto-detection from OS. Use when adding translations, creating new ARB keys, or modifying i18n logic.
-metadata:
-  model: models/gemini-3.1-pro-preview
-  last_modified: Tue, 23 Jun 2026 01:45:00 GMT
 ---
 # Flutter Localization (i18n)
 

@@ -5,109 +5,109 @@
       "source": "flutter/skills",
       "sourceType": "github",
       "skillPath": ".agents/skills/flutter-add-integration-test/SKILL.md",
-      "computedHash": "dd5ff7e801b36253dde311b389201182539694e43f907a0e1ed0ddebee65cc67"
+      "computedHash": "5ca9509cc6156569ef1e81fdcdcc3f06191b1fac5b3c781efde2a398465e010d"
     },
     "flutter-add-widget-preview": {
       "source": "flutter/skills",
       "sourceType": "github",
       "skillPath": ".agents/skills/flutter-add-widget-preview/SKILL.md",
-      "computedHash": "e215b389d6d25e3f8577be350dba52d3a2795d8645fc04760da297dbcddf8e03"
+      "computedHash": "042990603f4cb408195c063633e51e0e83d1fe8201b02ad29dbe61f973f98cf4"
     },
     "flutter-add-widget-test": {
       "source": "flutter/skills",
       "sourceType": "github",
       "skillPath": ".agents/skills/flutter-add-widget-test/SKILL.md",
-      "computedHash": "7c71dcb8fd8fc6433e5d45ff67c6851a40f6f6904ea1e7b9f2725ebb4949f5f5"
+      "computedHash": "91112e187985d7d8c043e3cfc3a4c6865f1287bf1bc3467ccce9cf3aabbc1f09"
     },
     "flutter-apply-architecture-best-practices": {
       "source": "flutter/skills",
       "sourceType": "github",
       "skillPath": ".agents/skills/flutter-apply-architecture-best-practices/SKILL.md",
-      "computedHash": "7fa966b7aac78d4cdd851f4da28f52a3cf2fa7ba633eb71b17e58fe99e82bf2e"
+      "computedHash": "659242fd268b3d1ba52a5b0fd52379050e84897cbd1983998ab7f35913f8a9bc"
     },
     "flutter-build-responsive-layout": {
       "source": "flutter/skills",
       "sourceType": "github",
       "skillPath": ".agents/skills/flutter-build-responsive-layout/SKILL.md",
-      "computedHash": "0618be18f5ed126ce8933d2035a1b96e0f7faa02f3bb29949f0668cd0c0e2074"
+      "computedHash": "8778cc96717fa68c140d5e2f490b95dec69c9818395c264fe89946d6396cc000"
     },
     "flutter-fix-layout-issues": {
       "source": "flutter/skills",
       "sourceType": "github",
       "skillPath": ".agents/skills/flutter-fix-layout-issues/SKILL.md",
-      "computedHash": "e261624aafbf41c2d7c0c2058bbd2a83d30246aa2da980dc74321553c0a5f600"
+      "computedHash": "dd38bb856c07b07ca265dac7c604a6cc871c976c61a2587b9ac98601b4cdc0f3"
     },
     "flutter-implement-json-serialization": {
       "source": "flutter/skills",
       "sourceType": "github",
       "skillPath": ".agents/skills/flutter-implement-json-serialization/SKILL.md",
-      "computedHash": "acfe66fb0418875075cbb82b943b52a478913b84ba47f220050ae09595c18e9e"
+      "computedHash": "b56bf471f7a53c0f6d2d58bd98c59bc3e5431af0b571d2622cb8bcd4c66dc3f8"
     },
     "flutter-use-http-package": {
       "source": "flutter/skills",
       "sourceType": "github",
       "skillPath": ".agents/skills/flutter-use-http-package/SKILL.md",
-      "computedHash": "0984b7bc7751c279b80488ff3f7335663adc7d290fe25045aed53f5aea5d1087"
+      "computedHash": "691960dfc4599136fb80ab4250ba65140cc2485822035557501afd691c4f511e"
     },
     "backend-python-fastapi-expert": {
       "source": "local",
       "sourceType": "local",
       "skillPath": ".agents/skills/backend-python-fastapi-expert/SKILL.md",
-      "computedHash": "7bc13b7892d6f1a36284977990e22e97121ba47900ea228dab848d385e8dd65b"
+      "computedHash": "774f85205718e90401f9844ce1f9b29aaec85fe8da60d5282964fd43e76905c5"
     },
     "docker-devops-expert": {
       "source": "local",
       "sourceType": "local",
       "skillPath": ".agents/skills/docker-devops-expert/SKILL.md",
-      "computedHash": "a323324cbb5744499cf044a15c9ee9cfe2aa70177d13eca38c851d503b46a702"
+      "computedHash": "0e73b629050a30d7a21c9021378a18ceeb65f260ab9e8e3809037abd2b74acf8"
     },
     "database-expert": {
       "source": "local",
       "sourceType": "local",
       "skillPath": ".agents/skills/database-expert/SKILL.md",
-      "computedHash": "3a87f2bce1252cda30e95cd68a13701de36f8281f15b0b61c0a32c98332b30ba"
+      "computedHash": "5e3d75c5267f8d2d5137d98fa2025c20d526ab939dcb476fe1d63d137dca32c3"
     },
     "flutter-material-3-theming": {
       "source": "local",
       "sourceType": "local",
       "skillPath": ".agents/skills/flutter-material-3-theming/SKILL.md",
-      "computedHash": "b8a461f40ad70664bb86e4c577c3880acad36efd4c415922d8bd128be28f99c8"
+      "computedHash": "83de4a17009486239a9b4ad2e005aa130ffc99facf19c09273481b79345569ac"
     },
     "flutter-accessibility-wcag": {
       "source": "local",
       "sourceType": "local",
       "skillPath": ".agents/skills/flutter-accessibility-wcag/SKILL.md",
-      "computedHash": "547a8fcec1f5d9cc2da08833b374739b810ed4d990dcd86b7fe0bb9a1a1551db"
+      "computedHash": "74968c00fdb4a4c2421457f30f1fec6b8d95302c073bc1363ce219c8d1fe2f1f"
     },
     "flutter-localization-arb": {
       "source": "local",
       "sourceType": "local",
       "skillPath": ".agents/skills/flutter-localization-arb/SKILL.md",
-      "computedHash": "6842110648d10b0240be064583e461c9b486251673754bf84cb4012de028b3f5"
+      "computedHash": "27225272888434d9c6bd77b51ab97cc594bc5f5352451316c41cec6f8b541262"
     },
     "flutter-offline-sync-hive": {
       "source": "local",
       "sourceType": "local",
       "skillPath": ".agents/skills/flutter-offline-sync-hive/SKILL.md",
-      "computedHash": "6106dde1baf48d33176fbd64fe1872a64cda4d9a30fbeafcb03eda79bfec7966"
+      "computedHash": "786ea5bdb0ba9824d0de868487d6efb29e4fb8426e5744db0fab6d62a2a06aba"
     },
     "flutter-maps-geo-osm": {
       "source": "local",
       "sourceType": "local",
       "skillPath": ".agents/skills/flutter-maps-geo-osm/SKILL.md",
-      "computedHash": "51f76ffc8f59ed629daa9d396db13a17fc84c7c1da2694c5637638267583897d"
+      "computedHash": "d73aab10a136cb3d8c0116f6a76e434a8874d8b0b6d7d9237cd358a228d8372b"
     },
     "quality-gate-ci": {
       "source": "local",
       "sourceType": "local",
       "skillPath": ".agents/skills/quality-gate-ci/SKILL.md",
-      "computedHash": "668b078f2a72721906f156d7e27206b7e3c376aaa0dcdb7e2afa09903991bfa4"
+      "computedHash": "e5c19057f6711844a53a43c0b62ec83bdbba5d530481cb4203d4ce07b6c5d56b"
     },
     "docs-i18n-sync": {
       "source": "local",
       "sourceType": "local",
       "skillPath": ".agents/skills/docs-i18n-sync/SKILL.md",
-      "computedHash": "017093628b3a81aa69143b45df414cf766236b8b4fc7a5bf899ab0b58e6c7587"
+      "computedHash": "f1777dbd49d660ad922757cb13b35d34b5a30fd8ca527a5fe3df3ebfe44bf517"
     }
   }
 }

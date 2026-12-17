@@ -1,9 +1,6 @@
 ---
 name: database-expert
 description: Expert guidance for Clakettes database layer. Covers dual SQLite (dev) / MariaDB (prod) setup, Alembic migrations, export/import scripts between environments, SQLAlchemy models inheriting from BaseModel, model patterns (id, created_at, updated_at, relationships), enum types shared via app.enums, and migration gotchas between SQLite and MariaDB. Use when working with models, migrations, or data transfer.
-metadata:
-  model: models/gemini-3.1-pro-preview
-  last_modified: Tue, 23 Jun 2026 01:43:00 GMT
 ---
 # Database Expert
 

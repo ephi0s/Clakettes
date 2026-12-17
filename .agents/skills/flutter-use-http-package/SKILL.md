@@ -1,9 +1,6 @@
 ---
 name: flutter-use-http-package
 description: Clakettes networking via the ApiService singleton (http + JWT Bearer + paginated envelope + offline SyncQueue fallback). Never raw http calls in screens. Use when adding or changing backend calls.
-metadata:
-  model: models/gemini-3.1-pro-preview
-  last_modified: Sat, 10 Oct 2026 00:00:00 GMT
 ---
 # Clakettes Networking via ApiService
 

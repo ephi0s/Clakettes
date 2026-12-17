@@ -1,9 +1,6 @@
 ---
 name: quality-gate-ci
 description: Expert guidance for Clakettes quality gates and CI. Covers ruff check + format --check (line-length 120), pytest tests/ -x -q --tb=short with Alembic upgrade head, flutter analyze/test with build_runner, and the GitHub Actions + GitLab CI job graphs. Use when validating changes or touching CI config.
-metadata:
-  model: models/gemini-3.1-pro-preview
-  last_modified: Sat, 10 Oct 2026 00:00:00 GMT
 ---
 # Clakettes Quality Gate and CI
 

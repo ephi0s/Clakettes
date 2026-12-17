@@ -1,9 +1,6 @@
 ---
 name: docker-devops-expert
 description: Expert guidance for Clakettes Docker, CI/CD, and deployment. Covers docker-compose profiles (dev/db/prod), multi-stage Dockerfiles, port mapping (8000/3000/3306/80), GitHub Actions CI, GitLab CI, build-all script, and CHROME_EXECUTABLE detection for Flutter web. Use when working with Docker, CI pipelines, or deployment workflows.
-metadata:
-  model: models/gemini-3.1-pro-preview
-  last_modified: Tue, 23 Jun 2026 01:43:00 GMT
 ---
 # Docker/DevOps Expert
 
