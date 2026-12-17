@@ -32,7 +32,7 @@ role_service = RoleService()
 
 
 @router.get("/delegations/", response_model=RoleDelegationPage)
-async def list_delegations(
+def list_delegations(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     delegator_id: int | None = None,
@@ -56,7 +56,7 @@ async def list_delegations(
 
 
 @router.post("/delegations/", response_model=RoleDelegationResponse, status_code=201)
-async def create_delegation(
+def create_delegation(
     obj: RoleDelegationCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -67,7 +67,7 @@ async def create_delegation(
 
 
 @router.put("/delegations/{delegation_id}", response_model=RoleDelegationResponse)
-async def update_delegation(
+def update_delegation(
     delegation_id: int,
     obj: RoleDelegationUpdate,
     db: Session = Depends(get_db),
@@ -83,7 +83,7 @@ async def update_delegation(
 
 
 @router.post("/delegations/{delegation_id}/revoke")
-async def revoke_delegation(
+def revoke_delegation(
     delegation_id: int,
     reason: str | None = None,
     db: Session = Depends(get_db),
@@ -96,7 +96,7 @@ async def revoke_delegation(
 
 
 @router.get("/users/{user_id}/active-delegations", response_model=list[RoleDelegationResponse])
-async def get_user_active_delegations(
+def get_user_active_delegations(
     user_id: int,
     direction: str = "received",
     db: Session = Depends(get_db),
@@ -111,7 +111,7 @@ async def get_user_active_delegations(
 
 
 @router.get("/role-transitions/", response_model=RoleTransitionPage)
-async def list_role_transitions(
+def list_role_transitions(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     user_id: int | None = None,
@@ -125,7 +125,7 @@ async def list_role_transitions(
 
 
 @router.post("/role-transitions/", response_model=RoleTransitionResponse, status_code=201)
-async def create_role_transition(
+def create_role_transition(
     obj: RoleTransitionCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -136,7 +136,7 @@ async def create_role_transition(
 
 
 @router.get("/users/{user_id}/role-transitions", response_model=RoleTransitionPage)
-async def get_user_role_transitions(
+def get_user_role_transitions(
     user_id: int,
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
@@ -150,7 +150,7 @@ async def get_user_role_transitions(
 
 
 @router.get("/users/{user_id}/role-check")
-async def check_user_role_eligibility(
+def check_user_role_eligibility(
     user_id: int,
     role_id: int,
     db: Session = Depends(get_db),

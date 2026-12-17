@@ -72,7 +72,7 @@ def _free_port() -> int:
         return sock.getsockname()[1]
 
 
-def _wait_for_health(base_url: str, process: subprocess.Popen, log_path: Path, timeout: float = 30.0) -> None:
+def _wait_for_health(base_url: str, process: subprocess.Popen, log_path: Path, timeout: float = 120.0) -> None:
     deadline = time.monotonic() + timeout
     last_error: Exception | None = None
     while time.monotonic() < deadline:

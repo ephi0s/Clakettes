@@ -66,7 +66,10 @@ def test_federation_register_rejects_unsafe_domain(client):
 
 
 def test_stream_accepts_bearer_header(client, auth_headers):
+    from app.services.event_bus_service import CACHE_INVALIDATION_TOPIC, event_bus
+
     headers, _ = auth_headers
+    event_bus.publish(CACHE_INVALIDATION_TOPIC, {"type": "test", "data": {"ping": 1}})
     with client.stream(
         "GET",
         "/api/federation/events/stream",
@@ -74,6 +77,7 @@ def test_stream_accepts_bearer_header(client, auth_headers):
         headers=headers,
     ) as response:
         assert response.status_code == 200
+        assert b"event:" in response.read()
 
 
 def test_overlong_password_is_rejected_without_hashing(client, admin_headers):

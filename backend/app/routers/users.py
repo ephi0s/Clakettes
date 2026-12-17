@@ -10,6 +10,7 @@ from app.services.notification_service import NotificationService
 from app.routers.permissions import can_edit_user, can_delete_user, is_admin
 from app.models.user import User
 from app.http_utils import client_ip
+from app.errors import from_domain_error
 
 router = APIRouter()
 service = UserService()
@@ -18,7 +19,7 @@ notification_service = NotificationService()
 
 
 @router.get("/", response_model=UsersPage | UsersPublicPage)
-async def list_users(
+def list_users(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     is_active: bool | None = None,
@@ -33,38 +34,32 @@ async def list_users(
     return UsersPublicPage(**{**page_data, "items": public_items})
 
 
-@router.get("/public", response_model=list[UserPublicResponse])
-async def list_public_users(
-    page: int = Query(1, ge=1), size: int = Query(50, ge=1, le=100), db: Session = Depends(get_db)
-):
+@router.get("/public", response_model=UsersPublicPage)
+def list_public_users(page: int = Query(1, ge=1), size: int = Query(50, ge=1, le=100), db: Session = Depends(get_db)):
     """List users with only their publicly visible fields."""
     return service.get_public_users(db, page=page, size=size)
 
 
 @router.get("/me", response_model=UserResponse)
-async def get_current_user_profile(current_user: User = Depends(get_current_user)):
+def get_current_user_profile(current_user: User = Depends(get_current_user)):
     """Return the full profile of the currently authenticated user."""
     return current_user
 
 
 @router.get("/me/export")
-async def export_my_data(
-    request: Request, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
-):
+def export_my_data(request: Request, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     """RGPD art. 20 — descarga todos los datos personales en JSON."""
     audit_service.log(db, "user.export", actor_user_id=current_user.id, ip_address=client_ip(request))
     return service.export_personal_data(db, current_user)
 
 
 @router.delete("/me")
-async def delete_my_account(
-    request: Request, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
-):
+def delete_my_account(request: Request, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     """RGPD art. 17 — borra los datos personales de la propia cuenta."""
     try:
         summary = service.erase_personal_data(db, current_user)
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+        raise from_domain_error(exc)
     audit_service.log(
         db,
         "user.erase",
@@ -77,7 +72,7 @@ async def delete_my_account(
 
 
 @router.post("/", response_model=UserResponse, status_code=201)
-async def create_user(user: UserCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def create_user(user: UserCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     if service.get_by_username(db, user.username):
         raise HTTPException(status_code=400, detail="Username already registered")
     if service.get_by_email(db, user.email):
@@ -88,7 +83,7 @@ async def create_user(user: UserCreate, db: Session = Depends(get_db), current_u
 
 
 @router.get("/{user_id}", response_model=UserResponse | UserPublicResponse)
-async def get_user(user_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def get_user(user_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     user = get_or_404(db, User, user_id, "User")
     if is_admin(current_user) or current_user.id == user_id:
         return user
@@ -96,14 +91,14 @@ async def get_user(user_id: int, db: Session = Depends(get_db), current_user: Us
 
 
 @router.get("/{user_id}/public", response_model=UserPublicResponse)
-async def get_public_user(user_id: int, db: Session = Depends(get_db)):
+def get_public_user(user_id: int, db: Session = Depends(get_db)):
     """Return only the publicly visible fields of a user."""
     user = get_or_404(db, User, user_id, "User")
     return service.to_public_response(user)
 
 
 @router.put("/{user_id}", response_model=UserResponse)
-async def update_user(
+def update_user(
     user_id: int, user: UserUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
     target_user = get_or_404(db, User, user_id, "User")
@@ -132,7 +127,7 @@ async def update_user(
 
 
 @router.delete("/{user_id}")
-async def delete_user(
+def delete_user(
     request: Request, user_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
     target_user = get_or_404(db, User, user_id, "User")
@@ -141,7 +136,7 @@ async def delete_user(
     try:
         summary = service.erase_personal_data(db, target_user)
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+        raise from_domain_error(exc)
     audit_service.log(
         db,
         "user.erase",

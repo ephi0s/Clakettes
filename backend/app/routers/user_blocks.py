@@ -26,7 +26,7 @@ def require_owner_or_admin(db: Session, current_user: User, target: User) -> Non
 
 
 @router.post("/users/{user_id}/blocks/", response_model=UserBlockResponse, status_code=201)
-async def block_user(
+def block_user(
     user_id: int,
     body: UserBlockCreate,
     db: Session = Depends(get_db),
@@ -41,7 +41,7 @@ async def block_user(
 
 
 @router.delete("/users/{user_id}/blocks/{blocked_id}")
-async def unblock_user(
+def unblock_user(
     user_id: int,
     blocked_id: int,
     db: Session = Depends(get_db),
@@ -56,7 +56,7 @@ async def unblock_user(
 
 
 @router.get("/users/{user_id}/blocks/", response_model=UserBlocksPage)
-async def list_blocked_users(
+def list_blocked_users(
     user_id: int,
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
@@ -69,7 +69,7 @@ async def list_blocked_users(
 
 
 @router.get("/users/{user_id}/blocks/{blocked_id}/status")
-async def block_status(
+def block_status(
     user_id: int,
     blocked_id: int,
     db: Session = Depends(get_db),

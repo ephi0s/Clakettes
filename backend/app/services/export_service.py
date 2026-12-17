@@ -157,6 +157,41 @@ def export_form_responses_csv(db: Session, form_id: int) -> StringIO:
     return csv_buffer
 
 
+def load_festival_for_export(db, festival_id: int):
+    """Festival con registros, usuarios y eventos precargados (evita N+1)."""
+    from sqlalchemy.orm import selectinload
+
+    from app.models.festival import Festival
+    from app.models.registration import FestivalRegistration
+
+    return (
+        db.query(Festival)
+        .options(
+            selectinload(Festival.registrations).selectinload(FestivalRegistration.user),
+            selectinload(Festival.events),
+        )
+        .filter(Festival.id == festival_id)
+        .first()
+    )
+
+
+def load_event_for_attendee_export(db, event_id: int):
+    """Evento con asistentes, usuarios y tipos de entrada precargados."""
+    from sqlalchemy.orm import selectinload
+
+    from app.models.event import Event, EventAttendee
+
+    return (
+        db.query(Event)
+        .options(
+            selectinload(Event.attendees).selectinload(EventAttendee.user),
+            selectinload(Event.attendees).selectinload(EventAttendee.ticket_type),
+        )
+        .filter(Event.id == event_id)
+        .first()
+    )
+
+
 def export_registrations_csv(festival) -> StringIO:
     """CSV of FestivalRegistration rows for a festival."""
     headers = ["id", "username", "full_name", "email", "status", "created_at", "notes"]

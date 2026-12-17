@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.database import get_db
+from app.errors import AppError
 from app.auth import get_current_user
 from app.models.shortfilm import ShortFilm
 from app.routers.dependencies import get_or_404
@@ -14,12 +15,12 @@ service = ShortFilmLocationService()
 
 
 @router.get("/", response_model=list[ShortFilmLocationResponse])
-async def list_locations(shortfilm_id: int, db: Session = Depends(get_db)):
+def list_locations(shortfilm_id: int, db: Session = Depends(get_db)):
     return service.get_by_shortfilm(db, shortfilm_id)
 
 
 @router.post("/", response_model=ShortFilmLocationResponse, status_code=201)
-async def add_location(
+def add_location(
     shortfilm_id: int,
     data: ShortFilmLocationCreate,
     db: Session = Depends(get_db),
@@ -31,11 +32,11 @@ async def add_location(
     try:
         return service.create_link(db, shortfilm_id, data, current_user.id)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
+        raise AppError(status.HTTP_409_CONFLICT, str(e), code="conflict")
 
 
 @router.put("/{sfloc_id}", response_model=ShortFilmLocationResponse)
-async def update_location(
+def update_location(
     shortfilm_id: int,
     sfloc_id: int,
     data: ShortFilmLocationUpdate,
@@ -52,7 +53,7 @@ async def update_location(
 
 
 @router.delete("/{sfloc_id}")
-async def remove_location(
+def remove_location(
     shortfilm_id: int,
     sfloc_id: int,
     db: Session = Depends(get_db),

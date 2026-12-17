@@ -1,8 +1,10 @@
 from pydantic import BaseModel, ConfigDict, Field
 from datetime import datetime
-from typing import Optional
+from typing import Literal, Optional
 from .common import PageBase
-from app.enums import RegistrationStatus
+from app.enums import PaymentStatus, RegistrationStatus
+
+PaymentStatusValue = Literal[tuple(s.value for s in PaymentStatus)]
 
 
 class RegistrationFormBase(BaseModel):
@@ -214,7 +216,7 @@ class FestivalRegistrationCreate(BaseModel):
 
 
 class FestivalRegistrationUpdate(BaseModel):
-    status: str | None = None
+    status: RegistrationStatus | None = None
     notes: str | None = None
     is_hidden: bool | None = None
 
@@ -238,7 +240,7 @@ class FestivalRegistrationResponse(BaseModel):
     approved_at: datetime | None = None
     notes: str | None = None
     is_hidden: bool
-    payment_status: str
+    payment_status: PaymentStatusValue
     paid_at: datetime | None = None
     payment_method: str | None = None
     transaction_id: str | None = None

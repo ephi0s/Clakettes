@@ -6,14 +6,23 @@ from .base_service import BaseService
 
 
 def touch_session(db: Session, session: UserSession) -> None:
-    """Update ``last_used_at`` lazily (at most once every five minutes)."""
+    """Update ``last_used_at`` lazily (at most once every five minutes).
+
+    Commits only when the write is standalone: if the caller's session already
+    holds pending changes, they are flushed and left to the caller's commit so
+    this dependency never persists someone else's half-done work.
+    """
     now = datetime.now(timezone.utc)
     last_used = session.last_used_at
     if last_used is not None and last_used.tzinfo is None:
         last_used = last_used.replace(tzinfo=timezone.utc)
     if last_used is None or now - last_used >= timedelta(minutes=5):
+        has_pending = bool(db.new or db.dirty or db.deleted)
         session.last_used_at = now
-        db.commit()
+        if has_pending:
+            db.flush()
+        else:
+            db.commit()
 
 
 class AuthSessionService(BaseService[UserSession, UserSessionCreate, UserSessionUpdate]):

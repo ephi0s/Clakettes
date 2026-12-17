@@ -28,7 +28,7 @@ role_service = RoleService()
 
 
 @router.get("/role-groups/", response_model=RoleGroupPage)
-async def list_role_groups(
+def list_role_groups(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     is_active: bool | None = None,
@@ -38,7 +38,7 @@ async def list_role_groups(
 
 
 @router.post("/role-groups/", response_model=RoleGroupResponse, status_code=201)
-async def create_role_group(
+def create_role_group(
     obj: RoleGroupCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -48,7 +48,7 @@ async def create_role_group(
 
 
 @router.get("/role-groups/{group_id}", response_model=RoleGroupResponse)
-async def get_role_group(group_id: int, db: Session = Depends(get_db)):
+def get_role_group(group_id: int, db: Session = Depends(get_db)):
     group = role_group_service.get(db, group_id)
     if not group:
         raise HTTPException(status_code=404, detail="Role group not found")
@@ -56,7 +56,7 @@ async def get_role_group(group_id: int, db: Session = Depends(get_db)):
 
 
 @router.put("/role-groups/{group_id}", response_model=RoleGroupResponse)
-async def update_role_group(
+def update_role_group(
     group_id: int,
     obj: RoleGroupUpdate,
     db: Session = Depends(get_db),
@@ -70,7 +70,7 @@ async def update_role_group(
 
 
 @router.delete("/role-groups/{group_id}")
-async def delete_role_group(
+def delete_role_group(
     group_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -83,7 +83,7 @@ async def delete_role_group(
 
 
 @router.get("/role-groups/{group_id}/memberships/", response_model=RoleGroupMembershipPage)
-async def list_group_memberships(
+def list_group_memberships(
     group_id: int,
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
@@ -96,7 +96,7 @@ async def list_group_memberships(
 
 
 @router.post("/role-groups/{group_id}/memberships/", response_model=RoleGroupMembershipResponse, status_code=201)
-async def create_group_membership(
+def create_group_membership(
     group_id: int,
     obj: RoleGroupMembershipCreate,
     db: Session = Depends(get_db),
@@ -116,7 +116,7 @@ async def create_group_membership(
 
 
 @router.put("/role-group-memberships/{membership_id}", response_model=RoleGroupMembershipResponse)
-async def update_group_membership(
+def update_group_membership(
     membership_id: int,
     obj: RoleGroupMembershipUpdate,
     db: Session = Depends(get_db),
@@ -130,7 +130,7 @@ async def update_group_membership(
 
 
 @router.delete("/role-group-memberships/{membership_id}")
-async def delete_group_membership(
+def delete_group_membership(
     membership_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),

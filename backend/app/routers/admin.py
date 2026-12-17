@@ -9,7 +9,7 @@ from app.services.admin_service import AdminService
 from app.services.audit_service import AuditService
 from app.schemas.audit_log import AuditLogsPage
 from app.rate_limiter import RateLimiter
-from app.config import is_testing
+from app.config import is_testing, settings
 from app.routers.permissions import require_admin
 
 router = APIRouter()
@@ -60,15 +60,30 @@ async def list_audit_log(
 
 
 @router.post("/reset")
-async def reset_database(
+def reset_database(
     body: ResetConfirm,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     require_admin(current_user, db)
+    if settings.is_production:
+        raise HTTPException(status_code=403, detail="Database reset is disabled in production")
     _check_reset_rate_limit(current_user.id)
     if body.confirm != "yes":
         raise HTTPException(status_code=400, detail="Send confirm=yes to proceed")
     if not verify_password(body.password, current_user.password_hash):
         raise HTTPException(status_code=403, detail="Invalid password — re-authentication required")
-    return admin_service.reset_database(db)
+
+    actor_id = current_user.id
+    result = admin_service.reset_database(db)
+    if not is_testing():
+        from app.bootstrap import _run_alembic
+
+        _run_alembic(["stamp", "head"])
+    audit_service.log(
+        db,
+        action="admin.reset_database",
+        actor_user_id=actor_id,
+        detail={"confirm": "yes"},
+    )
+    return result

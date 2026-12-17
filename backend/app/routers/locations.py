@@ -14,7 +14,7 @@ service = LocationService()
 
 
 @router.get("/", response_model=LocationsPage)
-async def list_locations(
+def list_locations(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     search: str | None = None,
@@ -35,7 +35,7 @@ async def list_locations(
 
 
 @router.post("/", response_model=LocationResponse, status_code=201)
-async def create_location(
+def create_location(
     location: LocationCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -52,7 +52,7 @@ async def create_location(
 
 
 @router.get("/{location_id}", response_model=LocationDetailResponse)
-async def get_location(location_id: int, db: Session = Depends(get_db)):
+def get_location(location_id: int, db: Session = Depends(get_db)):
     location = service.get_with_details(db, location_id)
     if not location:
         raise HTTPException(status_code=404, detail="Location not found")
@@ -60,7 +60,7 @@ async def get_location(location_id: int, db: Session = Depends(get_db)):
 
 
 @router.put("/{location_id}", response_model=LocationResponse)
-async def update_location(
+def update_location(
     location_id: int,
     location: LocationUpdate,
     db: Session = Depends(get_db),
@@ -75,7 +75,7 @@ async def update_location(
 
 
 @router.put("/{location_id}/badge", response_model=LocationResponse)
-async def update_location_badge(
+def update_location_badge(
     location_id: int,
     badge: str | None = None,
     db: Session = Depends(get_db),
@@ -89,7 +89,7 @@ async def update_location_badge(
 
 
 @router.delete("/{location_id}")
-async def delete_location(
+def delete_location(
     location_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),

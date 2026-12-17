@@ -1,15 +1,18 @@
-"""In-memory sliding-window chat rate limiting scoped to node and user."""
+"""Sliding-window chat rate limiting scoped to node and user, backed by the shared SQLite limiter."""
 
+import json
 import math
 import time
-from collections import deque
-from threading import Lock
 from urllib.parse import urlparse
 
-from fastapi import Depends, HTTPException, Request
+from fastapi import Depends, Request
 
 from app.auth import get_current_user
+from app.errors import AppError
 from app.config import settings
+from app.rate_limiter import RateLimiter
+
+_KEY_PREFIX = "chat:"
 
 
 class ChatRateLimitService:
@@ -17,13 +20,21 @@ class ChatRateLimitService:
         self.max_messages = max_messages
         self.window_seconds = window_seconds
         self.ttl_seconds = ttl_seconds
-        self._hits: dict[tuple[str, str], deque[float]] = {}
-        self._lock = Lock()
+        self._limiter = RateLimiter()
 
-    def _purge(self, now: float) -> None:
-        expired = [key for key, hits in self._hits.items() if not hits or now - hits[-1] > self.ttl_seconds]
-        for key in expired:
-            self._hits.pop(key, None)
+    @staticmethod
+    def _key(node_domain: str, user_id: int | str) -> str:
+        return _KEY_PREFIX + json.dumps([str(node_domain or "local"), str(user_id)], separators=(",", ":"))
+
+    def _retry_after(self, key: str, window: int, now: float) -> int:
+        row = self._limiter._conn.execute(
+            "SELECT MIN(timestamp) FROM rate_limits WHERE key = ? AND timestamp >= ?",
+            (key, now - window),
+        ).fetchone()
+        oldest = row[0] if row else None
+        if oldest is None:
+            return 1
+        return max(1, math.ceil(oldest + window - now))
 
     def check(
         self,
@@ -34,42 +45,50 @@ class ChatRateLimitService:
     ) -> tuple[bool, int]:
         limit = self.max_messages if max_messages is None else max_messages
         window = self.window_seconds if window_seconds is None else window_seconds
-        key = (str(node_domain or "local"), str(user_id))
-        now = time.monotonic()
-        with self._lock:
-            self._purge(now)
-            hits = self._hits.setdefault(key, deque())
-            cutoff = now - window
-            while hits and hits[0] <= cutoff:
-                hits.popleft()
-            if len(hits) >= limit:
-                retry_after = max(1, math.ceil(hits[0] + window - now))
-                return False, retry_after
-            hits.append(now)
+        key = self._key(node_domain, user_id)
+        now = time.time()
+        if self._limiter.check(key, limit, window):
             return True, 0
+        return False, self._retry_after(key, window, now)
 
     def reset(self, node_domain: str | None = None, user_id: int | str | None = None) -> None:
-        with self._lock:
-            if node_domain is None and user_id is None:
-                self._hits.clear()
-                return
-            if user_id is None:
-                for key in [key for key in self._hits if key[0] == str(node_domain or "local")]:
-                    self._hits.pop(key, None)
-                return
-            self._hits.pop((str(node_domain or "local"), str(user_id)), None)
+        conn = self._limiter._conn
+        if node_domain is None and user_id is None:
+            conn.execute("DELETE FROM rate_limits WHERE key LIKE ?", (_KEY_PREFIX + "%",))
+            conn.commit()
+            return
+        rows = conn.execute("SELECT DISTINCT key FROM rate_limits WHERE key LIKE ?", (_KEY_PREFIX + "%",)).fetchall()
+        for (key,) in rows:
+            try:
+                key_node, key_user = json.loads(key[len(_KEY_PREFIX) :])
+            except (ValueError, TypeError):
+                continue
+            if key_node != str(node_domain or "local"):
+                continue
+            if user_id is not None and key_user != str(user_id):
+                continue
+            conn.execute("DELETE FROM rate_limits WHERE key = ?", (key,))
+        conn.commit()
 
     def snapshot(self) -> list[dict]:
-        with self._lock:
-            self._purge(time.monotonic())
-            result = []
-            for (node_domain, user_id), hits in self._hits.items():
-                try:
-                    parsed_user_id: int | str = int(user_id)
-                except ValueError:
-                    parsed_user_id = user_id
-                result.append({"node_domain": node_domain, "user_id": parsed_user_id, "count": len(hits)})
-            return result
+        now = time.time()
+        conn = self._limiter._conn
+        rows = conn.execute(
+            "SELECT key, COUNT(*) FROM rate_limits WHERE key LIKE ? AND timestamp >= ? GROUP BY key ORDER BY key",
+            (_KEY_PREFIX + "%", now - self.window_seconds),
+        ).fetchall()
+        result = []
+        for key, count in rows:
+            try:
+                node_domain, user_id = json.loads(key[len(_KEY_PREFIX) :])
+            except (ValueError, TypeError):
+                continue
+            try:
+                parsed_user_id: int | str = int(user_id)
+            except ValueError:
+                parsed_user_id = user_id
+            result.append({"node_domain": node_domain, "user_id": parsed_user_id, "count": count})
+        return result
 
 
 chat_rate_limit = ChatRateLimitService()
@@ -90,9 +109,10 @@ def resolve_node_domain(request: Request) -> str:
 async def enforce_chat_rate_limit(request: Request, current_user=Depends(get_current_user)):
     allowed, retry_after = chat_rate_limit.check(resolve_node_domain(request), current_user.id)
     if not allowed:
-        raise HTTPException(
-            status_code=429,
-            detail="Chat rate limit exceeded",
+        raise AppError(
+            429,
+            "Chat rate limit exceeded",
+            code="rate_limited",
             headers={"Retry-After": str(retry_after)},
         )
     return current_user

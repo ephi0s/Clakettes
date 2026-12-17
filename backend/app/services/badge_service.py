@@ -2,9 +2,7 @@ from sqlalchemy.orm import Session
 from app.enums import UserRoleStatus
 from app.models.award import Award
 from app.models.badge import Badge, BadgeAssignment
-from app.models.role import Role
 from app.models.user_festival import user_festival
-from app.models.user_role import UserRole
 from app.schemas.badge import BadgeCreate, BadgeUpdate
 from .base_service import BaseService
 
@@ -74,18 +72,9 @@ def _has_legacy_role(db: Session, user_id: int, role: str, festival_id: int | No
 
 
 def _has_granular_role(db: Session, user_id: int, role: str, festival_id: int | None = None) -> bool:
-    query = (
-        db.query(UserRole)
-        .join(Role, UserRole.role_id == Role.id)
-        .filter(
-            UserRole.user_id == user_id,
-            Role.name == role.lower(),
-            UserRole.status.in_(ACTIVE_STATUSES),
-        )
-    )
-    if festival_id is not None:
-        query = query.filter((UserRole.festival_id == festival_id) | (UserRole.festival_id.is_(None)))
-    return query.first() is not None
+    from app.services.role_access import has_active_role
+
+    return has_active_role(db, user_id, role.lower(), festival_id)
 
 
 def check_eligibility(db: Session, badge: Badge, user_id: int) -> tuple[bool, str]:

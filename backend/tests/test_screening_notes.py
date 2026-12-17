@@ -78,10 +78,32 @@ class TestScreeningNotes:
         assert data["annotated_by"] == admin.id
         assert data["annotated_at"] is not None
 
-        listed = client.get(f"/api/events/{event['id']}/screenings").json()
+        listed = client.get(f"/api/events/{event['id']}/screenings", headers=headers).json()
         item = listed["items"][0]
         assert item["annotation"] == "special_mention"
         assert item["minutes"] == "Se propone mención especial por fotografía"
+
+    def test_private_notes_hidden_without_jury_role(self, client, db_session, admin_headers, auth_headers):
+        headers, admin = admin_headers
+        other, _ = auth_headers
+        festival, films = _setup(db_session, admin_headers)
+        event = _create_event(client, headers, festival.id, [films[0].id])
+        client.put(
+            f"/api/events/{event['id']}/screenings/{films[0].id}/notes",
+            json={"jury_notes": "Confidencial", "status_reason": "Motivo interno", "annotation": "accesit"},
+            headers=headers,
+        )
+
+        for user_headers in (None, other):
+            listed = client.get(f"/api/events/{event['id']}/screenings", headers=user_headers).json()["items"][0]
+            assert listed["jury_notes"] is None
+            assert listed["status_reason"] is None
+            assert listed["annotation"] is None
+
+        aggregated = client.get(f"/api/festivals/{festival.id}/screenings", headers=other).json()["screenings"][0]
+        assert aggregated["jury_notes"] is None
+        assert aggregated["status_reason"] is None
+        assert aggregated["annotation"] is None
 
     def test_clear_notes_resets_annotated_at(self, client, db_session, admin_headers):
         headers, _ = admin_headers
@@ -121,7 +143,7 @@ class TestScreeningNotes:
         )
         assert resp.status_code == 200
 
-        data = client.get(f"/api/events/{event['id']}/screenings").json()
+        data = client.get(f"/api/events/{event['id']}/screenings", headers=headers).json()
         assert [i["shortfilm_id"] for i in data["items"]] == [films[1].id, films[0].id]
         assert data["items"][0]["minutes"] == "Acta de la obra 1"
         assert data["items"][0]["annotation"] == "accesit"

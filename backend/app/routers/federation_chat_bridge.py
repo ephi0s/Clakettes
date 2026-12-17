@@ -2,16 +2,19 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel
+from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.auth import get_current_user
 from app.chat_backend.registry import chat_backend_registry
 from app.config import settings
 from app.database import get_db
 from app.models.message import Message
 from app.models.user import User
+from app.routers.permissions import is_channel_member, require_admin
 from app.services.channel_service import ChannelService
 from app.services.message_federation_service import SIGNED_FIELDS, message_federation_service
 from app.services.message_queue_service import ChatOutbox, MessageQueueService
@@ -40,14 +43,12 @@ class OutboundEnvelope(BaseModel):
 
 
 def _resolve_sender(db: Session, node_origin: str) -> User:
-    sender = db.query(User).filter((User.handle == node_origin) | (User.username == node_origin)).first()
-    if sender is not None:
-        return sender
     if not node_origin or not node_origin.strip():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="sender_unresolved")
     peer_uuid = str(uuid.uuid5(uuid.NAMESPACE_URL, f"clakettes://federated-node/{node_origin}"))
     digest = peer_uuid.replace("-", "")
-    sender = db.query(User).filter(User.uuid == peer_uuid).first()
+    did = f"did:clakettes:node:{peer_uuid}"
+    sender = db.query(User).filter((User.uuid == peer_uuid) | (User.did == did)).first()
     if sender is not None:
         return sender
     safe = "".join(c if c.isalnum() or c in ".-" else "-" for c in node_origin)[:30] or "peer"
@@ -71,11 +72,7 @@ def _resolve_sender(db: Session, node_origin: str) -> User:
         return sender
     except IntegrityError:
         db.rollback()
-        sender = (
-            db.query(User)
-            .filter((User.uuid == peer_uuid) | (User.handle == node_origin) | (User.username == username))
-            .first()
-        )
+        sender = db.query(User).filter((User.uuid == peer_uuid) | (User.did == did)).first()
         if sender is not None:
             return sender
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="sender_unresolved")
@@ -108,6 +105,14 @@ async def chat_bridge_inbound(body: InboundEnvelope, db: Session = Depends(get_d
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="node_not_permitted")
     if body.channel_id is None and body.receiver_id is None:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="channel_id_or_receiver_id_required")
+    if body.channel_id is not None:
+        if body.receiver_id is None:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="receiver_required_for_channel")
+        channel = ChannelService().get(db, body.channel_id)
+        if channel is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="channel_not_found")
+        if not is_channel_member(db, body.receiver_id, channel):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="receiver_not_channel_member")
 
     public_pem = await federation.fetch_peer_public_key_pem(body.node_origin)
     if not public_pem or not federation.verify(body.model_dump(), public_pem):
@@ -146,7 +151,12 @@ async def chat_bridge_inbound(body: InboundEnvelope, db: Session = Depends(get_d
 
 
 @router.post("/chat/bridge/outbound")
-async def chat_bridge_outbound(body: OutboundEnvelope, db: Session = Depends(get_db)):
+async def chat_bridge_outbound(
+    body: OutboundEnvelope,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    require_admin(current_user, db)
     fields: dict[str, Any] = {
         "message_id": str(uuid.uuid4()),
         "node_origin": federation.local_node(),
@@ -184,7 +194,8 @@ async def chat_bridge_outbound(body: OutboundEnvelope, db: Session = Depends(get
 
 
 @router.get("/chat/bridge/config")
-async def chat_bridge_config(db: Session = Depends(get_db)):
+def chat_bridge_config(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    require_admin(current_user, db)
     nodes = (
         db.query(ChatOutbox.node_origin)
         .filter(ChatOutbox.subject == "federation.inbound")
@@ -208,10 +219,23 @@ async def chat_bridge_config(db: Session = Depends(get_db)):
 
 
 @router.get("/chat/messages")
-async def federation_chat_messages(node: str | None = None, db: Session = Depends(get_db)):
-    query = db.query(ChatOutbox).filter(ChatOutbox.subject == "federation.inbound")
+def federation_chat_messages(
+    node: str | None = None,
+    page: int = Query(1, ge=1),
+    size: int = Query(20, ge=1, le=100),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    require_admin(current_user, db)
+    latest_ids = (
+        db.query(func.max(ChatOutbox.id))
+        .filter(ChatOutbox.subject == "federation.inbound")
+        .group_by(ChatOutbox.message_id)
+    )
+    query = db.query(ChatOutbox).filter(ChatOutbox.id.in_(latest_ids))
     if node is not None:
         query = query.filter(ChatOutbox.node_origin == node)
+    query = query.order_by(ChatOutbox.id.asc()).offset((page - 1) * size).limit(size)
     seen: set[str] = set()
     items: list[dict[str, Any]] = []
     for row in query.all():

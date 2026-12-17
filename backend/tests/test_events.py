@@ -706,6 +706,48 @@ class TestCreateReservation:
         )
         assert resp.status_code == 201
 
+    def test_create_rejects_event_id_mismatch(self, client, db_session, admin_headers):
+        fest = _create_festival(db_session)
+        h, _ = admin_headers
+        first = client.post(f"/api/festivals/{fest.id}/events/", json=_event_payload(fest.id), headers=h).json()
+        other = client.post(f"/api/festivals/{fest.id}/events/", json=_event_payload(fest.id), headers=h).json()
+        resp = client.post(f"/api/events/{first['id']}/reservations/", json={"event_id": other["id"]}, headers=h)
+        assert resp.status_code == 400
+
+    def test_create_rejects_foreign_seat(self, client, db_session, admin_headers):
+        fest = _create_festival(db_session)
+        h, user = admin_headers
+        first = client.post(f"/api/festivals/{fest.id}/events/", json=_event_payload(fest.id), headers=h).json()
+        other = client.post(
+            f"/api/festivals/{fest.id}/events/",
+            json={**_event_payload(fest.id), "title": "Otro"},
+            headers=h,
+        ).json()
+        seats = client.post(
+            f"/api/events/{first['id']}/seats/bulk",
+            json={"section": "A", "rows": ["1"], "numbers_per_row": 1},
+            headers=h,
+        ).json()
+        resp = client.post(
+            f"/api/events/{other['id']}/reservations/",
+            json={"event_id": other["id"], "attendees": [{"user_id": user.id, "seat_id": seats[0]["id"]}]},
+            headers=h,
+        )
+        assert resp.status_code == 400
+
+    def test_create_rejects_taken_seat(self, client, db_session, admin_headers):
+        fest = _create_festival(db_session)
+        h, user = admin_headers
+        event = client.post(f"/api/festivals/{fest.id}/events/", json=_event_payload(fest.id), headers=h).json()
+        seats = client.post(
+            f"/api/events/{event['id']}/seats/bulk",
+            json={"section": "A", "rows": ["1"], "numbers_per_row": 1},
+            headers=h,
+        ).json()
+        payload = {"event_id": event["id"], "attendees": [{"user_id": user.id, "seat_id": seats[0]["id"]}]}
+        assert client.post(f"/api/events/{event['id']}/reservations/", json=payload, headers=h).status_code == 201
+        assert client.post(f"/api/events/{event['id']}/reservations/", json=payload, headers=h).status_code == 400
+
     def test_create_requires_auth(self, client, db_session, admin_headers):
         fest = _create_festival(db_session)
         h, _ = admin_headers
@@ -1034,12 +1076,23 @@ class TestGetAttendee:
         created = client.post(f"/api/festivals/{fest.id}/events/", json=_event_payload(fest.id), headers=h)
         eid = created.json()["id"]
         att = client.post(f"/api/events/{eid}/attendees/", json={"user_id": user.id}, headers=h).json()
-        resp = client.get(f"/api/attendees/{att['id']}")
+        resp = client.get(f"/api/attendees/{att['id']}", headers=h)
         assert resp.status_code == 200
         assert resp.json()["event_id"] == eid
 
-    def test_get_not_found(self, client):
-        resp = client.get("/api/attendees/9999")
+    def test_get_forbidden_for_other_user(self, client, db_session, admin_headers, auth_headers):
+        fest = _create_festival(db_session)
+        h, admin = admin_headers
+        other_h, _ = auth_headers
+        created = client.post(f"/api/festivals/{fest.id}/events/", json=_event_payload(fest.id), headers=h)
+        eid = created.json()["id"]
+        att = client.post(f"/api/events/{eid}/attendees/", json={"user_id": admin.id}, headers=h).json()
+        resp = client.get(f"/api/attendees/{att['id']}", headers=other_h)
+        assert resp.status_code == 403
+
+    def test_get_not_found(self, client, admin_headers):
+        h, _ = admin_headers
+        resp = client.get("/api/attendees/9999", headers=h)
         assert resp.status_code == 404
 
 

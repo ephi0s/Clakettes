@@ -16,7 +16,7 @@ follow_service = UserFollowService()
 
 
 @router.post("/users/{user_id}/follow", response_model=UserFollowResponse, status_code=201)
-async def follow_user(
+def follow_user(
     user_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -28,7 +28,7 @@ async def follow_user(
 
 
 @router.delete("/users/{user_id}/follow")
-async def unfollow_user(
+def unfollow_user(
     user_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -39,7 +39,7 @@ async def unfollow_user(
 
 
 @router.get("/users/{user_id}/follow/status", response_model=FollowStatus)
-async def follow_status(
+def follow_status(
     user_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -49,7 +49,7 @@ async def follow_status(
 
 
 @router.get("/users/{user_id}/followers", response_model=UserFollowsPage)
-async def list_followers(
+def list_followers(
     user_id: int,
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
@@ -61,7 +61,7 @@ async def list_followers(
 
 
 @router.get("/users/{user_id}/following", response_model=UserFollowsPage)
-async def list_following(
+def list_following(
     user_id: int,
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),

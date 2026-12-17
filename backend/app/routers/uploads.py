@@ -1,6 +1,7 @@
 import uuid
 from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, status
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.auth import get_current_user
@@ -103,7 +104,7 @@ async def _save_file(file: UploadFile, subfolder: str, allowed_types: set, max_s
                 )
             f.write(chunk)
     try:
-        sanitize_file(tmp_path, file.content_type)
+        await run_in_threadpool(sanitize_file, tmp_path, file.content_type)
     except HTTPException:
         tmp_path.unlink(missing_ok=True)
         raise

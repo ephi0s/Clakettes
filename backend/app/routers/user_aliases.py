@@ -29,7 +29,7 @@ def require_self_or_admin(db: Session, current_user: User, user_id: int) -> None
 
 
 @router.get("/users/{user_id}/aliases/", response_model=UserAliasesPage)
-async def list_user_aliases(
+def list_user_aliases(
     user_id: int,
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
@@ -41,7 +41,7 @@ async def list_user_aliases(
 
 
 @router.post("/users/{user_id}/aliases/", response_model=UserAliasResponse, status_code=201)
-async def create_user_alias(
+def create_user_alias(
     user_id: int,
     alias: UserAliasCreate,
     db: Session = Depends(get_db),
@@ -58,7 +58,7 @@ async def create_user_alias(
 
 
 @router.put("/users/{user_id}/aliases/{alias_id}", response_model=UserAliasResponse)
-async def update_user_alias(
+def update_user_alias(
     user_id: int,
     alias_id: int,
     alias: UserAliasUpdate,
@@ -75,7 +75,7 @@ async def update_user_alias(
 
 
 @router.delete("/users/{user_id}/aliases/{alias_id}")
-async def delete_user_alias(
+def delete_user_alias(
     user_id: int,
     alias_id: int,
     db: Session = Depends(get_db),

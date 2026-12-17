@@ -1,3 +1,5 @@
+"""Process-local in-memory event bus; state is not shared across workers."""
+
 import asyncio
 import threading
 import time

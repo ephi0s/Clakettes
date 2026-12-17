@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import func
-from fastapi import HTTPException
+from app.errors import AppError
 from app.models.channel import Channel, ChannelMember
 from app.schemas.channel import ChannelCreate, ChannelUpdate
 from .base_service import BaseService
@@ -83,7 +83,7 @@ class ChannelService(BaseService[Channel, ChannelCreate, ChannelUpdate]):
         """Add a user to a channel. Raises 400 if channel is full (private rooms)."""
         channel = self.get(db, channel_id)
         if not channel:
-            raise HTTPException(status_code=404, detail="Channel not found")
+            raise AppError(404, "Channel not found", code="channel_not_found")
 
         # Check if already a member
         existing = (
@@ -96,7 +96,7 @@ class ChannelService(BaseService[Channel, ChannelCreate, ChannelUpdate]):
         )
         if existing:
             if existing.is_active:
-                raise HTTPException(status_code=400, detail="User is already a member")
+                raise AppError(400, "User is already a member", code="already_member")
             existing.is_active = True
             existing.role = role
             db.commit()
@@ -107,10 +107,7 @@ class ChannelService(BaseService[Channel, ChannelCreate, ChannelUpdate]):
         if channel.max_members is not None:
             count = self.get_member_count(db, channel_id)
             if count >= channel.max_members:
-                raise HTTPException(
-                    status_code=400,
-                    detail=f"Channel is full (max {channel.max_members} members)",
-                )
+                raise AppError(400, f"Channel is full (max {channel.max_members} members)", code="channel_full")
 
         member = ChannelMember(
             channel_id=channel_id,
@@ -134,7 +131,7 @@ class ChannelService(BaseService[Channel, ChannelCreate, ChannelUpdate]):
             .first()
         )
         if not member:
-            raise HTTPException(status_code=404, detail="Membership not found")
+            raise AppError(404, "Membership not found", code="membership_not_found")
         member.is_active = False
         db.commit()
 
@@ -146,6 +143,7 @@ class ChannelService(BaseService[Channel, ChannelCreate, ChannelUpdate]):
                 ChannelMember.channel_id == channel_id,
                 ChannelMember.is_active,
             )
+            .order_by(ChannelMember.id)
             .all()
         )
 
@@ -183,7 +181,7 @@ class ChannelService(BaseService[Channel, ChannelCreate, ChannelUpdate]):
             .first()
         )
         if not member:
-            raise HTTPException(status_code=404, detail="Membership not found")
+            raise AppError(404, "Membership not found", code="membership_not_found")
         member.role = role
         db.commit()
         db.refresh(member)

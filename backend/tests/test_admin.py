@@ -47,8 +47,35 @@ class TestAdminTables:
         assert "messages" in tables
 
 
+def test_audit_log_is_append_only(db_session):
+    from app.services.audit_service import AuditService
+
+    service = AuditService()
+    entry = service.log(db_session, action="test.append_only")
+    try:
+        service.update(db_session, entry.id, {})
+    except PermissionError:
+        pass
+    else:
+        raise AssertionError("audit entries must not be updatable")
+    try:
+        service.delete(db_session, entry.id)
+    except PermissionError:
+        pass
+    else:
+        raise AssertionError("audit entries must not be deletable")
+
+
 class TestAdminReset:
     """Tests for POST /api/admin/reset."""
+
+    def test_reset_disabled_in_production(self, client, admin_headers, monkeypatch):
+        from app.config import settings
+
+        headers, _ = admin_headers
+        monkeypatch.setattr(settings, "APP_ENV", "production")
+        response = client.post("/api/admin/reset", json={"confirm": "yes", "password": "Test1234"}, headers=headers)
+        assert response.status_code == 403
 
     def test_reset_requires_confirm(self, client, admin_headers):
         headers, _ = admin_headers

@@ -29,7 +29,7 @@ festival_role_service = FestivalRoleService()
 
 
 @router.get("/roles/", response_model=RolesPage)
-async def list_roles(
+def list_roles(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     scope: str | None = None,
@@ -40,7 +40,7 @@ async def list_roles(
 
 
 @router.post("/roles/", response_model=RoleResponse, status_code=201)
-async def create_role(role: RoleCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def create_role(role: RoleCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     require_admin(current_user, db)
     if role_service.get_by_name(db, role.name):
         raise HTTPException(status_code=400, detail="Role already exists")
@@ -48,15 +48,13 @@ async def create_role(role: RoleCreate, db: Session = Depends(get_db), current_u
 
 
 @router.get("/roles/hierarchy/", response_model=list[RoleResponse])
-async def get_role_hierarchy(
-    db: Session = Depends(get_db), current_user: User | None = Depends(get_current_user_optional)
-):
+def get_role_hierarchy(db: Session = Depends(get_db), current_user: User | None = Depends(get_current_user_optional)):
     """Returns roles in hierarchy order (highest level first)."""
     return role_service.get_all_ordered_by_hierarchy(db)
 
 
 @router.get("/roles/{role_id}", response_model=RoleResponse)
-async def get_role(
+def get_role(
     role_id: int, db: Session = Depends(get_db), current_user: User | None = Depends(get_current_user_optional)
 ):
     role = get_or_404(db, Role, role_id, "Role")
@@ -64,7 +62,7 @@ async def get_role(
 
 
 @router.put("/roles/{role_id}", response_model=RoleResponse)
-async def update_role(
+def update_role(
     role_id: int, role: RoleUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
     require_admin(current_user, db)
@@ -76,7 +74,7 @@ async def update_role(
 
 
 @router.delete("/roles/{role_id}")
-async def delete_role(role_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def delete_role(role_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     require_admin(current_user, db)
     get_or_404(db, Role, role_id, "Role")
     deleted = role_service.delete(db, role_id)
@@ -86,7 +84,7 @@ async def delete_role(role_id: int, db: Session = Depends(get_db), current_user:
 
 
 @router.get("/festivals/{festival_id}/roles/", response_model=FestivalRolesPage)
-async def list_festival_roles(
+def list_festival_roles(
     festival_id: int,
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
@@ -103,7 +101,7 @@ async def list_festival_roles(
 
 
 @router.post("/festivals/{festival_id}/roles/", response_model=FestivalRoleResponse, status_code=201)
-async def create_festival_role(
+def create_festival_role(
     festival_id: int,
     fr: FestivalRoleCreate,
     db: Session = Depends(get_db),
@@ -117,7 +115,7 @@ async def create_festival_role(
 
 
 @router.post("/festivals/{festival_id}/roles/initialize", response_model=list[FestivalRoleResponse])
-async def initialize_festival_roles(
+def initialize_festival_roles(
     festival_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -128,7 +126,7 @@ async def initialize_festival_roles(
 
 
 @router.put("/festivals/{festival_id}/roles/{fr_id}", response_model=FestivalRoleResponse)
-async def update_festival_role(
+def update_festival_role(
     festival_id: int,
     fr_id: int,
     fr: FestivalRoleUpdate,
@@ -145,7 +143,7 @@ async def update_festival_role(
 
 
 @router.delete("/festivals/{festival_id}/roles/{fr_id}")
-async def delete_festival_role(
+def delete_festival_role(
     festival_id: int,
     fr_id: int,
     db: Session = Depends(get_db),
@@ -161,7 +159,7 @@ async def delete_festival_role(
 
 
 @router.get("/roles/{role_id}/dependencies")
-async def list_role_dependencies(
+def list_role_dependencies(
     role_id: int, db: Session = Depends(get_db), current_user: User | None = Depends(get_current_user_optional)
 ):
     get_or_404(db, Role, role_id, "Role")
@@ -170,7 +168,7 @@ async def list_role_dependencies(
 
 
 @router.post("/role-dependencies/", status_code=201)
-async def create_role_dependency(
+def create_role_dependency(
     role_id: int,
     depends_on_role_id: int,
     dependency_type: str = "required",
@@ -183,7 +181,7 @@ async def create_role_dependency(
 
 
 @router.delete("/role-dependencies/{dependency_id}")
-async def delete_role_dependency(
+def delete_role_dependency(
     dependency_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -195,7 +193,7 @@ async def delete_role_dependency(
 
 
 @router.get("/roles/{role_id}/conflicts")
-async def list_role_conflicts(
+def list_role_conflicts(
     role_id: int, db: Session = Depends(get_db), current_user: User | None = Depends(get_current_user_optional)
 ):
     get_or_404(db, Role, role_id, "Role")
@@ -204,7 +202,7 @@ async def list_role_conflicts(
 
 
 @router.post("/role-conflicts/", status_code=201)
-async def create_role_conflict(
+def create_role_conflict(
     role_id: int,
     conflicts_with_role_id: int,
     conflict_type: str = "exclusive",
@@ -217,7 +215,7 @@ async def create_role_conflict(
 
 
 @router.delete("/role-conflicts/{conflict_id}")
-async def delete_role_conflict(
+def delete_role_conflict(
     conflict_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -229,7 +227,7 @@ async def delete_role_conflict(
 
 
 @router.get("/roles/{role_id}/check-conflicts")
-async def check_role_conflicts(
+def check_role_conflicts(
     user_id: int,
     role_id: int,
     db: Session = Depends(get_db),

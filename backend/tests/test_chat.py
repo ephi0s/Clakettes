@@ -18,6 +18,39 @@ def _login(client, create_user, username, email):
     return {"Authorization": f"Bearer {resp.json()['access_token']}"}
 
 
+def test_blocked_dm_rejected(client, db_session, auth_headers, create_user):
+    from app.services.user_block_service import UserBlockService
+
+    headers, sender = auth_headers
+    receiver, _ = create_user(username="receiver", email="receiver@example.com")
+    UserBlockService().block(db_session, receiver.id, sender.id)
+    response = client.post(
+        "/api/chat/messages",
+        json={"content": "Hola", "sender_id": sender.id, "receiver_id": receiver.id},
+        headers=headers,
+    )
+    assert response.status_code == 403
+
+
+def test_invalid_group_role_rejected(db_session, create_user):
+    from fastapi import HTTPException
+
+    from app.models.group import Group
+    from app.services.group_service import GroupService
+
+    owner, _ = create_user(username="owner", email="owner@example.com")
+    group = Group(name="Grupo", description=None, created_by=owner.id, is_active=True)
+    db_session.add(group)
+    db_session.commit()
+    db_session.refresh(group)
+    try:
+        GroupService().add_member(db_session, group.id, owner.id, role="superadmin")
+    except HTTPException as exc:
+        assert exc.status_code == 422
+    else:
+        raise AssertionError("invalid group role must be rejected")
+
+
 class TestListMessages:
     """Tests for GET /api/chat/messages."""
 
@@ -315,7 +348,7 @@ class TestWebSocketAuth:
         """A refresh-type JWT must not be able to connect to the WebSocket."""
         from datetime import datetime, timedelta, timezone
         import jwt
-        from app.auth import JWT_ALGORITHM, _hash_token
+        from app.auth import JWT_ALGORITHM, hash_token
         from app.config import settings
         from app.models.user_session import UserSession
 
@@ -335,7 +368,7 @@ class TestWebSocketAuth:
         db_session.add(
             UserSession(
                 user_id=user.id,
-                token_hash=_hash_token(token),
+                token_hash=hash_token(token),
                 refresh_token_hash="placeholder",
                 is_active=True,
                 expires_at=datetime.now(timezone.utc) + timedelta(days=30),

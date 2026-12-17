@@ -44,7 +44,7 @@ class MockPaymentProvider(PaymentProvider):
     def confirm(self, payment: Payment, response: dict | None = None) -> str:
         if (payment.amount or 0) <= 0:
             return "failed"
-        if getattr(settings, "MOCK_PAYMENTS_FORCE_FAIL", False):
+        if settings.is_production or getattr(settings, "MOCK_PAYMENTS_FORCE_FAIL", False):
             return "failed"
         return "paid"
 
@@ -239,6 +239,8 @@ _PROVIDERS: dict[str, type[PaymentProvider]] = {
 def get_provider(name: str | None = None) -> PaymentProvider:
     """Instantiate the configured provider; ValueError on unknown name."""
     selected = (name or settings.PAYMENTS_PROVIDER or "mock").lower()
+    if selected == "mock" and settings.is_production:
+        raise ProviderNotConfigured("Mock payments are not allowed in production")
     cls = _PROVIDERS.get(selected)
     if cls is None:
         raise ValueError(f"Unknown PAYMENTS_PROVIDER '{selected}' (mock|stripe|redsys)")

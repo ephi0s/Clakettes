@@ -1399,22 +1399,22 @@ class TestDavLogRedaction:
     """The DAV token is a bearer credential, so it must never reach the log line."""
 
     def test_token_in_path_is_redacted(self):
-        from app.main import _redact_dav_path
+        from app.security import redact_dav_path
 
-        assert _redact_dav_path("/dav/abc123XYZ/calendars/agenda/") == "/dav/***/calendars/agenda/"
-        assert _redact_dav_path("/dav/abc123XYZ/calendars/agenda.ics") == "/dav/***/calendars/agenda.ics"
+        assert redact_dav_path("/dav/abc123XYZ/calendars/agenda/") == "/dav/***/calendars/agenda/"
+        assert redact_dav_path("/dav/abc123XYZ/calendars/agenda.ics") == "/dav/***/calendars/agenda.ics"
 
     def test_principal_id_is_left_readable(self):
-        from app.main import _redact_dav_path
+        from app.security import redact_dav_path
 
-        assert _redact_dav_path("/dav/u7/calendars/agenda/") == "/dav/u7/calendars/agenda/"
+        assert redact_dav_path("/dav/u7/calendars/agenda/") == "/dav/u7/calendars/agenda/"
 
     def test_other_paths_are_untouched(self):
-        from app.main import _redact_dav_path
+        from app.security import redact_dav_path
 
-        assert _redact_dav_path("/api/users/login") == "/api/users/login"
-        assert _redact_dav_path("/dav") == "/dav"
-        assert _redact_dav_path("/dav/") == "/dav/"
+        assert redact_dav_path("/api/users/login") == "/api/users/login"
+        assert redact_dav_path("/dav") == "/dav"
+        assert redact_dav_path("/dav/") == "/dav/"
 
     def test_middleware_rewrites_the_scope_after_the_app_returns(self, create_user, db_session):
         from app.main import RedactDavTokenMiddleware
