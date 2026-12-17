@@ -163,6 +163,57 @@ All uploads return a relative `/uploads/<folder>/<file>` path, never an absolute
 | GET | `/api/users/{user_id}/role-transitions` | yes |
 | GET | `/api/users/{user_id}/role-check` | yes |
 
+## `event_attendance` → `/api`
+
+| Method | Path | Auth |
+|---|---|---|
+| GET | `/api/events/{event_id}/reservations` | yes |
+| POST | `/api/events/{event_id}/reservations` | yes |
+| PUT | `/api/reservations/{reservation_id}` | yes |
+| POST | `/api/reservations/{reservation_id}/confirm` | yes |
+| POST | `/api/reservations/{reservation_id}/cancel` | yes |
+| DELETE | `/api/reservations/{reservation_id}` | yes |
+| GET | `/api/events/{event_id}/attendees` | yes |
+| POST | `/api/events/{event_id}/attendees` | yes |
+| GET | `/api/attendees/{attendee_id}` | yes |
+| PUT | `/api/attendees/{attendee_id}` | yes |
+| POST | `/api/attendees/{attendee_id}/check-in` | yes |
+| GET | `/api/events/{event_id}/attendees/counts` | no |
+| GET | `/api/events/{event_id}/attendees/export/csv` | yes |
+| DELETE | `/api/attendees/{attendee_id}` | yes |
+| POST | `/api/events/{event_id}/assign-vip` | yes |
+| GET | `/api/users/me/events` | yes |
+| GET | `/api/users/me/events/{event_id}/reservation` | yes |
+
+## `event_public` → `/api`
+
+| Method | Path | Auth |
+|---|---|---|
+| GET | `/api/festivals/{festival_id}/awards` | no |
+| POST | `/api/festivals/{festival_id}/awards` | yes |
+| PUT | `/api/awards/{award_id}` | yes |
+| DELETE | `/api/awards/{award_id}` | yes |
+| PATCH | `/api/awards/{award_id}/recipient-verification` | yes |
+| GET | `/api/users/{user_id}/awards` | no |
+| GET | `/api/public/profile/{token}` | no |
+| GET | `/api/festivals/{festival_id}/users/{user_id}/profile` | no |
+
+## `event_venue` → `/api`
+
+| Method | Path | Auth |
+|---|---|---|
+| GET | `/api/events/{event_id}/ticket-types` | no |
+| POST | `/api/events/{event_id}/ticket-types` | yes |
+| PUT | `/api/ticket-types/{tt_id}` | yes |
+| DELETE | `/api/ticket-types/{tt_id}` | yes |
+| GET | `/api/events/{event_id}/seats` | no |
+| POST | `/api/events/{event_id}/seats/bulk` | yes |
+| GET | `/api/events/{event_id}/seats/sections` | no |
+| GET | `/api/events/{event_id}/seats/counts` | no |
+| PUT | `/api/seats/{seat_id}` | yes |
+| POST | `/api/seats/{seat_id}/release` | yes |
+| DELETE | `/api/seats/{seat_id}` | yes |
+
 ## `events` → `/api`
 
 | Method | Path | Auth |
@@ -175,48 +226,12 @@ All uploads return a relative `/uploads/<folder>/<file>` path, never an absolute
 | DELETE | `/api/events/{event_id}` | yes |
 | GET | `/api/festivals/{festival_id}/events/programacion` | no |
 | GET | `/api/festivals/{festival_id}/events/check-conflict` | yes |
-| GET | `/api/events/{event_id}/screenings` | no |
+| GET | `/api/events/{event_id}/screenings` | optional |
 | PATCH | `/api/events/{event_id}/screenings/{shortfilm_id}` | yes |
 | PUT | `/api/events/{event_id}/screenings/{shortfilm_id}/notes` | yes |
 | PUT | `/api/events/{event_id}/screenings` | yes |
-| GET | `/api/festivals/{festival_id}/screenings` | no |
+| GET | `/api/festivals/{festival_id}/screenings` | optional |
 | GET | `/api/events/{event_id}/occupancy` | no |
-| GET | `/api/events/{event_id}/ticket-types` | no |
-| POST | `/api/events/{event_id}/ticket-types` | yes |
-| PUT | `/api/ticket-types/{tt_id}` | yes |
-| DELETE | `/api/ticket-types/{tt_id}` | yes |
-| GET | `/api/events/{event_id}/seats` | no |
-| POST | `/api/events/{event_id}/seats/bulk` | yes |
-| GET | `/api/events/{event_id}/seats/sections` | no |
-| GET | `/api/events/{event_id}/seats/counts` | no |
-| PUT | `/api/seats/{seat_id}` | yes |
-| POST | `/api/seats/{seat_id}/release` | yes |
-| DELETE | `/api/seats/{seat_id}` | yes |
-| GET | `/api/events/{event_id}/reservations` | yes |
-| POST | `/api/events/{event_id}/reservations` | yes |
-| PUT | `/api/reservations/{reservation_id}` | yes |
-| POST | `/api/reservations/{reservation_id}/confirm` | yes |
-| POST | `/api/reservations/{reservation_id}/cancel` | yes |
-| DELETE | `/api/reservations/{reservation_id}` | yes |
-| GET | `/api/events/{event_id}/attendees` | yes |
-| POST | `/api/events/{event_id}/attendees` | yes |
-| GET | `/api/attendees/{attendee_id}` | no |
-| PUT | `/api/attendees/{attendee_id}` | yes |
-| POST | `/api/attendees/{attendee_id}/check-in` | yes |
-| GET | `/api/events/{event_id}/attendees/counts` | no |
-| GET | `/api/events/{event_id}/attendees/export/csv` | yes |
-| DELETE | `/api/attendees/{attendee_id}` | yes |
-| POST | `/api/events/{event_id}/assign-vip` | yes |
-| GET | `/api/users/me/events` | yes |
-| GET | `/api/users/me/events/{event_id}/reservation` | yes |
-| GET | `/api/festivals/{festival_id}/awards` | no |
-| POST | `/api/festivals/{festival_id}/awards` | yes |
-| PUT | `/api/awards/{award_id}` | yes |
-| DELETE | `/api/awards/{award_id}` | yes |
-| PATCH | `/api/awards/{award_id}/recipient-verification` | yes |
-| GET | `/api/users/{user_id}/awards` | no |
-| GET | `/api/public/profile/{token}` | no |
-| GET | `/api/festivals/{festival_id}/users/{user_id}/profile` | no |
 
 ## `federation` → `/api/federation`
 
@@ -231,51 +246,18 @@ All uploads return a relative `/uploads/<folder>/<file>` path, never an absolute
 | GET | `/api/federation/reports` | no |
 | DELETE | `/api/federation/users/{user_ref}` | no |
 | GET | `/api/federation/export/{user_ref}` | no |
-| GET | `/api/federation/health` (deprecated) | no |
 | POST | `/api/federation/verify` | no |
 | POST | `/api/federation/publish` | federation JWT |
 | POST | `/api/federation/recover` | no |
 | POST | `/api/federation/bridge` | federation JWT |
-| GET | `/api/federation/aggregate-nodes` (deprecated) | no |
-| GET | `/api/federation/keys` (deprecated) | no |
-| GET | `/api/federation/events` (deprecated) | no |
-| GET | `/api/federation/capabilities` (deprecated) | no |
-| GET | `/api/federation/status` (deprecated) | no |
-| GET | `/api/federation/info` (deprecated) | no |
-| GET | `/api/federation/ping` (deprecated) | no |
 | POST | `/api/federation/echo` | no |
 | GET | `/api/federation/time` | no |
-| GET | `/api/federation/version` (deprecated) | no |
 | POST | `/api/federation/checksum` | no |
-| POST | `/api/federation/notify` (deprecated) | no |
-| POST | `/api/federation/subscribe` (deprecated) | no |
-| POST | `/api/federation/unsubscribe` (deprecated) | no |
-| GET | `/api/federation/discover` (deprecated) | no |
 | POST | `/api/federation/register` | federation JWT |
 | POST | `/api/federation/unregister` | no |
 | POST | `/api/federation/sync` | no |
 | POST | `/api/federation/reconcile` | no |
-| GET | `/api/federation/heartbeat` (deprecated) | no |
 | GET | `/api/federation/whoami` | federation JWT |
-| GET | `/api/federation/peers` (deprecated) | no |
-| GET | `/api/federation/links` (deprecated) | no |
-| GET | `/api/federation/stats` (deprecated) | no |
-| GET | `/api/federation/config` (deprecated) | no |
-| GET | `/api/federation/status-check` (deprecated) | no |
-| GET | `/api/federation/ready` (deprecated) | no |
-| GET | `/api/federation/live` (deprecated) | no |
-| GET | `/api/federation/alive` (deprecated) | no |
-| GET | `/api/federation/down` (deprecated) | no |
-| GET | `/api/federation/maintenance` (deprecated) | no |
-| GET | `/api/federation/readyz` (deprecated) | no |
-| GET | `/api/federation/livez` (deprecated) | no |
-| GET | `/api/federation/healthz` (deprecated) | no |
-| GET | `/api/federation/ok` (deprecated) | no |
-| GET | `/api/federation/yes` (deprecated) | no |
-| GET | `/api/federation/no` (deprecated) | no |
-| GET | `/api/federation/maybe` (deprecated) | no |
-| GET | `/api/federation/always` (deprecated) | no |
-| GET | `/api/federation/never` (deprecated) | no |
 | POST | `/api/federation/import` | no |
 | POST | `/api/federation/dedup` | no |
 | POST | `/api/federation/retry` | no |
@@ -294,9 +276,9 @@ All uploads return a relative `/uploads/<folder>/<file>` path, never an absolute
 | Method | Path | Auth |
 |---|---|---|
 | POST | `/api/federation/chat/bridge/inbound` | no |
-| POST | `/api/federation/chat/bridge/outbound` | no |
-| GET | `/api/federation/chat/bridge/config` | no |
-| GET | `/api/federation/chat/messages` | no |
+| POST | `/api/federation/chat/bridge/outbound` | yes (admin) |
+| GET | `/api/federation/chat/bridge/config` | yes (admin) |
+| GET | `/api/federation/chat/messages` | yes (admin) |
 
 ## `federation_events` → `/api/federation/events`
 
@@ -514,6 +496,14 @@ All uploads return a relative `/uploads/<folder>/<file>` path, never an absolute
 | POST | `/api/registration-forms/{form_id}/links` | yes |
 | DELETE | `/api/registration-form-links/{link_id}` | yes |
 | POST | `/api/registration-form-links/{link_id}/regenerate` | yes |
+| POST | `/api/registration-forms/{form_id}/sections` | yes |
+| PUT | `/api/registration-forms/{form_id}/sections/{section_id}` | yes |
+| DELETE | `/api/registration-forms/{form_id}/sections/{section_id}` | yes |
+
+## `registrations` → `/api`
+
+| Method | Path | Auth |
+|---|---|---|
 | GET | `/api/festivals/{festival_id}/registrations` | yes |
 | GET | `/api/festivals/{festival_id}/registrations/export/csv` | yes |
 | GET | `/api/festivals/{festival_id}/registrations/export/pdf` | yes |
@@ -524,9 +514,6 @@ All uploads return a relative `/uploads/<folder>/<file>` path, never an absolute
 | POST | `/api/registrations/{registration_id}/payment/mark-paid` | yes |
 | POST | `/api/registrations/{registration_id}/payment/mark-refunded` | yes |
 | DELETE | `/api/registrations/{registration_id}` | yes |
-| POST | `/api/registration-forms/{form_id}/sections` | yes |
-| PUT | `/api/registration-forms/{form_id}/sections/{section_id}` | yes |
-| DELETE | `/api/registration-forms/{form_id}/sections/{section_id}` | yes |
 
 ## `role_groups` → `/api`
 

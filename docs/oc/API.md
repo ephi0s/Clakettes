@@ -163,6 +163,57 @@ Totes las pujadas retornan un camin relatiu `/uploads/<dossièr>/<fichièr>`, ja
 | GET | `/api/users/{user_id}/role-transitions` | òc |
 | GET | `/api/users/{user_id}/role-check` | òc |
 
+## `event_attendance` → `/api`
+
+| Metòde | Camin | Auth |
+|---|---|---|
+| GET | `/api/events/{event_id}/reservations` | òc |
+| POST | `/api/events/{event_id}/reservations` | òc |
+| PUT | `/api/reservations/{reservation_id}` | òc |
+| POST | `/api/reservations/{reservation_id}/confirm` | òc |
+| POST | `/api/reservations/{reservation_id}/cancel` | òc |
+| DELETE | `/api/reservations/{reservation_id}` | òc |
+| GET | `/api/events/{event_id}/attendees` | òc |
+| POST | `/api/events/{event_id}/attendees` | òc |
+| GET | `/api/attendees/{attendee_id}` | òc |
+| PUT | `/api/attendees/{attendee_id}` | òc |
+| POST | `/api/attendees/{attendee_id}/check-in` | òc |
+| GET | `/api/events/{event_id}/attendees/counts` | non |
+| GET | `/api/events/{event_id}/attendees/export/csv` | òc |
+| DELETE | `/api/attendees/{attendee_id}` | òc |
+| POST | `/api/events/{event_id}/assign-vip` | òc |
+| GET | `/api/users/me/events` | òc |
+| GET | `/api/users/me/events/{event_id}/reservation` | òc |
+
+## `event_public` → `/api`
+
+| Metòde | Camin | Auth |
+|---|---|---|
+| GET | `/api/festivals/{festival_id}/awards` | non |
+| POST | `/api/festivals/{festival_id}/awards` | òc |
+| PUT | `/api/awards/{award_id}` | òc |
+| DELETE | `/api/awards/{award_id}` | òc |
+| PATCH | `/api/awards/{award_id}/recipient-verification` | òc |
+| GET | `/api/users/{user_id}/awards` | non |
+| GET | `/api/public/profile/{token}` | non |
+| GET | `/api/festivals/{festival_id}/users/{user_id}/profile` | non |
+
+## `event_venue` → `/api`
+
+| Metòde | Camin | Auth |
+|---|---|---|
+| GET | `/api/events/{event_id}/ticket-types` | non |
+| POST | `/api/events/{event_id}/ticket-types` | òc |
+| PUT | `/api/ticket-types/{tt_id}` | òc |
+| DELETE | `/api/ticket-types/{tt_id}` | òc |
+| GET | `/api/events/{event_id}/seats` | non |
+| POST | `/api/events/{event_id}/seats/bulk` | òc |
+| GET | `/api/events/{event_id}/seats/sections` | non |
+| GET | `/api/events/{event_id}/seats/counts` | non |
+| PUT | `/api/seats/{seat_id}` | òc |
+| POST | `/api/seats/{seat_id}/release` | òc |
+| DELETE | `/api/seats/{seat_id}` | òc |
+
 ## `events` → `/api`
 
 | Metòde | Camin | Auth |
@@ -175,48 +226,12 @@ Totes las pujadas retornan un camin relatiu `/uploads/<dossièr>/<fichièr>`, ja
 | DELETE | `/api/events/{event_id}` | òc |
 | GET | `/api/festivals/{festival_id}/events/programacion` | non |
 | GET | `/api/festivals/{festival_id}/events/check-conflict` | òc |
-| GET | `/api/events/{event_id}/screenings` | non |
+| GET | `/api/events/{event_id}/screenings` | opcional |
 | PATCH | `/api/events/{event_id}/screenings/{shortfilm_id}` | òc |
 | PUT | `/api/events/{event_id}/screenings/{shortfilm_id}/notes` | òc |
 | PUT | `/api/events/{event_id}/screenings` | òc |
-| GET | `/api/festivals/{festival_id}/screenings` | non |
+| GET | `/api/festivals/{festival_id}/screenings` | opcional |
 | GET | `/api/events/{event_id}/occupancy` | non |
-| GET | `/api/events/{event_id}/ticket-types` | non |
-| POST | `/api/events/{event_id}/ticket-types` | òc |
-| PUT | `/api/ticket-types/{tt_id}` | òc |
-| DELETE | `/api/ticket-types/{tt_id}` | òc |
-| GET | `/api/events/{event_id}/seats` | non |
-| POST | `/api/events/{event_id}/seats/bulk` | òc |
-| GET | `/api/events/{event_id}/seats/sections` | non |
-| GET | `/api/events/{event_id}/seats/counts` | non |
-| PUT | `/api/seats/{seat_id}` | òc |
-| POST | `/api/seats/{seat_id}/release` | òc |
-| DELETE | `/api/seats/{seat_id}` | òc |
-| GET | `/api/events/{event_id}/reservations` | òc |
-| POST | `/api/events/{event_id}/reservations` | òc |
-| PUT | `/api/reservations/{reservation_id}` | òc |
-| POST | `/api/reservations/{reservation_id}/confirm` | òc |
-| POST | `/api/reservations/{reservation_id}/cancel` | òc |
-| DELETE | `/api/reservations/{reservation_id}` | òc |
-| GET | `/api/events/{event_id}/attendees` | òc |
-| POST | `/api/events/{event_id}/attendees` | òc |
-| GET | `/api/attendees/{attendee_id}` | non |
-| PUT | `/api/attendees/{attendee_id}` | òc |
-| POST | `/api/attendees/{attendee_id}/check-in` | òc |
-| GET | `/api/events/{event_id}/attendees/counts` | non |
-| GET | `/api/events/{event_id}/attendees/export/csv` | òc |
-| DELETE | `/api/attendees/{attendee_id}` | òc |
-| POST | `/api/events/{event_id}/assign-vip` | òc |
-| GET | `/api/users/me/events` | òc |
-| GET | `/api/users/me/events/{event_id}/reservation` | òc |
-| GET | `/api/festivals/{festival_id}/awards` | non |
-| POST | `/api/festivals/{festival_id}/awards` | òc |
-| PUT | `/api/awards/{award_id}` | òc |
-| DELETE | `/api/awards/{award_id}` | òc |
-| PATCH | `/api/awards/{award_id}/recipient-verification` | òc |
-| GET | `/api/users/{user_id}/awards` | non |
-| GET | `/api/public/profile/{token}` | non |
-| GET | `/api/festivals/{festival_id}/users/{user_id}/profile` | non |
 
 ## `federation` → `/api/federation`
 
@@ -231,51 +246,18 @@ Totes las pujadas retornan un camin relatiu `/uploads/<dossièr>/<fichièr>`, ja
 | GET | `/api/federation/reports` | non |
 | DELETE | `/api/federation/users/{user_ref}` | non |
 | GET | `/api/federation/export/{user_ref}` | non |
-| GET | `/api/federation/health` (depreciat) | non |
 | POST | `/api/federation/verify` | non |
 | POST | `/api/federation/publish` | JWT de federacion |
 | POST | `/api/federation/recover` | non |
 | POST | `/api/federation/bridge` | JWT de federacion |
-| GET | `/api/federation/aggregate-nodes` (depreciat) | non |
-| GET | `/api/federation/keys` (depreciat) | non |
-| GET | `/api/federation/events` (depreciat) | non |
-| GET | `/api/federation/capabilities` (depreciat) | non |
-| GET | `/api/federation/status` (depreciat) | non |
-| GET | `/api/federation/info` (depreciat) | non |
-| GET | `/api/federation/ping` (depreciat) | non |
 | POST | `/api/federation/echo` | non |
 | GET | `/api/federation/time` | non |
-| GET | `/api/federation/version` (depreciat) | non |
 | POST | `/api/federation/checksum` | non |
-| POST | `/api/federation/notify` (depreciat) | non |
-| POST | `/api/federation/subscribe` (depreciat) | non |
-| POST | `/api/federation/unsubscribe` (depreciat) | non |
-| GET | `/api/federation/discover` (depreciat) | non |
 | POST | `/api/federation/register` | JWT de federacion |
 | POST | `/api/federation/unregister` | non |
 | POST | `/api/federation/sync` | non |
 | POST | `/api/federation/reconcile` | non |
-| GET | `/api/federation/heartbeat` (depreciat) | non |
 | GET | `/api/federation/whoami` | JWT de federacion |
-| GET | `/api/federation/peers` (depreciat) | non |
-| GET | `/api/federation/links` (depreciat) | non |
-| GET | `/api/federation/stats` (depreciat) | non |
-| GET | `/api/federation/config` (depreciat) | non |
-| GET | `/api/federation/status-check` (depreciat) | non |
-| GET | `/api/federation/ready` (depreciat) | non |
-| GET | `/api/federation/live` (depreciat) | non |
-| GET | `/api/federation/alive` (depreciat) | non |
-| GET | `/api/federation/down` (depreciat) | non |
-| GET | `/api/federation/maintenance` (depreciat) | non |
-| GET | `/api/federation/readyz` (depreciat) | non |
-| GET | `/api/federation/livez` (depreciat) | non |
-| GET | `/api/federation/healthz` (depreciat) | non |
-| GET | `/api/federation/ok` (depreciat) | non |
-| GET | `/api/federation/yes` (depreciat) | non |
-| GET | `/api/federation/no` (depreciat) | non |
-| GET | `/api/federation/maybe` (depreciat) | non |
-| GET | `/api/federation/always` (depreciat) | non |
-| GET | `/api/federation/never` (depreciat) | non |
 | POST | `/api/federation/import` | non |
 | POST | `/api/federation/dedup` | non |
 | POST | `/api/federation/retry` | non |
@@ -294,9 +276,9 @@ Totes las pujadas retornan un camin relatiu `/uploads/<dossièr>/<fichièr>`, ja
 | Metòde | Camin | Auth |
 |---|---|---|
 | POST | `/api/federation/chat/bridge/inbound` | non |
-| POST | `/api/federation/chat/bridge/outbound` | non |
-| GET | `/api/federation/chat/bridge/config` | non |
-| GET | `/api/federation/chat/messages` | non |
+| POST | `/api/federation/chat/bridge/outbound` | òc (admin) |
+| GET | `/api/federation/chat/bridge/config` | òc (admin) |
+| GET | `/api/federation/chat/messages` | òc (admin) |
 
 ## `federation_events` → `/api/federation/events`
 
@@ -514,6 +496,14 @@ Totes las pujadas retornan un camin relatiu `/uploads/<dossièr>/<fichièr>`, ja
 | POST | `/api/registration-forms/{form_id}/links` | òc |
 | DELETE | `/api/registration-form-links/{link_id}` | òc |
 | POST | `/api/registration-form-links/{link_id}/regenerate` | òc |
+| POST | `/api/registration-forms/{form_id}/sections` | òc |
+| PUT | `/api/registration-forms/{form_id}/sections/{section_id}` | òc |
+| DELETE | `/api/registration-forms/{form_id}/sections/{section_id}` | òc |
+
+## `registrations` → `/api`
+
+| Metòde | Camin | Auth |
+|---|---|---|
 | GET | `/api/festivals/{festival_id}/registrations` | òc |
 | GET | `/api/festivals/{festival_id}/registrations/export/csv` | òc |
 | GET | `/api/festivals/{festival_id}/registrations/export/pdf` | òc |
@@ -524,9 +514,6 @@ Totes las pujadas retornan un camin relatiu `/uploads/<dossièr>/<fichièr>`, ja
 | POST | `/api/registrations/{registration_id}/payment/mark-paid` | òc |
 | POST | `/api/registrations/{registration_id}/payment/mark-refunded` | òc |
 | DELETE | `/api/registrations/{registration_id}` | òc |
-| POST | `/api/registration-forms/{form_id}/sections` | òc |
-| PUT | `/api/registration-forms/{form_id}/sections/{section_id}` | òc |
-| DELETE | `/api/registration-forms/{form_id}/sections/{section_id}` | òc |
 
 ## `role_groups` → `/api`
 

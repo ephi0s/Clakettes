@@ -163,6 +163,57 @@ Tous les téléversements renvoient un chemin relatif `/uploads/<dossier>/<fichi
 | GET | `/api/users/{user_id}/role-transitions` | oui |
 | GET | `/api/users/{user_id}/role-check` | oui |
 
+## `event_attendance` → `/api`
+
+| Méthode | Chemin | Auth |
+|---|---|---|
+| GET | `/api/events/{event_id}/reservations` | oui |
+| POST | `/api/events/{event_id}/reservations` | oui |
+| PUT | `/api/reservations/{reservation_id}` | oui |
+| POST | `/api/reservations/{reservation_id}/confirm` | oui |
+| POST | `/api/reservations/{reservation_id}/cancel` | oui |
+| DELETE | `/api/reservations/{reservation_id}` | oui |
+| GET | `/api/events/{event_id}/attendees` | oui |
+| POST | `/api/events/{event_id}/attendees` | oui |
+| GET | `/api/attendees/{attendee_id}` | oui |
+| PUT | `/api/attendees/{attendee_id}` | oui |
+| POST | `/api/attendees/{attendee_id}/check-in` | oui |
+| GET | `/api/events/{event_id}/attendees/counts` | non |
+| GET | `/api/events/{event_id}/attendees/export/csv` | oui |
+| DELETE | `/api/attendees/{attendee_id}` | oui |
+| POST | `/api/events/{event_id}/assign-vip` | oui |
+| GET | `/api/users/me/events` | oui |
+| GET | `/api/users/me/events/{event_id}/reservation` | oui |
+
+## `event_public` → `/api`
+
+| Méthode | Chemin | Auth |
+|---|---|---|
+| GET | `/api/festivals/{festival_id}/awards` | non |
+| POST | `/api/festivals/{festival_id}/awards` | oui |
+| PUT | `/api/awards/{award_id}` | oui |
+| DELETE | `/api/awards/{award_id}` | oui |
+| PATCH | `/api/awards/{award_id}/recipient-verification` | oui |
+| GET | `/api/users/{user_id}/awards` | non |
+| GET | `/api/public/profile/{token}` | non |
+| GET | `/api/festivals/{festival_id}/users/{user_id}/profile` | non |
+
+## `event_venue` → `/api`
+
+| Méthode | Chemin | Auth |
+|---|---|---|
+| GET | `/api/events/{event_id}/ticket-types` | non |
+| POST | `/api/events/{event_id}/ticket-types` | oui |
+| PUT | `/api/ticket-types/{tt_id}` | oui |
+| DELETE | `/api/ticket-types/{tt_id}` | oui |
+| GET | `/api/events/{event_id}/seats` | non |
+| POST | `/api/events/{event_id}/seats/bulk` | oui |
+| GET | `/api/events/{event_id}/seats/sections` | non |
+| GET | `/api/events/{event_id}/seats/counts` | non |
+| PUT | `/api/seats/{seat_id}` | oui |
+| POST | `/api/seats/{seat_id}/release` | oui |
+| DELETE | `/api/seats/{seat_id}` | oui |
+
 ## `events` → `/api`
 
 | Méthode | Chemin | Auth |
@@ -175,48 +226,12 @@ Tous les téléversements renvoient un chemin relatif `/uploads/<dossier>/<fichi
 | DELETE | `/api/events/{event_id}` | oui |
 | GET | `/api/festivals/{festival_id}/events/programacion` | non |
 | GET | `/api/festivals/{festival_id}/events/check-conflict` | oui |
-| GET | `/api/events/{event_id}/screenings` | non |
+| GET | `/api/events/{event_id}/screenings` | optionnel |
 | PATCH | `/api/events/{event_id}/screenings/{shortfilm_id}` | oui |
 | PUT | `/api/events/{event_id}/screenings/{shortfilm_id}/notes` | oui |
 | PUT | `/api/events/{event_id}/screenings` | oui |
-| GET | `/api/festivals/{festival_id}/screenings` | non |
+| GET | `/api/festivals/{festival_id}/screenings` | optionnel |
 | GET | `/api/events/{event_id}/occupancy` | non |
-| GET | `/api/events/{event_id}/ticket-types` | non |
-| POST | `/api/events/{event_id}/ticket-types` | oui |
-| PUT | `/api/ticket-types/{tt_id}` | oui |
-| DELETE | `/api/ticket-types/{tt_id}` | oui |
-| GET | `/api/events/{event_id}/seats` | non |
-| POST | `/api/events/{event_id}/seats/bulk` | oui |
-| GET | `/api/events/{event_id}/seats/sections` | non |
-| GET | `/api/events/{event_id}/seats/counts` | non |
-| PUT | `/api/seats/{seat_id}` | oui |
-| POST | `/api/seats/{seat_id}/release` | oui |
-| DELETE | `/api/seats/{seat_id}` | oui |
-| GET | `/api/events/{event_id}/reservations` | oui |
-| POST | `/api/events/{event_id}/reservations` | oui |
-| PUT | `/api/reservations/{reservation_id}` | oui |
-| POST | `/api/reservations/{reservation_id}/confirm` | oui |
-| POST | `/api/reservations/{reservation_id}/cancel` | oui |
-| DELETE | `/api/reservations/{reservation_id}` | oui |
-| GET | `/api/events/{event_id}/attendees` | oui |
-| POST | `/api/events/{event_id}/attendees` | oui |
-| GET | `/api/attendees/{attendee_id}` | non |
-| PUT | `/api/attendees/{attendee_id}` | oui |
-| POST | `/api/attendees/{attendee_id}/check-in` | oui |
-| GET | `/api/events/{event_id}/attendees/counts` | non |
-| GET | `/api/events/{event_id}/attendees/export/csv` | oui |
-| DELETE | `/api/attendees/{attendee_id}` | oui |
-| POST | `/api/events/{event_id}/assign-vip` | oui |
-| GET | `/api/users/me/events` | oui |
-| GET | `/api/users/me/events/{event_id}/reservation` | oui |
-| GET | `/api/festivals/{festival_id}/awards` | non |
-| POST | `/api/festivals/{festival_id}/awards` | oui |
-| PUT | `/api/awards/{award_id}` | oui |
-| DELETE | `/api/awards/{award_id}` | oui |
-| PATCH | `/api/awards/{award_id}/recipient-verification` | oui |
-| GET | `/api/users/{user_id}/awards` | non |
-| GET | `/api/public/profile/{token}` | non |
-| GET | `/api/festivals/{festival_id}/users/{user_id}/profile` | non |
 
 ## `federation` → `/api/federation`
 
@@ -231,51 +246,18 @@ Tous les téléversements renvoient un chemin relatif `/uploads/<dossier>/<fichi
 | GET | `/api/federation/reports` | non |
 | DELETE | `/api/federation/users/{user_ref}` | non |
 | GET | `/api/federation/export/{user_ref}` | non |
-| GET | `/api/federation/health` (obsolète) | non |
 | POST | `/api/federation/verify` | non |
 | POST | `/api/federation/publish` | JWT de fédération |
 | POST | `/api/federation/recover` | non |
 | POST | `/api/federation/bridge` | JWT de fédération |
-| GET | `/api/federation/aggregate-nodes` (obsolète) | non |
-| GET | `/api/federation/keys` (obsolète) | non |
-| GET | `/api/federation/events` (obsolète) | non |
-| GET | `/api/federation/capabilities` (obsolète) | non |
-| GET | `/api/federation/status` (obsolète) | non |
-| GET | `/api/federation/info` (obsolète) | non |
-| GET | `/api/federation/ping` (obsolète) | non |
 | POST | `/api/federation/echo` | non |
 | GET | `/api/federation/time` | non |
-| GET | `/api/federation/version` (obsolète) | non |
 | POST | `/api/federation/checksum` | non |
-| POST | `/api/federation/notify` (obsolète) | non |
-| POST | `/api/federation/subscribe` (obsolète) | non |
-| POST | `/api/federation/unsubscribe` (obsolète) | non |
-| GET | `/api/federation/discover` (obsolète) | non |
 | POST | `/api/federation/register` | JWT de fédération |
 | POST | `/api/federation/unregister` | non |
 | POST | `/api/federation/sync` | non |
 | POST | `/api/federation/reconcile` | non |
-| GET | `/api/federation/heartbeat` (obsolète) | non |
 | GET | `/api/federation/whoami` | JWT de fédération |
-| GET | `/api/federation/peers` (obsolète) | non |
-| GET | `/api/federation/links` (obsolète) | non |
-| GET | `/api/federation/stats` (obsolète) | non |
-| GET | `/api/federation/config` (obsolète) | non |
-| GET | `/api/federation/status-check` (obsolète) | non |
-| GET | `/api/federation/ready` (obsolète) | non |
-| GET | `/api/federation/live` (obsolète) | non |
-| GET | `/api/federation/alive` (obsolète) | non |
-| GET | `/api/federation/down` (obsolète) | non |
-| GET | `/api/federation/maintenance` (obsolète) | non |
-| GET | `/api/federation/readyz` (obsolète) | non |
-| GET | `/api/federation/livez` (obsolète) | non |
-| GET | `/api/federation/healthz` (obsolète) | non |
-| GET | `/api/federation/ok` (obsolète) | non |
-| GET | `/api/federation/yes` (obsolète) | non |
-| GET | `/api/federation/no` (obsolète) | non |
-| GET | `/api/federation/maybe` (obsolète) | non |
-| GET | `/api/federation/always` (obsolète) | non |
-| GET | `/api/federation/never` (obsolète) | non |
 | POST | `/api/federation/import` | non |
 | POST | `/api/federation/dedup` | non |
 | POST | `/api/federation/retry` | non |
@@ -294,9 +276,9 @@ Tous les téléversements renvoient un chemin relatif `/uploads/<dossier>/<fichi
 | Méthode | Chemin | Auth |
 |---|---|---|
 | POST | `/api/federation/chat/bridge/inbound` | non |
-| POST | `/api/federation/chat/bridge/outbound` | non |
-| GET | `/api/federation/chat/bridge/config` | non |
-| GET | `/api/federation/chat/messages` | non |
+| POST | `/api/federation/chat/bridge/outbound` | oui (admin) |
+| GET | `/api/federation/chat/bridge/config` | oui (admin) |
+| GET | `/api/federation/chat/messages` | oui (admin) |
 
 ## `federation_events` → `/api/federation/events`
 
@@ -514,6 +496,14 @@ Tous les téléversements renvoient un chemin relatif `/uploads/<dossier>/<fichi
 | POST | `/api/registration-forms/{form_id}/links` | oui |
 | DELETE | `/api/registration-form-links/{link_id}` | oui |
 | POST | `/api/registration-form-links/{link_id}/regenerate` | oui |
+| POST | `/api/registration-forms/{form_id}/sections` | oui |
+| PUT | `/api/registration-forms/{form_id}/sections/{section_id}` | oui |
+| DELETE | `/api/registration-forms/{form_id}/sections/{section_id}` | oui |
+
+## `registrations` → `/api`
+
+| Méthode | Chemin | Auth |
+|---|---|---|
 | GET | `/api/festivals/{festival_id}/registrations` | oui |
 | GET | `/api/festivals/{festival_id}/registrations/export/csv` | oui |
 | GET | `/api/festivals/{festival_id}/registrations/export/pdf` | oui |
@@ -524,9 +514,6 @@ Tous les téléversements renvoient un chemin relatif `/uploads/<dossier>/<fichi
 | POST | `/api/registrations/{registration_id}/payment/mark-paid` | oui |
 | POST | `/api/registrations/{registration_id}/payment/mark-refunded` | oui |
 | DELETE | `/api/registrations/{registration_id}` | oui |
-| POST | `/api/registration-forms/{form_id}/sections` | oui |
-| PUT | `/api/registration-forms/{form_id}/sections/{section_id}` | oui |
-| DELETE | `/api/registration-forms/{form_id}/sections/{section_id}` | oui |
 
 ## `role_groups` → `/api`
 

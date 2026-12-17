@@ -163,6 +163,57 @@ Alle Uploads geben einen relativen Pfad `/uploads/<ordner>/<datei>` zurück, nie
 | GET | `/api/users/{user_id}/role-transitions` | ja |
 | GET | `/api/users/{user_id}/role-check` | ja |
 
+## `event_attendance` → `/api`
+
+| Methode | Pfad | Auth |
+|---|---|---|
+| GET | `/api/events/{event_id}/reservations` | ja |
+| POST | `/api/events/{event_id}/reservations` | ja |
+| PUT | `/api/reservations/{reservation_id}` | ja |
+| POST | `/api/reservations/{reservation_id}/confirm` | ja |
+| POST | `/api/reservations/{reservation_id}/cancel` | ja |
+| DELETE | `/api/reservations/{reservation_id}` | ja |
+| GET | `/api/events/{event_id}/attendees` | ja |
+| POST | `/api/events/{event_id}/attendees` | ja |
+| GET | `/api/attendees/{attendee_id}` | ja |
+| PUT | `/api/attendees/{attendee_id}` | ja |
+| POST | `/api/attendees/{attendee_id}/check-in` | ja |
+| GET | `/api/events/{event_id}/attendees/counts` | nein |
+| GET | `/api/events/{event_id}/attendees/export/csv` | ja |
+| DELETE | `/api/attendees/{attendee_id}` | ja |
+| POST | `/api/events/{event_id}/assign-vip` | ja |
+| GET | `/api/users/me/events` | ja |
+| GET | `/api/users/me/events/{event_id}/reservation` | ja |
+
+## `event_public` → `/api`
+
+| Methode | Pfad | Auth |
+|---|---|---|
+| GET | `/api/festivals/{festival_id}/awards` | nein |
+| POST | `/api/festivals/{festival_id}/awards` | ja |
+| PUT | `/api/awards/{award_id}` | ja |
+| DELETE | `/api/awards/{award_id}` | ja |
+| PATCH | `/api/awards/{award_id}/recipient-verification` | ja |
+| GET | `/api/users/{user_id}/awards` | nein |
+| GET | `/api/public/profile/{token}` | nein |
+| GET | `/api/festivals/{festival_id}/users/{user_id}/profile` | nein |
+
+## `event_venue` → `/api`
+
+| Methode | Pfad | Auth |
+|---|---|---|
+| GET | `/api/events/{event_id}/ticket-types` | nein |
+| POST | `/api/events/{event_id}/ticket-types` | ja |
+| PUT | `/api/ticket-types/{tt_id}` | ja |
+| DELETE | `/api/ticket-types/{tt_id}` | ja |
+| GET | `/api/events/{event_id}/seats` | nein |
+| POST | `/api/events/{event_id}/seats/bulk` | ja |
+| GET | `/api/events/{event_id}/seats/sections` | nein |
+| GET | `/api/events/{event_id}/seats/counts` | nein |
+| PUT | `/api/seats/{seat_id}` | ja |
+| POST | `/api/seats/{seat_id}/release` | ja |
+| DELETE | `/api/seats/{seat_id}` | ja |
+
 ## `events` → `/api`
 
 | Methode | Pfad | Auth |
@@ -175,48 +226,12 @@ Alle Uploads geben einen relativen Pfad `/uploads/<ordner>/<datei>` zurück, nie
 | DELETE | `/api/events/{event_id}` | ja |
 | GET | `/api/festivals/{festival_id}/events/programacion` | nein |
 | GET | `/api/festivals/{festival_id}/events/check-conflict` | ja |
-| GET | `/api/events/{event_id}/screenings` | nein |
+| GET | `/api/events/{event_id}/screenings` | optional |
 | PATCH | `/api/events/{event_id}/screenings/{shortfilm_id}` | ja |
 | PUT | `/api/events/{event_id}/screenings/{shortfilm_id}/notes` | ja |
 | PUT | `/api/events/{event_id}/screenings` | ja |
-| GET | `/api/festivals/{festival_id}/screenings` | nein |
+| GET | `/api/festivals/{festival_id}/screenings` | optional |
 | GET | `/api/events/{event_id}/occupancy` | nein |
-| GET | `/api/events/{event_id}/ticket-types` | nein |
-| POST | `/api/events/{event_id}/ticket-types` | ja |
-| PUT | `/api/ticket-types/{tt_id}` | ja |
-| DELETE | `/api/ticket-types/{tt_id}` | ja |
-| GET | `/api/events/{event_id}/seats` | nein |
-| POST | `/api/events/{event_id}/seats/bulk` | ja |
-| GET | `/api/events/{event_id}/seats/sections` | nein |
-| GET | `/api/events/{event_id}/seats/counts` | nein |
-| PUT | `/api/seats/{seat_id}` | ja |
-| POST | `/api/seats/{seat_id}/release` | ja |
-| DELETE | `/api/seats/{seat_id}` | ja |
-| GET | `/api/events/{event_id}/reservations` | ja |
-| POST | `/api/events/{event_id}/reservations` | ja |
-| PUT | `/api/reservations/{reservation_id}` | ja |
-| POST | `/api/reservations/{reservation_id}/confirm` | ja |
-| POST | `/api/reservations/{reservation_id}/cancel` | ja |
-| DELETE | `/api/reservations/{reservation_id}` | ja |
-| GET | `/api/events/{event_id}/attendees` | ja |
-| POST | `/api/events/{event_id}/attendees` | ja |
-| GET | `/api/attendees/{attendee_id}` | nein |
-| PUT | `/api/attendees/{attendee_id}` | ja |
-| POST | `/api/attendees/{attendee_id}/check-in` | ja |
-| GET | `/api/events/{event_id}/attendees/counts` | nein |
-| GET | `/api/events/{event_id}/attendees/export/csv` | ja |
-| DELETE | `/api/attendees/{attendee_id}` | ja |
-| POST | `/api/events/{event_id}/assign-vip` | ja |
-| GET | `/api/users/me/events` | ja |
-| GET | `/api/users/me/events/{event_id}/reservation` | ja |
-| GET | `/api/festivals/{festival_id}/awards` | nein |
-| POST | `/api/festivals/{festival_id}/awards` | ja |
-| PUT | `/api/awards/{award_id}` | ja |
-| DELETE | `/api/awards/{award_id}` | ja |
-| PATCH | `/api/awards/{award_id}/recipient-verification` | ja |
-| GET | `/api/users/{user_id}/awards` | nein |
-| GET | `/api/public/profile/{token}` | nein |
-| GET | `/api/festivals/{festival_id}/users/{user_id}/profile` | nein |
 
 ## `federation` → `/api/federation`
 
@@ -231,51 +246,18 @@ Alle Uploads geben einen relativen Pfad `/uploads/<ordner>/<datei>` zurück, nie
 | GET | `/api/federation/reports` | nein |
 | DELETE | `/api/federation/users/{user_ref}` | nein |
 | GET | `/api/federation/export/{user_ref}` | nein |
-| GET | `/api/federation/health` (veraltet) | nein |
 | POST | `/api/federation/verify` | nein |
 | POST | `/api/federation/publish` | Föderations-JWT |
 | POST | `/api/federation/recover` | nein |
 | POST | `/api/federation/bridge` | Föderations-JWT |
-| GET | `/api/federation/aggregate-nodes` (veraltet) | nein |
-| GET | `/api/federation/keys` (veraltet) | nein |
-| GET | `/api/federation/events` (veraltet) | nein |
-| GET | `/api/federation/capabilities` (veraltet) | nein |
-| GET | `/api/federation/status` (veraltet) | nein |
-| GET | `/api/federation/info` (veraltet) | nein |
-| GET | `/api/federation/ping` (veraltet) | nein |
 | POST | `/api/federation/echo` | nein |
 | GET | `/api/federation/time` | nein |
-| GET | `/api/federation/version` (veraltet) | nein |
 | POST | `/api/federation/checksum` | nein |
-| POST | `/api/federation/notify` (veraltet) | nein |
-| POST | `/api/federation/subscribe` (veraltet) | nein |
-| POST | `/api/federation/unsubscribe` (veraltet) | nein |
-| GET | `/api/federation/discover` (veraltet) | nein |
 | POST | `/api/federation/register` | Föderations-JWT |
 | POST | `/api/federation/unregister` | nein |
 | POST | `/api/federation/sync` | nein |
 | POST | `/api/federation/reconcile` | nein |
-| GET | `/api/federation/heartbeat` (veraltet) | nein |
 | GET | `/api/federation/whoami` | Föderations-JWT |
-| GET | `/api/federation/peers` (veraltet) | nein |
-| GET | `/api/federation/links` (veraltet) | nein |
-| GET | `/api/federation/stats` (veraltet) | nein |
-| GET | `/api/federation/config` (veraltet) | nein |
-| GET | `/api/federation/status-check` (veraltet) | nein |
-| GET | `/api/federation/ready` (veraltet) | nein |
-| GET | `/api/federation/live` (veraltet) | nein |
-| GET | `/api/federation/alive` (veraltet) | nein |
-| GET | `/api/federation/down` (veraltet) | nein |
-| GET | `/api/federation/maintenance` (veraltet) | nein |
-| GET | `/api/federation/readyz` (veraltet) | nein |
-| GET | `/api/federation/livez` (veraltet) | nein |
-| GET | `/api/federation/healthz` (veraltet) | nein |
-| GET | `/api/federation/ok` (veraltet) | nein |
-| GET | `/api/federation/yes` (veraltet) | nein |
-| GET | `/api/federation/no` (veraltet) | nein |
-| GET | `/api/federation/maybe` (veraltet) | nein |
-| GET | `/api/federation/always` (veraltet) | nein |
-| GET | `/api/federation/never` (veraltet) | nein |
 | POST | `/api/federation/import` | nein |
 | POST | `/api/federation/dedup` | nein |
 | POST | `/api/federation/retry` | nein |
@@ -294,9 +276,9 @@ Alle Uploads geben einen relativen Pfad `/uploads/<ordner>/<datei>` zurück, nie
 | Methode | Pfad | Auth |
 |---|---|---|
 | POST | `/api/federation/chat/bridge/inbound` | nein |
-| POST | `/api/federation/chat/bridge/outbound` | nein |
-| GET | `/api/federation/chat/bridge/config` | nein |
-| GET | `/api/federation/chat/messages` | nein |
+| POST | `/api/federation/chat/bridge/outbound` | ja (Admin) |
+| GET | `/api/federation/chat/bridge/config` | ja (Admin) |
+| GET | `/api/federation/chat/messages` | ja (Admin) |
 
 ## `federation_events` → `/api/federation/events`
 
@@ -514,6 +496,14 @@ Alle Uploads geben einen relativen Pfad `/uploads/<ordner>/<datei>` zurück, nie
 | POST | `/api/registration-forms/{form_id}/links` | ja |
 | DELETE | `/api/registration-form-links/{link_id}` | ja |
 | POST | `/api/registration-form-links/{link_id}/regenerate` | ja |
+| POST | `/api/registration-forms/{form_id}/sections` | ja |
+| PUT | `/api/registration-forms/{form_id}/sections/{section_id}` | ja |
+| DELETE | `/api/registration-forms/{form_id}/sections/{section_id}` | ja |
+
+## `registrations` → `/api`
+
+| Methode | Pfad | Auth |
+|---|---|---|
 | GET | `/api/festivals/{festival_id}/registrations` | ja |
 | GET | `/api/festivals/{festival_id}/registrations/export/csv` | ja |
 | GET | `/api/festivals/{festival_id}/registrations/export/pdf` | ja |
@@ -524,9 +514,6 @@ Alle Uploads geben einen relativen Pfad `/uploads/<ordner>/<datei>` zurück, nie
 | POST | `/api/registrations/{registration_id}/payment/mark-paid` | ja |
 | POST | `/api/registrations/{registration_id}/payment/mark-refunded` | ja |
 | DELETE | `/api/registrations/{registration_id}` | ja |
-| POST | `/api/registration-forms/{form_id}/sections` | ja |
-| PUT | `/api/registration-forms/{form_id}/sections/{section_id}` | ja |
-| DELETE | `/api/registration-forms/{form_id}/sections/{section_id}` | ja |
 
 ## `role_groups` → `/api`
 
