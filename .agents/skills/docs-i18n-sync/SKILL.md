@@ -1,6 +1,6 @@
 ---
 name: docs-i18n-sync
-description: Sincroniza la documentación de Clakettes en todos los idiomas. El español es canónico y cada cambio se replica a los documentos hermanos y los README, sin introducir recuentos volátiles. Use when editing docs or READMEs in any locale.
+description: Sincroniza la documentación de Clakettes en todos los idiomas. El español es canónico y cada cambio se replica a los documentos hermanos y los README, sin introducir recuentos volátiles. Úsalo al editar docs o README en cualquier idioma.
 ---
 # Skill: docs-i18n-sync
 

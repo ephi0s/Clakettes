@@ -1,6 +1,6 @@
 ---
 name: flutter-use-http-package
-description: Clakettes networking via the ApiService singleton (http + JWT Bearer + paginated envelope + offline SyncQueue fallback). Never raw http calls in screens. Use when adding or changing backend calls.
+description: Redes en Clakettes vía el singleton ApiService (http + JWT Bearer + envelope paginado + fallback a SyncQueue offline). Nunca llamadas http crudas en pantallas. Úsalo al añadir o cambiar llamadas al backend.
 ---
 # Clakettes Networking via ApiService
 

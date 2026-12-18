@@ -1,6 +1,6 @@
 ---
 name: flutter-accessibility-wcag
-description: Expert guidance for Clakettes WCAG 2.1 / ARIA accessibility. Covers Semantics widget patterns on the accessible widgets, ExcludeSemantics for decorative icons, SemanticHeader for screen reader headings, tooltips on interactive elements, SnackBarBehavior.floating, form validation with autovalidateMode, keyboard navigation with TextInputAction, and color contrast via Material 3 dark mode. Use when ensuring accessibility compliance or adding new accessible widgets.
+description: Guía experta de accesibilidad WCAG 2.1 / ARIA en Clakettes. Cubre patrones del widget Semantics en los widgets accesibles, ExcludeSemantics para iconos decorativos, SemanticHeader para encabezados de lector de pantalla, tooltips en elementos interactivos, SnackBarBehavior.floating, validación de formularios con autovalidateMode, navegación por teclado con TextInputAction y contraste de color con Material 3 en modo oscuro. Úsalo al asegurar cumplimiento de accesibilidad o añadir widgets accesibles.
 ---
 # Flutter Accessibility (WCAG 2.1)
 

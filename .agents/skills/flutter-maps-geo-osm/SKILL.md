@@ -1,6 +1,6 @@
 ---
 name: flutter-maps-geo-osm
-description: Expert guidance for Clakettes maps and geo. Covers flutter_map with OSM tiles, MapPickerScreen with Nominatim search, shared openInMaps() action, and geolocator permissions. Use when working with locations, maps, or coordinates.
+description: Guía experta de mapas y geolocalización de Clakettes. Cubre flutter_map con tiles OSM, MapPickerScreen con búsqueda Nominatim, la acción compartida openInMaps() y permisos de geolocator. Úsalo al trabajar con ubicaciones, mapas o coordenadas.
 ---
 # Clakettes Maps and Geo (OSM)
 

@@ -1,6 +1,6 @@
 ---
 name: flutter-add-integration-test
-description: Configures Flutter Driver for app interaction and converts MCP actions into permanent integration tests. Use when adding integration testing to a project, exploring UI components via MCP, or automating user flows with the integration_test package.
+description: Configura Flutter Driver para interactuar con la app y convierte acciones MCP en tests de integración permanentes. Úsalo al añadir pruebas de integración a un proyecto, explorar componentes de UI vía MCP o automatizar flujos de usuario con el paquete integration_test.
 ---
 # Integration tests — Clakettes (`frontend/`)
 

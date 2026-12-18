@@ -1,6 +1,6 @@
 ---
 name: quality-gate-ci
-description: Expert guidance for Clakettes quality gates and CI. Covers ruff check + format --check (line-length 120), pytest tests/ -x -q --tb=short with Alembic upgrade head, flutter analyze/test with build_runner, and the GitHub Actions + GitLab CI job graphs. Use when validating changes or touching CI config.
+description: Guía experta de las puertas de calidad y CI de Clakettes. Cubre ruff check + format --check (line-length 120), pytest tests/ -x -q --tb=short con alembic upgrade head, flutter analyze/test con build_runner, y el grafo de jobs de GitHub Actions y GitLab CI. Úsalo al validar cambios o tocar la configuración de CI.
 ---
 # Clakettes Quality Gate and CI
 

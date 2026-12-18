@@ -1,6 +1,6 @@
 ---
 name: backend-python-fastapi-expert
-description: Expert guidance for Clakettes FastAPI backend. Covers project structure (Routers → Services → Models), JWT auth with session tracking (access + refresh tokens), SQLite-backed rate limiter (100/60s), pytest with httpx (config in pyproject.toml), SQLAlchemy patterns (SQLite/MariaDB dual), pydantic-settings, Alembic migrations, and enums.py shared across layers. Use when working on backend API endpoints, services, models, or tests.
+description: Guía experta del backend FastAPI de Clakettes. Cubre la estructura del proyecto (Routers → Services → Models), auth JWT con seguimiento de sesiones (tokens de acceso + refresh), rate limiter sobre SQLite (100/60s), pytest con httpx (config en pyproject.toml), patrones SQLAlchemy (SQLite/MariaDB dual), pydantic-settings, migraciones Alembic y enums.py compartido entre capas. Úsalo al trabajar en endpoints, servicios, modelos o tests del backend.
 ---
 # Backend Python/FastAPI Expert
 

@@ -1,6 +1,6 @@
 ---
 name: flutter-offline-sync-hive
-description: Expert guidance for Clakettes offline-first data. Covers DatabaseService.init() with the Hive adapters registered there, OfflineCacheService HMAC-signed cache with schema validation, SyncQueueService FIFO replay (contains/enqueue/syncAll, maxAttempts 3, backoff), and ConnectivityMonitor health-probed status. Use when working with offline cache, sync queue, or connectivity.
+description: Guía experta de los datos offline-first de Clakettes. Cubre DatabaseService.init() con los adaptadores Hive registrados, la caché HMAC-firmada de OfflineCacheService con validación de esquema, la reproducción FIFO de SyncQueueService (contains/enqueue/syncAll, maxAttempts 3, backoff) y el estado de ConnectivityMonitor sondeado por salud. Úsalo al trabajar con caché offline, cola de sincronización o conectividad.
 ---
 # Clakettes Offline-First Data
 

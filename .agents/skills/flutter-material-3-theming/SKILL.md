@@ -1,6 +1,6 @@
 ---
 name: flutter-material-3-theming
-description: Expert guidance for Clakettes Material 3 theming. Covers custom ThemeData from seed color (#B8956E), light/dark theme via _baseTheme(ColorScheme), component themes (Card, AppBar, NavigationBar/Rail, InputDecoration, FilledButton, ElevatedButton, TextButton, SnackBar, Dialog, BottomSheet, Chip, ListTile, Drawer, PopupMenu, Scrollbar, Slider, Divider, FAB), Cupertino page transitions, and theme consistency. Use when modifying theme or adding themed widgets.
+description: Guía experta del theming Material 3 de Clakettes. Cubre ThemeData personalizado desde color semilla (#B8956E), tema claro/oscuro vía _baseTheme(ColorScheme), temas de componentes (Card, AppBar, NavigationBar/Rail, InputDecoration, FilledButton, ElevatedButton, TextButton, SnackBar, Dialog, BottomSheet, Chip, ListTile, Drawer, PopupMenu, Scrollbar, Slider, Divider, FAB), transiciones de página Cupertino y consistencia del tema. Úsalo al modificar el tema o añadir widgets con estilo.
 ---
 # Flutter Material 3 Theming
 
