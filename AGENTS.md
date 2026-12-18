@@ -76,6 +76,12 @@ flutter pub run build_runner build --delete-conflicting-outputs
 - `graphify . --no-viz --code-only` regenera sin `graph.html` ni API key
 - `graphify-out/` está en `.gitignore`
 
+## Reglas de interacción
+
+- Ante cualquier duda, pregunta; no asumas.
+- Si el usuario hace una pregunta, responde: no ejecutes la acción implícita salvo que la pida explícitamente.
+- Pide confirmación antes de commits, push, cambios de alcance o acciones destructivas.
+
 ## Flujo de agente
 
 - Al iniciar: sincroniza con `/git-sync` (`git fetch`, `status`, `pull --ff-only` si hace falta). Si existe `TASKS.md`, léelo y elimina los ítems completados
@@ -83,7 +89,6 @@ flutter pub run build_runner build --delete-conflicting-outputs
 - Búsquedas y reemplazos con las herramientas del harness (`grep`/`edit` en OpenCode), no con scripts auxiliares
 - Subagentes para búsquedas o lecturas amplias en paralelo, no para todo
 - No escribas tokens, correos ni identificadores de cuenta en el repositorio
-- Pregunta antes de commits (uno o divididos por área), cambios de alcance o acciones destructivas; asume en decisiones triviales
 - Skills en `.agents/skills/`: carga solo el que pida la tarea; su descripción indica cuándo aplica
 - Verificación: `/check` antes de terminar. Durante el desarrollo basta `ruff check` / `flutter analyze` y tests puntuales; la completa, al cerrar un área
 - Respuesta breve por defecto, con detalle cuando la tarea lo pida. Sin emojis. Código en herramientas (`write`/`edit`), no en el texto. Sin comentarios en código salvo petición

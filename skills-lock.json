@@ -53,7 +53,7 @@
       "source": "local",
       "sourceType": "local",
       "skillPath": ".agents/skills/backend-python-fastapi-expert/SKILL.md",
-      "computedHash": "ed081a78690c342011799c99cbcf6d80b6316182e0c1195c4de5ca13eb243ec0"
+      "computedHash": "264fb27855ce79208b67010d285830e81f017c9377c0a142868e045a497a7324"
     },
     "docker-devops-expert": {
       "source": "local",
@@ -101,7 +101,7 @@
       "source": "local",
       "sourceType": "local",
       "skillPath": ".agents/skills/quality-gate-ci/SKILL.md",
-      "computedHash": "85bb580be74740f628083ea281fd85f810341752dd158c9799d93c6f1f56dda3"
+      "computedHash": "83a67886aaa0acd888d3e63c517ff9bf49773de5ca5b4d680553b87ec0342277"
     },
     "docs-i18n-sync": {
       "source": "local",

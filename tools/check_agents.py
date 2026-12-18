@@ -69,7 +69,9 @@ def main() -> int:
             if not file.is_file():
                 errors.append(f"skills-lock.json: el skill {name} no existe")
                 continue
-            if hashlib.sha256(file.read_bytes()).hexdigest() != entry.get("computedHash"):
+            # Normaliza finales de línea: git puede entregar CRLF en Windows.
+            content = file.read_bytes().replace(b"\r\n", b"\n")
+            if hashlib.sha256(content).hexdigest() != entry.get("computedHash"):
                 errors.append(f"skills-lock.json: hash desactualizado para {name}")
 
     if errors:
