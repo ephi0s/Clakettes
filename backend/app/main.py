@@ -5,16 +5,12 @@ Initializes database, middleware, routers, and WebSocket chat backend.
 """
 
 import logging
-import os
-import subprocess
-import sys
 from pathlib import Path
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.gzip import GZipMiddleware
-from app.config import is_testing
 from app.security import (  # noqa: F401  (re-exportados para tests existentes)
     DAV_PREFIX,
     INSECURE_SECRET_KEYS,
@@ -23,8 +19,6 @@ from app.security import (  # noqa: F401  (re-exportados para tests existentes)
     RedactDavTokenMiddleware,
     RequestSizeLimitMiddleware,
     SecurityHeadersMiddleware,
-    _redact_dav_path,
-    _validate_secret_key,
     configure_cors,
     configure_trusted_hosts,
     validate_secret_key,
@@ -50,6 +44,9 @@ from app.routers import (
     notifications,
     roles,
     events,
+    event_attendance,
+    event_public,
+    event_venue,
     channels,
     keys,
     participant_tags,
@@ -59,6 +56,7 @@ from app.routers import (
     user_follows,
     validation_rules,
     registration_forms,
+    registrations,
     role_groups,
     committees,
     delegations,
@@ -75,13 +73,22 @@ from app.routers import (
     badges,
     jury_votes,
 )
+from app.errors import AppError
+from app.bootstrap import (  # noqa: F401  (re-exportados para tests existentes)
+    _ensure_version_stamp,
+    _expire_roles,
+    _init_admin_user,
+    _purge_expired_sessions,
+    _run_alembic,
+    _run_migrations,
+    _warn_about_dav_transport,
+    get_db_revision,
+)
 from app.chat_backend import WebSocketChatBackend, chat_backend_registry
 from app.chat_backend.durable_queue_backend import DurableQueueBackend
 from app.services.message_queue_service import ChatBackendTransport, MessageQueueService
-from app.database import engine, SessionLocal
+from app.database import engine
 from app.models.base import Base
-from app.models.user import User
-from app.services.user_service import hash_password
 from app.config import settings
 from app.mtls import MTLSPeerVerificationMiddleware
 
@@ -90,167 +97,6 @@ APP_VERSION = "0.3.0"
 logger = logging.getLogger(__name__)
 
 validate_secret_key()
-
-
-def _warn_about_dav_transport():
-    """Warn when a production deployment may expose DAV tokens over plain HTTP.
-
-    The DAV token is a long-lived bearer credential that clients are expected to
-    put in the URL. Over HTTP it leaks to proxies and to anyone reading the
-    network, so a production run without a trusted proxy in front cannot be
-    verified as TLS-terminated.
-    """
-    if not settings.is_production:
-        return
-    logger.warning(
-        "CalDAV tokens are bearer credentials sent in the URL. "
-        "Terminate TLS in front of this service; the token is redacted from "
-        "access logs but never from the wire."
-    )
-    if not os.environ.get("FORWARDED_ALLOW_IPS"):
-        logger.warning(
-            "FORWARDED_ALLOW_IPS is not set, so this process cannot verify that "
-            "requests arrived over HTTPS. Set it to the address of your reverse "
-            "proxy and run uvicorn with --proxy-headers."
-        )
-
-
-def _alembic_api():
-    """Import alembic's command/Config bypassing local shadowing.
-
-    Running from ``backend/`` puts that directory first on ``sys.path``, so
-    plain ``from alembic import ...`` resolves to our local ``alembic/``
-    migrations folder instead of the installed package. Temporarily drop the
-    entries that cause the collision.
-    """
-    import sys
-
-    backend_dir = Path(__file__).resolve().parent.parent
-    saved = list(sys.path)
-
-    def _collides(entry: str) -> bool:
-        if entry in ("", os.getcwd()):
-            return True
-        try:
-            return Path(entry).resolve() == backend_dir
-        except Exception:
-            return False
-
-    sys.path = [p for p in saved if not _collides(p)]
-    try:
-        from alembic import command
-        from alembic.config import Config
-
-        return command, Config
-    finally:
-        sys.path = saved
-
-
-def _run_alembic(args: list[str]) -> None:
-    """Run an Alembic command via subprocess to avoid local ``alembic/`` shadowing."""
-    backend_dir = Path(__file__).resolve().parent.parent
-    exe = "alembic.exe" if os.name == "nt" else "alembic"
-    candidate = Path(sys.executable).parent / exe
-    alembic_cmd = str(candidate) if candidate.exists() else exe
-    result = subprocess.run(
-        [alembic_cmd, "-c", str(backend_dir / "alembic.ini"), *args],
-        cwd=str(backend_dir),
-        capture_output=True,
-        text=True,
-    )
-    if result.returncode != 0:
-        logger.error("Alembic %s failed:\n%s", " ".join(args), result.stderr)
-        raise RuntimeError(result.stderr)
-
-
-def _run_migrations() -> None:
-    """Bring the database to the latest Alembic revision on every boot.
-
-    Hot-update safe: pulling code with new models never requires a manual
-    database reconfiguration — the app converges the schema itself before
-    serving. Set ``SKIP_AUTO_MIGRATE=1`` to opt out (e.g. externally managed
-    production databases). Always skipped under ``TESTING=true``, where the
-    suite owns the schema via ``create_all``.
-    """
-    if is_testing():
-        return
-    if os.getenv("SKIP_AUTO_MIGRATE", "").strip().lower() in ("1", "true", "yes", "on"):
-        logger.info("SKIP_AUTO_MIGRATE set — skipping automatic Alembic upgrade")
-        return
-    try:
-        _run_alembic(["upgrade", "head"])
-        logger.info("Database migrated to latest Alembic revision")
-    except Exception:
-        logger.exception("Automatic Alembic upgrade failed — check `alembic upgrade head` manually")
-
-
-def _ensure_version_stamp() -> None:
-    """Stamp a version-less database with the current Alembic head.
-
-    Databases born from ``create_all`` (dev/test) have no ``alembic_version``
-    row, so a later ``upgrade head`` would replay every migration from the
-    base and collide with existing tables. Stamping them at creation records
-    which code version produced the schema, keeping future upgrades
-    incremental. Only runs outside production: in prod an unknown version
-    means something actually failed and must be investigated, not masked.
-    """
-    if settings.is_production:
-        if get_db_revision() is None:
-            logger.warning("Database has no alembic version — run `alembic upgrade head` manually")
-        return
-    if get_db_revision() is not None:
-        return
-    try:
-        _run_alembic(["stamp", "head"])
-        logger.info("Stamped version-less database with current Alembic head")
-    except Exception:
-        logger.exception("Could not stamp Alembic version")
-
-
-def _init_admin_user():
-    """Create the default admin user on first startup (development only).
-
-    Only runs in non-production environments. Creates user 'admin' with
-    password 'setup' — MUST be changed on first login.
-    Skipped if admin user already exists.
-    """
-    if settings.is_production:
-        return
-    db = SessionLocal()
-    try:
-        if db.query(User).filter(User.username == "admin").first():
-            return
-        admin = User(
-            username="admin",
-            email="admin@clakettes.com",
-            password_hash=hash_password("setup"),
-            full_name="Administrator",
-            role="admin",
-            bio="Platform administrator for Clakettes",
-            is_active=True,
-            is_public=True,
-        )
-        db.add(admin)
-        db.commit()
-        logger.info("Default admin user created (username=admin, password=setup)")
-    finally:
-        db.close()
-
-
-def _purge_expired_sessions() -> None:
-    """Delete revoked/expired login sessions (RGPD art. 5 — limitación del plazo)."""
-    try:
-        from app.services.auth_session_service import AuthSessionService
-
-        db = SessionLocal()
-        try:
-            removed = AuthSessionService().purge_expired(db)
-        finally:
-            db.close()
-        if removed:
-            logger.info("Purged %d expired login sessions", removed)
-    except Exception:
-        logger.exception("Session purge failed")
 
 
 @asynccontextmanager
@@ -269,15 +115,18 @@ async def lifespan(application: FastAPI):
     """
     _run_migrations()
 
-    if not settings.is_production:
+    from app.config import is_testing
+
+    if not settings.is_production and not is_testing():
         Base.metadata.create_all(bind=engine)
         _ensure_version_stamp()
 
     _warn_about_dav_transport()
 
-    _init_admin_user()
-
-    _purge_expired_sessions()
+    if not is_testing():
+        _init_admin_user()
+        _expire_roles()
+        _purge_expired_sessions()
 
     ws_backend = WebSocketChatBackend()
     message_queue = MessageQueueService(transport=ChatBackendTransport(ws_backend))
@@ -301,6 +150,16 @@ app = FastAPI(
 )
 
 # --- Exception handlers ---
+
+
+@app.exception_handler(AppError)
+async def app_error_handler(request: Request, exc: AppError):
+    """Serializa un AppError con su código estable para que el cliente lo traduzca."""
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": exc.detail, "code": exc.code},
+        headers=exc.headers,
+    )
 
 
 @app.exception_handler(Exception)
@@ -375,10 +234,14 @@ app.include_router(federation_portability.router, tags=["federation-portability"
 app.include_router(federation_resilience.router, tags=["federation-resilience"])
 app.include_router(validation_rules.router, prefix="/api", tags=["validation-rules"])
 app.include_router(registration_forms.router, prefix="/api", tags=["registration-forms"])
+app.include_router(registrations.router, prefix="/api", tags=["registrations"])
 app.include_router(role_groups.router, prefix="/api", tags=["role-groups"])
 app.include_router(committees.router, prefix="/api", tags=["committees"])
 app.include_router(delegations.router, prefix="/api", tags=["delegations"])
 app.include_router(events.router, prefix="/api", tags=["events"])
+app.include_router(event_venue.router, prefix="/api", tags=["events"])
+app.include_router(event_attendance.router, prefix="/api", tags=["events"])
+app.include_router(event_public.router, prefix="/api", tags=["events"])
 app.include_router(channels.router, prefix="/api/channels", tags=["channels"])
 app.include_router(keys.router, prefix="/api/users", tags=["e2ee"])
 app.include_router(locations.router, prefix="/api/locations", tags=["locations"])
@@ -410,24 +273,6 @@ app.include_router(jury_votes.router, prefix="/api", tags=["jury-votes"])
 @app.get("/")
 async def root():
     return {"message": "Clakettes API is running", "version": APP_VERSION}
-
-
-def get_db_revision() -> str | None:
-    """Return the Alembic revision stamped in the database, if any.
-
-    This is the internal marker the backend uses to know whether the schema
-    is up to date: the ``alembic_version`` table holds a single
-    ``version_num`` row. ``None`` means the database has never been migrated.
-    Best-effort — never raises.
-    """
-    try:
-        from sqlalchemy import text
-
-        with engine.connect() as connection:
-            row = connection.execute(text("SELECT version_num FROM alembic_version")).first()
-            return row[0] if row else None
-    except Exception:
-        return None
 
 
 @app.get("/health")

@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.errors import from_domain_error
 from app.auth import get_current_user
 from app.routers.dependencies import get_current_user_optional
 from app.models.user import User
@@ -30,10 +31,8 @@ async def cast_vote(
             body.comment,
             body.anonymous,
         )
-    except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
-    except PermissionError as exc:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc))
+    except (ValueError, PermissionError) as exc:
+        raise from_domain_error(exc)
     return VoteOut(
         id=v.id,
         festival_id=v.festival_id,
@@ -116,20 +115,11 @@ async def votes_by_juror(
 ):
     from app.routers.permissions import is_admin
 
-    votes = service.list_for_festival(db, festival_id, include_anonymous=False)
-    items = []
-    for v in votes:
-        if v.juror_id == juror_id:
-            items.append(
-                {
-                    "shortfilm_id": v.shortfilm_id,
-                    "score": v.score,
-                }
-            )
     # Solo admin puede ver votos ajenos
     if current_user is None or (current_user.id != juror_id and not is_admin(current_user)):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
-    return items
+    votes = service.list_for_festival(db, festival_id, juror_id=juror_id)
+    return [{"shortfilm_id": v.shortfilm_id, "score": v.score} for v in votes]
 
 
 @router.get("/anonymous/{festival_id}")

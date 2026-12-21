@@ -1,6 +1,7 @@
 import hmac
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.auth import get_current_user
@@ -48,18 +49,37 @@ def _require_payment_access(db: Session, current_user: User, obj) -> None:
 
 
 @router.post("/payments/checkout", response_model=PaymentResponse, status_code=201)
-async def checkout(
+def checkout(
     body: PaymentCheckoutRequest,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    from app.models.event import Event
+    from app.models.registration import FestivalRegistration
+
     if body.registration_id is None and body.event_id is None:
         raise HTTPException(status_code=422, detail="registration_id or event_id required")
-    return payment_service.create_checkout(db, body)
+
+    if body.registration_id is not None:
+        reg = db.query(FestivalRegistration).filter(FestivalRegistration.id == body.registration_id).first()
+        if reg is None:
+            raise HTTPException(status_code=404, detail="Registration not found")
+        if reg.user_id != current_user.id and not _manages_festival(db, current_user, reg.festival_id):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+        amount = float(getattr(reg.form, "fee_amount", None) or 0)
+    else:
+        event = db.query(Event).filter(Event.id == body.event_id).first()
+        if event is None:
+            raise HTTPException(status_code=404, detail="Event not found")
+        if not _manages_festival(db, current_user, event.festival_id):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+        amount = float(body.amount or 0)
+
+    return payment_service.create_checkout(db, body, amount=amount)
 
 
 @router.get("/payments/", response_model=PaymentPage)
-async def list_payments(
+def list_payments(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     status: str | None = None,
@@ -72,22 +92,20 @@ async def list_payments(
     if not is_admin(current_user):
         from app.models.registration import FestivalRegistration
 
-        reg_ids = [
-            r.id for r in db.query(FestivalRegistration).filter(FestivalRegistration.user_id == current_user.id).all()
-        ]
-        q = q.filter(payment_service.model.registration_id.in_(reg_ids)) if reg_ids else q.filter(False)
+        reg_ids = db.query(FestivalRegistration.id).filter(FestivalRegistration.user_id == current_user.id)
+        q = q.filter(payment_service.model.registration_id.in_(reg_ids))
     return payment_service.paginate(q.order_by(payment_service.model.id.desc()), page, size)
 
 
 @router.get("/payments/{payment_id}", response_model=PaymentResponse)
-async def get_payment(payment_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def get_payment(payment_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     obj = get_or_404(db, Payment, payment_id, "Payment")
     _require_payment_access(db, current_user, obj)
     return obj
 
 
 @router.post("/payments/{payment_id}/confirm", response_model=PaymentResponse)
-async def confirm_payment(
+def confirm_payment(
     payment_id: int,
     body: dict | None = None,
     db: Session = Depends(get_db),
@@ -95,6 +113,8 @@ async def confirm_payment(
 ):
     obj = get_or_404(db, Payment, payment_id, "Payment")
     _require_payment_access(db, current_user, obj)
+    if body is not None and not is_admin(current_user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Provider response requires admin")
     try:
         return payment_service.confirm(db, obj, response=body)
     except PaymentConfirmationError as exc:
@@ -104,9 +124,7 @@ async def confirm_payment(
 
 
 @router.post("/payments/{payment_id}/refund", response_model=PaymentResponse)
-async def refund_payment(
-    payment_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
-):
+def refund_payment(payment_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     obj = get_or_404(db, Payment, payment_id, "Payment")
     if obj.registration_id is not None:
         from app.models.registration import FestivalRegistration
@@ -120,7 +138,7 @@ async def refund_payment(
 
 
 @router.post("/payments/webhook/mock", response_model=PaymentResponse)
-async def mock_webhook(body: dict, request: Request, db: Session = Depends(get_db)):
+def mock_webhook(body: dict, request: Request, db: Session = Depends(get_db)):
     """Simulated provider callback — requires the shared webhook secret."""
     from app.config import settings
 
@@ -149,7 +167,7 @@ async def stripe_webhook(request: Request, db: Session = Depends(get_db)):
     signature = request.headers.get("stripe-signature", "")
     stripe = StripePaymentProvider()
     try:
-        event = stripe.verify_webhook(payload, signature)
+        event = await run_in_threadpool(stripe.verify_webhook, payload, signature)
     except ProviderNotConfigured as exc:
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
     if event is None:

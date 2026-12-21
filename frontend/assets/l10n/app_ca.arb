@@ -128,8 +128,6 @@
   "offlineDescription": "Sense connexió a internet. Els canvis es desaran localment i se sincronitzaran en tornar a connectar.",
   "online": "Has tornat a estar en línia",
   "syncPending": "Tens {count} canvi(s) pendent(s) de sincronitzar",
-  "syncNow": "Sincronitzar ara",
-  "syncLater": "Després",
   "syncing": "Sincronitzant...",
   "syncSuccess": "Tots els canvis s'han sincronitzat correctament",
   "syncFailed": "{count} canvi(s) no s'han pogut sincronitzar",
@@ -842,5 +840,8 @@
   "juryFestivalLoadFailed": "No s’ha pogut carregar el festival.",
   "juryShortFilmsLoadFailed": "No s’han pogut carregar els curtmetratges.",
   "createUserRolesHint": "Els rols del festival s’assignen després des del perfil",
-  "screeningLabel": "Projecció"
+  "screeningLabel": "Projecció",
+  "chatReadLabel": "Llegit",
+  "conflictRemoteNotice": "Dades en conflicte: es mostra la versió remota.",
+  "backendFallbackSubtitle": "Selecció i fallback del backend"
 }

@@ -70,15 +70,15 @@ def test_set_policy_persists_restriction_flags(client, admin_headers):
 
 
 def test_whoami_returns_jwks_validated_peer(client, monkeypatch):
-    from app.routers import federation as federation_router
+    from app.federation import common as federation_common
 
-    service = federation_router.federation_token_service
+    service = federation_common.federation_token_service
     token = service.create_token("peer-subject", extra_claims={"issuer_node": "peer.example.org"})
 
     async def fake_fetch(issuer):
         return service.jwks()
 
-    monkeypatch.setattr(federation_router, "_fetch_peer_jwks", fake_fetch)
+    monkeypatch.setattr(federation_common, "_fetch_peer_jwks", fake_fetch)
 
     response = client.get("/api/federation/whoami", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 200

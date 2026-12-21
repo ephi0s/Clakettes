@@ -15,7 +15,7 @@ service = ShortFilmService()
 
 
 @router.get("/", response_model=ShortFilmsPage, deprecated=True)
-async def list_shortfilms(
+def list_shortfilms(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     festival_id: int | None = None,
@@ -36,7 +36,7 @@ async def list_shortfilms(
 
 
 @router.post("/", response_model=ShortFilmResponse, status_code=201, deprecated=True)
-async def create_shortfilm(
+def create_shortfilm(
     shortfilm: ShortFilmCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
     get_or_404(db, Festival, shortfilm.festival_id, "Festival")
@@ -45,12 +45,12 @@ async def create_shortfilm(
 
 
 @router.get("/{shortfilm_id}", response_model=ShortFilmResponse, deprecated=True)
-async def get_shortfilm(shortfilm_id: int, db: Session = Depends(get_db)):
+def get_shortfilm(shortfilm_id: int, db: Session = Depends(get_db)):
     return get_or_404(db, ShortFilm, shortfilm_id, "Short film")
 
 
 @router.put("/{shortfilm_id}", response_model=ShortFilmResponse, deprecated=True)
-async def update_shortfilm(
+def update_shortfilm(
     shortfilm_id: int,
     shortfilm: ShortFilmUpdate,
     db: Session = Depends(get_db),
@@ -66,9 +66,7 @@ async def update_shortfilm(
 
 
 @router.delete("/{shortfilm_id}", deprecated=True)
-async def delete_shortfilm(
-    shortfilm_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
-):
+def delete_shortfilm(shortfilm_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     existing = get_or_404(db, ShortFilm, shortfilm_id, "Short film")
     if not can_delete_shortfilm(db, current_user, existing):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")

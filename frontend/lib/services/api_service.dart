@@ -135,9 +135,6 @@ class ApiService {
   /// URL base del backend con el prefijo `/api`.
   String get baseUrl => '$rootUrl/api';
 
-  /// URL del nodo activo (o la legacy si no hay nodos), para uso directo.
-  String get activeBaseUrl => '$rootUrl/api';
-
   /// Sustituye el cliente HTTP (útil para tests).
   void setClient(http.Client newClient) {
     client = newClient;
@@ -221,11 +218,6 @@ class ApiService {
 
   /// Prueba la conectividad de una URL de nodo concreta (GET /health).
   Future<bool> testNode(String url) async => _healthCheckSingle(url);
-
-  /// Libera el cliente HTTP para liberar recursos.
-  void dispose() {
-    client.close();
-  }
 
   /// Decodifica el cuerpo de la respuesta y extrae la lista de items paginados.
   List<dynamic> _extractItems(dynamic decoded) {
@@ -441,7 +433,11 @@ class ApiService {
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         if (response.body.isEmpty) return null;
-        return json.decode(response.body);
+        try {
+          return json.decode(response.body);
+        } on FormatException catch (e) {
+          throw ApiException('Invalid JSON from $method $path: ${e.message}', statusCode: response.statusCode);
+        }
       }
 
       throw ApiException('$method $path failed (${response.statusCode})',
@@ -453,12 +449,22 @@ class ApiService {
 
   /// Descarga los bytes de una respuesta autenticada sin decodificar JSON.
   ///
-  /// [path] es relativo a [baseUrl] (p. ej. `/festivals/1/events/export/ics`),
-  /// opcionalmente con [params] de consulta. Devuelve los bytes crudos de la
-  /// respuesta. Ante un 401 intenta refrescar el token una vez antes de fallar.
+  /// [path] puede ser una URL absoluta, una ruta de medios (`/uploads/...`),
+  /// una ruta de API (`/api/...`) o relativa a [baseUrl]. Acepta [params] de
+  /// consulta. Devuelve los bytes crudos. Ante un 401 refresca el token una vez.
   Future<Uint8List> getBytes(String path, [Map<String, String>? params]) async {
     final query = _buildQuery(params);
-    final uri = Uri.parse('$baseUrl${query.isEmpty ? path : '$path?$query'}');
+    late Uri uri;
+    if (path.startsWith('http://') || path.startsWith('https://')) {
+      uri = Uri.parse(path);
+    } else if (path.startsWith('/uploads/') || path.startsWith('/api/')) {
+      uri = Uri.parse('$rootUrl$path');
+    } else {
+      uri = Uri.parse('$baseUrl$path');
+    }
+    if (query.isNotEmpty) {
+      uri = uri.replace(queryParameters: {...uri.queryParameters, ...Uri.splitQueryString(query)});
+    }
 
     for (int attempt = 0; attempt < 2; attempt++) {
       final token = await _auth.getToken();
@@ -582,38 +588,11 @@ class ApiService {
     return await request('GET', '/admin/tables');
   }
 
-  /// Restablece la base de datos (requiere confirmación en el backend).
-  Future<void> resetDatabase() async {
-    await request('POST', '/admin/reset?confirm=yes');
+  /// Restablece la base de datos (requiere confirmación y contraseña en el backend).
+  Future<void> resetDatabase(String password) async {
+    await request('POST', '/admin/reset',
+        body: json.encode({'confirm': 'yes', 'password': password}));
   }
-
-  // ---------------------------------------------------------------------------
-  // Role Transitions
-  // ---------------------------------------------------------------------------
-
-  // ---------------------------------------------------------------------------
-  // Events
-  // ---------------------------------------------------------------------------
-
-  // ---------------------------------------------------------------------------
-  // Event Tickets
-  // ---------------------------------------------------------------------------
-
-  // ---------------------------------------------------------------------------
-  // Event Seats
-  // ---------------------------------------------------------------------------
-
-  // ---------------------------------------------------------------------------
-  // Event Reservations
-  // ---------------------------------------------------------------------------
-
-  // ---------------------------------------------------------------------------
-  // Awards
-  // ---------------------------------------------------------------------------
-
-  // ---------------------------------------------------------------------------
-  // Festival rulebooks (bases)
-  // ---------------------------------------------------------------------------
 
   // ---------------------------------------------------------------------------
   // Aliases
@@ -645,32 +624,4 @@ class ApiService {
   Future<void> deleteUserAlias(int userId, int aliasId) async {
     await request('DELETE', '/users/$userId/aliases/$aliasId');
   }
-
-  // ---------------------------------------------------------------------------
-  // Festival User Profile (public alias-aware)
-  // ---------------------------------------------------------------------------
-
-  // ---------------------------------------------------------------------------
-  // Locations
-  // ---------------------------------------------------------------------------
-
-  // ---------------------------------------------------------------------------
-  // Location Tags
-  // ---------------------------------------------------------------------------
-
-  // ---------------------------------------------------------------------------
-  // Film Locations
-  // ---------------------------------------------------------------------------
-
-  // ---------------------------------------------------------------------------
-  // Location Images (structured)
-  // ---------------------------------------------------------------------------
-
-  // ---------------------------------------------------------------------------
-  // Location Relations
-  // ---------------------------------------------------------------------------
-
-  // ---------------------------------------------------------------------------
-  // Location Badge
-  // ---------------------------------------------------------------------------
 }

@@ -37,7 +37,7 @@ def _mute_out(mute) -> dict:
 
 
 @router.post("/messages/{message_id}/report", status_code=201)
-async def report_message(
+def report_message(
     message_id: int,
     reason: str = Query(...),
     db: Session = Depends(get_db),
@@ -47,7 +47,7 @@ async def report_message(
 
 
 @router.patch("/messages/{message_id}/moderate")
-async def moderate_message(
+def moderate_message(
     message_id: int,
     action: str = Query("hide"),
     db: Session = Depends(get_db),
@@ -57,7 +57,7 @@ async def moderate_message(
 
 
 @router.get("/reports")
-async def list_reports(
+def list_reports(
     status: str | None = None,
     db: Session = Depends(get_db),
     current_user: UserModel = Depends(get_current_user),
@@ -67,7 +67,7 @@ async def list_reports(
 
 
 @router.post("/mutes", status_code=201)
-async def mute_user(
+def mute_user(
     user_id: int = Query(...),
     channel_id: int | None = None,
     node_domain: str | None = None,
@@ -89,7 +89,7 @@ async def mute_user(
 
 
 @router.get("/mutes")
-async def list_mutes(
+def list_mutes(
     include_expired: bool = False,
     db: Session = Depends(get_db),
     current_user: UserModel = Depends(get_current_user),
@@ -99,7 +99,7 @@ async def list_mutes(
 
 
 @router.get("/limits")
-async def list_limits(
+def list_limits(
     db: Session = Depends(get_db),
     current_user: UserModel = Depends(get_current_user),
 ):

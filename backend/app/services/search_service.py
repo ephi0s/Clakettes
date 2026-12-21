@@ -6,7 +6,13 @@ from app.models.shortfilm import ShortFilm
 
 
 class SearchService:
+    @staticmethod
+    def _pattern(q: str) -> str:
+        escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        return f"%{escaped}%"
+
     def search_all(self, db: Session, q: str, type: str = "all") -> dict:
+        pattern = self._pattern(q)
         results: dict = {"festivals": [], "users": [], "shortfilms": []}
 
         if type in ("all", "festivals"):
@@ -14,9 +20,9 @@ class SearchService:
                 db.query(Festival)
                 .filter(
                     or_(
-                        Festival.name.ilike(f"%{q}%"),
-                        Festival.description.ilike(f"%{q}%"),
-                        Festival.location.ilike(f"%{q}%"),
+                        Festival.name.ilike(pattern, escape="\\"),
+                        Festival.description.ilike(pattern, escape="\\"),
+                        Festival.location.ilike(pattern, escape="\\"),
                     )
                 )
                 .limit(20)
@@ -29,7 +35,7 @@ class SearchService:
         if type in ("all", "users"):
             users = (
                 db.query(User)
-                .filter(or_(User.username.ilike(f"%{q}%"), User.full_name.ilike(f"%{q}%")))
+                .filter(or_(User.username.ilike(pattern, escape="\\"), User.full_name.ilike(pattern, escape="\\")))
                 .filter(User.is_public)
                 .limit(20)
                 .all()
@@ -41,9 +47,9 @@ class SearchService:
                 db.query(ShortFilm)
                 .filter(
                     or_(
-                        ShortFilm.title.ilike(f"%{q}%"),
-                        ShortFilm.description.ilike(f"%{q}%"),
-                        ShortFilm.tags.ilike(f"%{q}%"),
+                        ShortFilm.title.ilike(pattern, escape="\\"),
+                        ShortFilm.description.ilike(pattern, escape="\\"),
+                        ShortFilm.tags.ilike(pattern, escape="\\"),
                     )
                 )
                 .filter(ShortFilm.is_public)

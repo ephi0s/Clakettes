@@ -88,12 +88,12 @@ class _FormPageEditorScreenState extends State<FormPageEditorScreen> {
         'description': _descCtl.text.trim().isEmpty ? null : _descCtl.text.trim(),
       });
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.saved), behavior: SnackBarBehavior.floating));
+        showAppSnack(context, l10n.saved);
         return true;
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorFor(e)), behavior: SnackBarBehavior.floating));
+        showAppSnack(context, l10n.errorFor(e));
       }
     }
     return false;
@@ -111,7 +111,7 @@ class _FormPageEditorScreenState extends State<FormPageEditorScreen> {
       });
       setState(() => _fields.add(field));
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorFor(e)), behavior: SnackBarBehavior.floating));
+      if (mounted) showAppSnack(context, l10n.errorFor(e));
     }
   }
 
@@ -128,7 +128,7 @@ class _FormPageEditorScreenState extends State<FormPageEditorScreen> {
       if (!mounted) return;
       setState(() => _fields[index] = updated);
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorFor(e)), behavior: SnackBarBehavior.floating));
+      if (mounted) showAppSnack(context, l10n.errorFor(e));
     }
   }
 
@@ -207,7 +207,7 @@ class _FormPageEditorScreenState extends State<FormPageEditorScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('${l10n.formBuilder} - ${widget.page.title}'),
+        title: SemanticHeader(text: '${l10n.formBuilder} - ${widget.page.title}'),
         actions: [
           IconButton(
             icon: const Icon(Icons.save_outlined),
@@ -270,9 +270,12 @@ class _FormPageEditorScreenState extends State<FormPageEditorScreen> {
                             tooltip: l10n.delete,
                             onPressed: () => _deleteField(i),
                           ),
-                          ReorderableDragStartListener(
-                            index: i,
-                            child: const Icon(Icons.drag_handle),
+                          Semantics(
+                            label: l10n.sortOrder,
+                            child: ReorderableDragStartListener(
+                              index: i,
+                              child: const Icon(Icons.drag_handle),
+                            ),
                           ),
                         ]),
                         onTap: () => _editField(i),
@@ -407,6 +410,7 @@ class _FieldEditDialogState extends State<_FieldEditDialog> {
                 title: Text('${o.label} (${o.value})'),
                 trailing: IconButton(
                   icon: const Icon(Icons.delete_outline, size: 18),
+                  tooltip: l10n.delete,
                   onPressed: () { setState(() => _options.removeAt(i)); },
                 ),
               );
@@ -415,23 +419,31 @@ class _FieldEditDialogState extends State<_FieldEditDialog> {
               onPressed: () async {
                 final valCtl = TextEditingController();
                 final lblCtl = TextEditingController();
-                final result = await showDialog<Map<String, String>>(
-                  context: context,
-                  builder: (ctx) => AlertDialog(
-                    title: Text(l10n.addOption),
-                    content: Column(mainAxisSize: MainAxisSize.min, children: [
-                      TextField(controller: lblCtl, decoration: InputDecoration(labelText: l10n.optionLabel)),
-                      const SizedBox(height: 8),
-                      TextField(controller: valCtl, decoration: InputDecoration(labelText: l10n.optionValue)),
-                    ]),
-                    actions: [
-                      TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
-                      FilledButton(onPressed: () { if (lblCtl.text.isNotEmpty) Navigator.pop(ctx, {'label': lblCtl.text, 'value': valCtl.text}); }, child: Text(l10n.add)),
-                    ],
-                  ),
-                );
+                Map<String, String>? result;
+                try {
+                  result = await showDialog<Map<String, String>>(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      title: Text(l10n.addOption),
+                      content: Column(mainAxisSize: MainAxisSize.min, children: [
+                        TextField(controller: lblCtl, decoration: InputDecoration(labelText: l10n.optionLabel)),
+                        const SizedBox(height: 8),
+                        TextField(controller: valCtl, decoration: InputDecoration(labelText: l10n.optionValue)),
+                      ]),
+                      actions: [
+                        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
+                        FilledButton(onPressed: () { if (lblCtl.text.isNotEmpty) Navigator.pop(ctx, {'label': lblCtl.text, 'value': valCtl.text}); }, child: Text(l10n.add)),
+                      ],
+                    ),
+                  );
+                } finally {
+                  valCtl.dispose();
+                  lblCtl.dispose();
+                }
                 if (result != null) {
-                  setState(() => _options.add(FormFieldOption(value: result['value'] ?? result['label']!, label: result['label']!)));
+                  final value = result['value'] ?? result['label']!;
+                  final label = result['label']!;
+                  setState(() => _options.add(FormFieldOption(value: value, label: label)));
                 }
               },
               icon: const Icon(Icons.add, size: 18),

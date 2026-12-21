@@ -36,6 +36,11 @@ docs-api:
   script:
     - python tools/gen_api.py --all --check
 
+agents:
+  stage: lint
+  script:
+    - python tools/check_agents.py
+
 deps-audit:
   stage: lint
   script:

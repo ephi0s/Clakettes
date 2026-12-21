@@ -136,8 +136,8 @@ class TestGetPublicUsers:
         db_session.commit()
 
         result = service.get_public_users(db_session)
-        assert len(result) == 2
-        usernames = {u["username"] for u in result}
+        assert result["total"] == 2
+        usernames = {u["username"] for u in result["items"]}
         assert "pub1" in usernames
         assert "pub2" in usernames
         assert "priv1" not in usernames
@@ -154,7 +154,7 @@ class TestGetPublicUsers:
         db_session.commit()
 
         result = service.get_public_users(db_session)
-        data = result[0]
+        data = result["items"][0]
         assert data["email"] == "user1@example.com"
         assert data["bio"] == "Public bio"
         assert data["latitude"] == 10.0
@@ -172,7 +172,7 @@ class TestGetPublicUsers:
         db_session.commit()
 
         result = service.get_public_users(db_session)
-        data = result[0]
+        data = result["items"][0]
         assert "email" not in data
         assert "bio" not in data
         assert "latitude" not in data
@@ -183,10 +183,10 @@ class TestGetPublicUsers:
             create_user(username=f"pub{i}", email=f"pub{i}@test.com")
 
         page1 = service.get_public_users(db_session, page=1, size=50)
-        assert len(page1) == 50
+        assert len(page1["items"]) == 50
 
         page2 = service.get_public_users(db_session, page=2, size=50)
-        assert len(page2) == 5
+        assert len(page2["items"]) == 5
 
 
 class TestToPublicResponse:

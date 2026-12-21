@@ -88,7 +88,7 @@ def _event_signature(body):
 
 
 def _peer_token(domain):
-    from app.routers.federation import federation_token_service
+    from app.federation.common import federation_token_service
 
     return federation_token_service.create_token(
         "federation-events",
@@ -121,7 +121,7 @@ async def _request_peer(request, db):
     if not isinstance(issuer, str) or not issuer.strip():
         return None
     _require_trusted_node(db, issuer)
-    from app.routers.federation import get_current_federation_peer
+    from app.federation.common import get_current_federation_peer
 
     verified = await get_current_federation_peer(request)
     if verified is None or verified.get("iss") != issuer:
@@ -291,7 +291,7 @@ async def publish_event(
 
 
 @router.get("/retry-queue")
-async def retry_queue_status(
+def retry_queue_status(
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user),
 ):

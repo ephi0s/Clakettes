@@ -1,9 +1,6 @@
 ---
 name: flutter-build-responsive-layout
-description: Use `LayoutBuilder`, `MediaQuery`, or `Expanded/Flexible` to create a layout that adapts to different screen sizes. Use when you need the UI to look good on both mobile and tablet/desktop form factors.
-metadata:
-  model: models/gemini-3.1-pro-preview
-  last_modified: Tue, 24 Nov 2026 00:00:00 GMT
+description: Usa LayoutBuilder, MediaQuery o Expanded/Flexible para crear un layout que se adapte a distintos tamaños de pantalla. Úsalo cuando la UI deba verse bien tanto en móvil como en tablet/escritorio.
 ---
 # Layouts adaptativos en Clakettes
 

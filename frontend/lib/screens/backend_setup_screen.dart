@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../services/backend_config.dart';
 import '../services/api_service.dart';
+import '../widgets/reusable_widgets.dart';
 
 /// Pantalla para configurar la URL de la API del backend y probar la conectividad.
 ///
@@ -54,9 +55,7 @@ class _BackendSetupScreenState extends State<BackendSetupScreen> {
       return BackendConfig.validateUrl(_urlController.text);
     } on InvalidBackendUrlException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${l10n.invalidValue}: ${e.message}'), behavior: SnackBarBehavior.floating),
-        );
+        showAppSnack(context, '${l10n.invalidValue}: ${e.message}');
       }
       return null;
     }
@@ -96,9 +95,7 @@ class _BackendSetupScreenState extends State<BackendSetupScreen> {
       if (widget.onConfigured != null) {
         widget.onConfigured!.call();
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.success), behavior: SnackBarBehavior.floating),
-        );
+        showAppSnack(context, l10n.success);
         Navigator.of(context).pop(true);
       }
     }

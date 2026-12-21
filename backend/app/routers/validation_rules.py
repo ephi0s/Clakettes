@@ -25,7 +25,7 @@ validation_rule_group_service = ValidationRuleGroupService()
 
 
 @router.get("/validation-rules/", response_model=ValidationRulesPage)
-async def list_validation_rules(
+def list_validation_rules(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     scope: str | None = None,
@@ -36,7 +36,7 @@ async def list_validation_rules(
 
 
 @router.post("/validation-rules/", response_model=ValidationRuleResponse, status_code=201)
-async def create_validation_rule(
+def create_validation_rule(
     rule: ValidationRuleCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -46,7 +46,7 @@ async def create_validation_rule(
 
 
 @router.get("/validation-rules/{rule_id}", response_model=ValidationRuleResponse)
-async def get_validation_rule(rule_id: int, db: Session = Depends(get_db)):
+def get_validation_rule(rule_id: int, db: Session = Depends(get_db)):
     rule = validation_rule_service.get(db, rule_id)
     if not rule:
         raise HTTPException(status_code=404, detail="Validation rule not found")
@@ -54,7 +54,7 @@ async def get_validation_rule(rule_id: int, db: Session = Depends(get_db)):
 
 
 @router.put("/validation-rules/{rule_id}", response_model=ValidationRuleResponse)
-async def update_validation_rule(
+def update_validation_rule(
     rule_id: int,
     rule: ValidationRuleUpdate,
     db: Session = Depends(get_db),
@@ -68,7 +68,7 @@ async def update_validation_rule(
 
 
 @router.delete("/validation-rules/{rule_id}")
-async def delete_validation_rule(
+def delete_validation_rule(
     rule_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -81,7 +81,7 @@ async def delete_validation_rule(
 
 
 @router.get("/validation-rule-groups/", response_model=ValidationRuleGroupsPage)
-async def list_validation_rule_groups(
+def list_validation_rule_groups(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     scope: str | None = None,
@@ -91,7 +91,7 @@ async def list_validation_rule_groups(
 
 
 @router.post("/validation-rule-groups/", response_model=ValidationRuleGroupResponse, status_code=201)
-async def create_validation_rule_group(
+def create_validation_rule_group(
     group: ValidationRuleGroupCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),

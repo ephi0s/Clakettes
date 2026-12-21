@@ -10,7 +10,6 @@ class NotificationPollingService {
 
   final ApiService _api = ApiService();
   Timer? _timer;
-  int _unread = 0;
   final ValueNotifier<int> unreadCount = ValueNotifier<int>(0);
 
   void start({Duration interval = const Duration(seconds: 60)}) {
@@ -27,12 +26,9 @@ class NotificationPollingService {
   Future<void> _poll() async {
     try {
       final count = await _api.getUnreadNotificationCount();
-      _unread = count;
       unreadCount.value = count;
     } catch (_) {
       // Silently ignore network errors during polling
     }
   }
-
-  int get unread => _unread;
 }

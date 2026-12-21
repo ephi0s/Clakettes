@@ -4,6 +4,7 @@ import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import '../models/user_model.dart';
 import '../widgets/loading_skeleton.dart';
+import '../widgets/reusable_widgets.dart';
 import 'calendar_settings_screen.dart';
 import 'roles_management_screen.dart';
 import 'member_directory_screen.dart';
@@ -82,11 +83,6 @@ class _AdminScreenState extends State<AdminScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     l10n = AppLocalizations.of(context)!;
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
   }
 
   @override
@@ -373,19 +369,34 @@ class _AdminScreenState extends State<AdminScreen> {
     );
   }
 
-  /// Pide al administrador que escriba "yes" antes de reiniciar la base de datos.
+  /// Pide confirmación y contraseña antes de reiniciar la base de datos.
   void _showResetDialog() {
-    final controller = TextEditingController();
-    showDialog(
+    final confirmController = TextEditingController();
+    final passwordController = TextEditingController();
+    showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.resetDatabase),
-        content: TextField(
-          controller: controller,
-          decoration: InputDecoration(
-            hintText: l10n.typeYesToConfirm,
-            border: const OutlineInputBorder(),
-          ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: confirmController,
+              decoration: InputDecoration(
+                hintText: l10n.typeYesToConfirm,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: passwordController,
+              obscureText: true,
+              decoration: InputDecoration(
+                hintText: l10n.password,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+          ],
         ),
         actions: [
           TextButton(
@@ -394,23 +405,18 @@ class _AdminScreenState extends State<AdminScreen> {
           ),
           TextButton(
             onPressed: () async {
-              if (controller.text == 'yes') {
-                Navigator.pop(ctx);
-                try {
-                  await _api.resetDatabase();
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l10n.databaseReset), behavior: SnackBarBehavior.floating),
-                    );
-                    _loadData();
-                  }
-                } catch (e) {
-                  debugPrint('Error: $e');
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l10n.error), behavior: SnackBarBehavior.floating),
-                    );
-                  }
+              if (confirmController.text != 'yes') return;
+              Navigator.pop(ctx);
+              try {
+                await _api.resetDatabase(passwordController.text);
+                if (mounted) {
+                  showAppSnack(context, l10n.databaseReset);
+                  _loadData();
+                }
+              } catch (e) {
+                debugPrint('Error: $e');
+                if (mounted) {
+                  showAppSnack(context, l10n.error);
                 }
               }
             },
@@ -418,7 +424,10 @@ class _AdminScreenState extends State<AdminScreen> {
           ),
         ],
       ),
-    );
+    ).then((_) {
+      confirmController.dispose();
+      passwordController.dispose();
+    });
   }
 
   void _showSessionsDialog() {

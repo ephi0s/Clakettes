@@ -29,7 +29,7 @@ festival_tag_service = FestivalParticipantTagService()
 
 
 @router.get("/participant-tags/", response_model=ParticipantTagsPage)
-async def list_participant_tags(
+def list_participant_tags(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     category: str | None = None,
@@ -39,31 +39,31 @@ async def list_participant_tags(
 
 
 @router.post("/participant-tags/", response_model=ParticipantTagResponse, status_code=201)
-async def create_participant_tag(
+def create_participant_tag(
     tag: ParticipantTagCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    require_admin(current_user)
+    require_admin(current_user, db)
     if tag_service.get_by_name(db, tag.name):
         raise HTTPException(status_code=400, detail="Tag already exists")
     return tag_service.create(db, tag)
 
 
 @router.get("/participant-tags/{tag_id}", response_model=ParticipantTagResponse)
-async def get_participant_tag(tag_id: int, db: Session = Depends(get_db)):
+def get_participant_tag(tag_id: int, db: Session = Depends(get_db)):
     tag = get_or_404(db, ParticipantTag, tag_id, "Tag")
     return tag
 
 
 @router.put("/participant-tags/{tag_id}", response_model=ParticipantTagResponse)
-async def update_participant_tag(
+def update_participant_tag(
     tag_id: int,
     tag: ParticipantTagUpdate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    require_admin(current_user)
+    require_admin(current_user, db)
     updated = tag_service.update(db, tag_id, tag)
     if not updated:
         raise HTTPException(status_code=404, detail="Tag not found")
@@ -71,12 +71,12 @@ async def update_participant_tag(
 
 
 @router.delete("/participant-tags/{tag_id}")
-async def delete_participant_tag(
+def delete_participant_tag(
     tag_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    require_admin(current_user)
+    require_admin(current_user, db)
     deleted = tag_service.delete(db, tag_id)
     if not deleted:
         raise HTTPException(status_code=404, detail="Tag not found")
@@ -84,7 +84,7 @@ async def delete_participant_tag(
 
 
 @router.get("/festivals/{festival_id}/participant-tags/", response_model=FestivalParticipantTagsPage)
-async def list_festival_participant_tags(
+def list_festival_participant_tags(
     festival_id: int,
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
@@ -102,7 +102,7 @@ async def list_festival_participant_tags(
 @router.post(
     "/festivals/{festival_id}/participant-tags/", response_model=FestivalParticipantTagResponse, status_code=201
 )
-async def create_festival_participant_tag(
+def create_festival_participant_tag(
     festival_id: int,
     fpt: FestivalParticipantTagCreate,
     db: Session = Depends(get_db),
@@ -121,7 +121,7 @@ async def create_festival_participant_tag(
 
 
 @router.put("/festivals/{festival_id}/participant-tags/{fpt_id}", response_model=FestivalParticipantTagResponse)
-async def update_festival_participant_tag(
+def update_festival_participant_tag(
     festival_id: int,
     fpt_id: int,
     fpt: FestivalParticipantTagUpdate,
@@ -138,7 +138,7 @@ async def update_festival_participant_tag(
 
 
 @router.delete("/festivals/{festival_id}/participant-tags/{fpt_id}")
-async def delete_festival_participant_tag(
+def delete_festival_participant_tag(
     festival_id: int,
     fpt_id: int,
     db: Session = Depends(get_db),

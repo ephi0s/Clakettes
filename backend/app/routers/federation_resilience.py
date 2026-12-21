@@ -95,7 +95,7 @@ def clear_revocation(db: Session, node_domain: str) -> dict | None:
 
 
 @router.get("/health")
-async def resilience_health(db: Session = Depends(get_db)):
+def resilience_health(db: Session = Depends(get_db)):
     started = datetime.now(timezone.utc)
     try:
         db.execute(text("SELECT 1")).scalar()
@@ -119,7 +119,7 @@ async def resilience_health(db: Session = Depends(get_db)):
 
 
 @router.get("/heartbeat")
-async def resilience_heartbeat(request: Request, node: str | None = None, db: Session = Depends(get_db)):
+def resilience_heartbeat(request: Request, node: str | None = None, db: Session = Depends(get_db)):
     started = datetime.now(timezone.utc)
     target = _resolve_peer(request, node, db)
     now = datetime.now(timezone.utc)
@@ -141,12 +141,12 @@ async def resilience_heartbeat(request: Request, node: str | None = None, db: Se
 
 
 @router.get("/metrics")
-async def resilience_metrics():
+def resilience_metrics():
     return metrics.snapshot()
 
 
 @router.post("/keys/revoke")
-async def resilience_revoke_key(
+def resilience_revoke_key(
     body: RevokeIn,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -174,7 +174,7 @@ async def resilience_revoke_key(
 
 
 @router.get("/keys/revoked")
-async def resilience_revoked_keys(db: Session = Depends(get_db)):
+def resilience_revoked_keys(db: Session = Depends(get_db)):
     result = []
     for node in db.query(TrustedNode).filter(TrustedNode.allowed.is_(False)).all():
         result.append(
@@ -189,7 +189,7 @@ async def resilience_revoked_keys(db: Session = Depends(get_db)):
 
 
 @router.get("/incident-plan")
-async def resilience_incident_plan():
+def resilience_incident_plan():
     return {
         "version": "1.0.0",
         "plan_id": "federation-node-compromise",

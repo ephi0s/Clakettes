@@ -53,6 +53,7 @@ from app.models.validation_rule import (
 )
 from app.models.group import Group, GroupMember
 from app.models.channel import Channel, ChannelMember
+from app.models.chat_moderation import ChatMute, ChatOutbox, MessageReport
 from app.models.user_key import UserKey
 from app.models.audit_log import AuditLog
 from app.models.node_policy import NodePolicy
@@ -147,6 +148,9 @@ __all__ = [
     "GroupMember",
     "Channel",
     "ChannelMember",
+    "ChatMute",
+    "ChatOutbox",
+    "MessageReport",
     "UserKey",
     "AuditLog",
     "NodePolicy",

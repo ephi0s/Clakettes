@@ -24,7 +24,7 @@ service = ChannelService()
 
 
 @router.post("", response_model=ChannelResponse, status_code=201)
-async def create_channel(
+def create_channel(
     data: ChannelCreate,
     db: Session = Depends(get_db),
     current_user: UserModel = Depends(get_current_user),
@@ -33,7 +33,7 @@ async def create_channel(
 
 
 @router.get("", response_model=ChannelsPage)
-async def list_my_channels(
+def list_my_channels(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     db: Session = Depends(get_db),
@@ -43,7 +43,7 @@ async def list_my_channels(
 
 
 @router.get("/public", response_model=ChannelsPage)
-async def list_public_channels(
+def list_public_channels(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     db: Session = Depends(get_db),
@@ -53,7 +53,7 @@ async def list_public_channels(
 
 
 @router.get("/{channel_id}", response_model=ChannelResponse)
-async def get_channel(
+def get_channel(
     channel_id: int,
     db: Session = Depends(get_db),
     current_user: UserModel = Depends(get_current_user),
@@ -65,7 +65,7 @@ async def get_channel(
 
 
 @router.put("/{channel_id}", response_model=ChannelResponse)
-async def update_channel(
+def update_channel(
     channel_id: int,
     data: ChannelUpdate,
     db: Session = Depends(get_db),
@@ -77,7 +77,7 @@ async def update_channel(
 
 
 @router.delete("/{channel_id}")
-async def delete_channel(
+def delete_channel(
     channel_id: int,
     db: Session = Depends(get_db),
     current_user: UserModel = Depends(get_current_user),
@@ -94,7 +94,7 @@ async def delete_channel(
 
 
 @router.post("/{channel_id}/members", response_model=ChannelMemberResponse, status_code=201)
-async def add_member(
+def add_member(
     channel_id: int,
     data: ChannelMemberCreate,
     db: Session = Depends(get_db),
@@ -106,7 +106,7 @@ async def add_member(
 
 
 @router.get("/{channel_id}/members", response_model=list[ChannelMemberResponse])
-async def list_members(
+def list_members(
     channel_id: int,
     db: Session = Depends(get_db),
     current_user: UserModel = Depends(get_current_user),
@@ -117,7 +117,7 @@ async def list_members(
 
 
 @router.put("/{channel_id}/members/{user_id}/role", response_model=ChannelMemberResponse)
-async def update_member_role(
+def update_member_role(
     channel_id: int,
     user_id: int,
     data: ChannelMemberUpdate,
@@ -130,7 +130,7 @@ async def update_member_role(
 
 
 @router.delete("/{channel_id}/members/{user_id}")
-async def remove_member(
+def remove_member(
     channel_id: int,
     user_id: int,
     db: Session = Depends(get_db),

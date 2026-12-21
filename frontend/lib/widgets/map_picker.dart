@@ -5,6 +5,22 @@ import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 import '../l10n/app_localizations.dart';
 
+const Map<String, String> _nominatimHeaders = {'User-Agent': 'Clakettes/1.0'};
+
+Map<String, dynamic>? normalizeNominatimResult(dynamic item) {
+  if (item is! Map) return null;
+  final lat = double.tryParse(item['lat']?.toString() ?? '');
+  final lon = double.tryParse(item['lon']?.toString() ?? '');
+  if (lat == null || lon == null || !lat.isFinite || !lon.isFinite) return null;
+  if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
+  return {...Map<String, dynamic>.from(item), 'lat': lat, 'lon': lon};
+}
+
+List<Map<String, dynamic>> parseNominatimResults(dynamic decoded) {
+  if (decoded is! List) return const <Map<String, dynamic>>[];
+  return decoded.map(normalizeNominatimResult).whereType<Map<String, dynamic>>().toList();
+}
+
 /// Selector de mapa a pantalla completa para elegir las coordenadas de una ubicación.
 ///
 /// Úsalo cuando una ubicación necesite coordenadas. Muestra un mapa de teselas
@@ -14,11 +30,13 @@ import '../l10n/app_localizations.dart';
 class MapPickerScreen extends StatefulWidget {
   final AppLocalizations l10n;
   final LatLng? initialLocation;
+  final http.Client? httpClient;
 
   const MapPickerScreen({
     super.key,
     required this.l10n,
     this.initialLocation,
+    this.httpClient,
   });
 
   @override
@@ -50,35 +68,38 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
 
   /// Geocodifica [query] mediante Nominatim y guarda hasta 5 resultados candidatos.
   Future<void> _searchLocation(String query) async {
-    if (query.trim().isEmpty) return;
+    final trimmed = query.trim();
+    if (trimmed.isEmpty || !mounted) return;
     setState(() => _isSearching = true);
     try {
-      final uri = Uri.parse(
-        'https://nominatim.openstreetmap.org/search?q=${Uri.encodeComponent(query)}&format=json&limit=5',
-      );
-      final response = await http.get(uri, headers: {
-        'User-Agent': 'Clakettes/1.0',
+      final uri = Uri.https('nominatim.openstreetmap.org', '/search', {
+        'q': trimmed,
+        'format': 'json',
+        'limit': '5',
       });
-      if (response.statusCode == 200 && mounted) {
-        final data = json.decode(response.body) as List;
-        setState(() {
-          _searchResults = data.cast<Map<String, dynamic>>();
-          _isSearching = false;
-        });
-      } else {
-        if (mounted) setState(() => _isSearching = false);
+      final client = widget.httpClient;
+      final response = client != null
+          ? await client.get(uri, headers: _nominatimHeaders)
+          : await http.get(uri, headers: _nominatimHeaders);
+      if (response.statusCode != 200) {
+        if (mounted) setState(() => _searchResults = const <Map<String, dynamic>>[]);
+        return;
       }
+      final results = parseNominatimResults(json.decode(response.body));
+      if (mounted) setState(() => _searchResults = results);
     } catch (e) {
       debugPrint('Error: $e');
+      if (mounted) setState(() => _searchResults = const <Map<String, dynamic>>[]);
+    } finally {
       if (mounted) setState(() => _isSearching = false);
     }
   }
 
   /// Selecciona un resultado de Nominatim, centra el mapa en él y limpia la búsqueda.
   void _selectSearchResult(Map<String, dynamic> result) {
-    final lat = double.parse(result['lat']);
-    final lng = double.parse(result['lon']);
-    final latLng = LatLng(lat, lng);
+    final normalized = normalizeNominatimResult(result);
+    if (normalized == null) return;
+    final latLng = LatLng(normalized['lat'] as double, normalized['lon'] as double);
     setState(() {
       _selectedLatLng = latLng;
       _center = latLng;
@@ -151,33 +172,33 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                   ClipRRect(
                     borderRadius: const BorderRadius.vertical(
                         bottom: Radius.circular(12)),
-                    child: Container(
+                    child: ConstrainedBox(
                       constraints: const BoxConstraints(maxHeight: 200),
-                      decoration: BoxDecoration(
+                      child: Material(
                         color: theme.colorScheme.surfaceContainerHighest,
-                      ),
-                      child: ListView.builder(
-                        shrinkWrap: true,
-                        padding: EdgeInsets.zero,
-                        itemCount: _searchResults.length,
-                        itemBuilder: (_, i) {
-                          final result = _searchResults[i];
-                          final displayName =
-                              result['display_name']?.toString() ?? '';
-                          final parts = displayName.split(', ');
-                          final shortName = parts.length > 3
-                              ? '${parts.take(3).join(', ')}, …'
-                              : displayName;
-                          return ListTile(
-                            leading: Icon(Icons.place,
-                                color: theme.colorScheme.primary),
-                            title: Text(shortName,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis),
-                            dense: true,
-                            onTap: () => _selectSearchResult(result),
-                          );
-                        },
+                        child: ListView.builder(
+                          shrinkWrap: true,
+                          padding: EdgeInsets.zero,
+                          itemCount: _searchResults.length,
+                          itemBuilder: (_, i) {
+                            final result = _searchResults[i];
+                            final displayName =
+                                result['display_name']?.toString() ?? '';
+                            final parts = displayName.split(', ');
+                            final shortName = parts.length > 3
+                                ? '${parts.take(3).join(', ')}, …'
+                                : displayName;
+                            return ListTile(
+                              leading: Icon(Icons.place,
+                                  color: theme.colorScheme.primary),
+                              title: Text(shortName,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis),
+                              dense: true,
+                              onTap: () => _selectSearchResult(result),
+                            );
+                          },
+                        ),
                       ),
                     ),
                   ),

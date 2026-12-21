@@ -3,8 +3,9 @@ import '../l10n/app_localizations.dart';
 import '../models/shortfilm_model.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
-import '../services/offline_cache_service.dart';
+import '../services/offline_list_loader.dart';
 import '../services/node_service.dart';
+import '../widgets/reusable_widgets.dart';
 import '../widgets/empty_state_widget.dart';
 import '../widgets/error_state_widget.dart';
 import '../widgets/loading_skeleton.dart';
@@ -16,10 +17,10 @@ import 'shortfilm_profile_screen.dart';
 /// Cuadrícula de cortometrajes con respaldo de caché offline, opcionalmente
 /// acotada a un festival. Crear un cortometraje requiere iniciar sesión.
 class ShortFilmsScreen extends StatefulWidget {
-  final int festivalId;
-  final String festivalName;
+  final int? festivalId;
+  final String? festivalName;
 
-  const ShortFilmsScreen({super.key, required this.festivalId, required this.festivalName});
+  const ShortFilmsScreen({super.key, this.festivalId, this.festivalName});
 
   @override
   State<ShortFilmsScreen> createState() => _ShortFilmsScreenState();
@@ -34,12 +35,11 @@ class _ShortFilmsScreenState extends State<ShortFilmsScreen> {
   bool _isLoading = true;
   bool _hasError = false;
   bool _isOfflineData = false;
-  final String _searchQuery = '';
   bool _isLoggedIn = false;
   String? _contestFilter;
   late AppLocalizations l10n;
 
-  String get _cacheKey => 'shortfilm:${widget.festivalId}';
+  String get _cacheKey => 'shortfilm:${widget.festivalId ?? 'all'}';
 
   @override
   void initState() {
@@ -57,79 +57,36 @@ class _ShortFilmsScreenState extends State<ShortFilmsScreen> {
       _isOfflineData = false;
     });
 
-    try {
-      final result = await _apiService.getShortFilms(size: 100, festivalId: widget.festivalId, contestType: _contestFilter);
-      if (!mounted) return;
-      final remoteData = result.items.map((f) => f.toJson()).toList();
-      final nodeOrigin = NodeService().activeNode?.domain ?? '';
-      if (!mounted) return;
-      setState(() {
-        _allShortFilms = result.items;
-        _applyFilter();
-        _isLoading = false;
-      });
-      try {
-        final cache = OfflineCacheService.instance;
-        final reconciliation = cache.reconcile(_cacheKey, remoteData, nodeOrigin);
-        final action = reconciliation['action'] as String? ?? 'use_remote';
-        if (action == 'use_local') {
-          final cached = cache.get(_cacheKey);
-          if (cached is List && cached.isNotEmpty) {
-            setState(() {
-              _allShortFilms = cached.map((j) => ShortFilm.fromJson(Map<String, dynamic>.from(j))).toList();
-              _applyFilter();
-              _isOfflineData = true;
-            });
-            return;
-          }
-        } else {
-          if (action == 'conflict') _showConflictNotice();
-          await cache.putWithOrigin(_cacheKey, remoteData, nodeOrigin);
-        }
-      } catch (e) {
-        debugPrint('Cache error: $e');
-      }
-    } catch (e) {
-      debugPrint('Error: $e');
-      if (!mounted) return;
-      dynamic cached;
-      try {
-        cached = OfflineCacheService.instance.get(_cacheKey);
-      } catch (cacheError) {
-        debugPrint('Cache error: $cacheError');
-      }
-      if (cached is List && cached.isNotEmpty) {
-        _allShortFilms = cached.map((j) => ShortFilm.fromJson(Map<String, dynamic>.from(j))).toList();
-        _applyFilter();
-      }
-      if (!mounted) return;
-      setState(() {
-        _isLoading = false;
-        _hasError = _allShortFilms.isEmpty;
-        _isOfflineData = _allShortFilms.isNotEmpty;
-      });
-    }
+    final result = await loadListWithOfflineCache<ShortFilm>(
+      cacheKey: _cacheKey,
+      fetchRemote: () async => (await _apiService.getShortFilms(
+        size: 100,
+        festivalId: widget.festivalId,
+        contestType: _contestFilter,
+      )).items,
+      toJson: (f) => f.toJson(),
+      fromJson: ShortFilm.fromJson,
+      nodeOrigin: NodeService().activeNode?.domain ?? '',
+      onConflict: _showConflictNotice,
+    );
+    if (!mounted) return;
+    setState(() {
+      _allShortFilms = result.items;
+      _applyFilter();
+      _isLoading = false;
+      _hasError = result.hasError;
+      _isOfflineData = result.isOffline;
+    });
   }
 
   void _showConflictNotice() {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Datos en conflicto: se muestra la versión remota.'),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    showAppSnack(context, l10n.conflictRemoteNotice);
   }
 
-  /// Recalcula la lista filtrada a partir de la búsqueda actual.
+  /// Sincroniza la lista filtrada con la lista cargada.
   void _applyFilter() {
-    if (_searchQuery.isEmpty) {
-      _filteredShortFilms = List.from(_allShortFilms);
-    } else {
-      _filteredShortFilms = _allShortFilms.where((f) =>
-          f.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-          (f.tags?.toLowerCase().contains(_searchQuery.toLowerCase()) ?? false)).toList();
-    }
+    _filteredShortFilms = List.from(_allShortFilms);
   }
 
   /// Refresca el estado de sesión usado para restringir las acciones de creación.
@@ -212,8 +169,10 @@ class _ShortFilmsScreenState extends State<ShortFilmsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('${l10n.shortFilms} · ${widget.festivalName}'),
-        leading: const BackButton(),
+        title: Text(
+          widget.festivalName == null ? l10n.shortFilms : '${l10n.shortFilms} · ${widget.festivalName}',
+        ),
+        leading: widget.festivalId == null ? null : const BackButton(),
       ),
       body: Column(
         children: [
@@ -257,24 +216,26 @@ class _ShortFilmsScreenState extends State<ShortFilmsScreen> {
           Expanded(child: _buildBody(theme, colorScheme)),
         ],
       ),
-      floatingActionButton: Semantics(
-        label: '${l10n.add} ${l10n.shortFilms.toLowerCase()}',
-        child: Tooltip(
-          message: l10n.add,
-          child: FloatingActionButton(
-            onPressed: () => _requireAuthThen(() async {
-              final result = await Navigator.push(
-                context,
-                MaterialPageRoute(
-                builder: (_) => CreateShortFilmScreen(festivalId: widget.festivalId),
+      floatingActionButton: widget.festivalId == null
+          ? null
+          : Semantics(
+              label: '${l10n.add} ${l10n.shortFilms.toLowerCase()}',
+              child: Tooltip(
+                message: l10n.add,
+                child: FloatingActionButton(
+                  onPressed: () => _requireAuthThen(() async {
+                    final result = await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => CreateShortFilmScreen(festivalId: widget.festivalId!),
+                      ),
+                    );
+                    if (result == true) _loadShortFilms();
+                  }),
+                  child: const Icon(Icons.add_rounded),
+                ),
               ),
-              );
-              if (result == true) _loadShortFilms();
-            }),
-            child: const Icon(Icons.add_rounded),
-          ),
-        ),
-      ),
+            ),
     );
   }
 
@@ -303,16 +264,18 @@ class _ShortFilmsScreenState extends State<ShortFilmsScreen> {
         icon: Icons.movie_outlined,
         title: l10n.noShortFilms,
         subtitle: l10n.subtitle,
-        actionLabel: l10n.add,
-        onAction: () => _requireAuthThen(() async {
-          final result = await Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => CreateShortFilmScreen(festivalId: widget.festivalId),
-            ),
-          );
-          if (result == true) _loadShortFilms();
-        }),
+        actionLabel: widget.festivalId == null ? null : l10n.add,
+        onAction: widget.festivalId == null
+            ? null
+            : () => _requireAuthThen(() async {
+                  final result = await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => CreateShortFilmScreen(festivalId: widget.festivalId!),
+                    ),
+                  );
+                  if (result == true) _loadShortFilms();
+                }),
       );
     }
 

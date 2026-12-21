@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../models/user_model.dart';
 import '../services/channel_service.dart';
+import '../widgets/reusable_widgets.dart';
 
 /// Pantalla para crear un nuevo canal de chat (comunidad o sala privada).
 class CreateChannelScreen extends StatefulWidget {
@@ -48,9 +49,7 @@ class _CreateChannelScreenState extends State<CreateChannelScreen> {
       if (mounted) Navigator.pop(context, channel);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.errorFor(e)), behavior: SnackBarBehavior.floating),
-        );
+        showAppSnack(context, l10n.errorFor(e));
         setState(() => _isCreating = false);
       }
     }

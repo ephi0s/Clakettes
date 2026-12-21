@@ -163,6 +163,57 @@ Tutti i caricamenti restituiscono un percorso relativo `/uploads/<cartella>/<fil
 | GET | `/api/users/{user_id}/role-transitions` | sì |
 | GET | `/api/users/{user_id}/role-check` | sì |
 
+## `event_attendance` → `/api`
+
+| Metodo | Percorso | Auth |
+|---|---|---|
+| GET | `/api/events/{event_id}/reservations` | sì |
+| POST | `/api/events/{event_id}/reservations` | sì |
+| PUT | `/api/reservations/{reservation_id}` | sì |
+| POST | `/api/reservations/{reservation_id}/confirm` | sì |
+| POST | `/api/reservations/{reservation_id}/cancel` | sì |
+| DELETE | `/api/reservations/{reservation_id}` | sì |
+| GET | `/api/events/{event_id}/attendees` | sì |
+| POST | `/api/events/{event_id}/attendees` | sì |
+| GET | `/api/attendees/{attendee_id}` | sì |
+| PUT | `/api/attendees/{attendee_id}` | sì |
+| POST | `/api/attendees/{attendee_id}/check-in` | sì |
+| GET | `/api/events/{event_id}/attendees/counts` | no |
+| GET | `/api/events/{event_id}/attendees/export/csv` | sì |
+| DELETE | `/api/attendees/{attendee_id}` | sì |
+| POST | `/api/events/{event_id}/assign-vip` | sì |
+| GET | `/api/users/me/events` | sì |
+| GET | `/api/users/me/events/{event_id}/reservation` | sì |
+
+## `event_public` → `/api`
+
+| Metodo | Percorso | Auth |
+|---|---|---|
+| GET | `/api/festivals/{festival_id}/awards` | no |
+| POST | `/api/festivals/{festival_id}/awards` | sì |
+| PUT | `/api/awards/{award_id}` | sì |
+| DELETE | `/api/awards/{award_id}` | sì |
+| PATCH | `/api/awards/{award_id}/recipient-verification` | sì |
+| GET | `/api/users/{user_id}/awards` | no |
+| GET | `/api/public/profile/{token}` | no |
+| GET | `/api/festivals/{festival_id}/users/{user_id}/profile` | no |
+
+## `event_venue` → `/api`
+
+| Metodo | Percorso | Auth |
+|---|---|---|
+| GET | `/api/events/{event_id}/ticket-types` | no |
+| POST | `/api/events/{event_id}/ticket-types` | sì |
+| PUT | `/api/ticket-types/{tt_id}` | sì |
+| DELETE | `/api/ticket-types/{tt_id}` | sì |
+| GET | `/api/events/{event_id}/seats` | no |
+| POST | `/api/events/{event_id}/seats/bulk` | sì |
+| GET | `/api/events/{event_id}/seats/sections` | no |
+| GET | `/api/events/{event_id}/seats/counts` | no |
+| PUT | `/api/seats/{seat_id}` | sì |
+| POST | `/api/seats/{seat_id}/release` | sì |
+| DELETE | `/api/seats/{seat_id}` | sì |
+
 ## `events` → `/api`
 
 | Metodo | Percorso | Auth |
@@ -175,48 +226,12 @@ Tutti i caricamenti restituiscono un percorso relativo `/uploads/<cartella>/<fil
 | DELETE | `/api/events/{event_id}` | sì |
 | GET | `/api/festivals/{festival_id}/events/programacion` | no |
 | GET | `/api/festivals/{festival_id}/events/check-conflict` | sì |
-| GET | `/api/events/{event_id}/screenings` | no |
+| GET | `/api/events/{event_id}/screenings` | opzionale |
 | PATCH | `/api/events/{event_id}/screenings/{shortfilm_id}` | sì |
 | PUT | `/api/events/{event_id}/screenings/{shortfilm_id}/notes` | sì |
 | PUT | `/api/events/{event_id}/screenings` | sì |
-| GET | `/api/festivals/{festival_id}/screenings` | no |
+| GET | `/api/festivals/{festival_id}/screenings` | opzionale |
 | GET | `/api/events/{event_id}/occupancy` | no |
-| GET | `/api/events/{event_id}/ticket-types` | no |
-| POST | `/api/events/{event_id}/ticket-types` | sì |
-| PUT | `/api/ticket-types/{tt_id}` | sì |
-| DELETE | `/api/ticket-types/{tt_id}` | sì |
-| GET | `/api/events/{event_id}/seats` | no |
-| POST | `/api/events/{event_id}/seats/bulk` | sì |
-| GET | `/api/events/{event_id}/seats/sections` | no |
-| GET | `/api/events/{event_id}/seats/counts` | no |
-| PUT | `/api/seats/{seat_id}` | sì |
-| POST | `/api/seats/{seat_id}/release` | sì |
-| DELETE | `/api/seats/{seat_id}` | sì |
-| GET | `/api/events/{event_id}/reservations` | sì |
-| POST | `/api/events/{event_id}/reservations` | sì |
-| PUT | `/api/reservations/{reservation_id}` | sì |
-| POST | `/api/reservations/{reservation_id}/confirm` | sì |
-| POST | `/api/reservations/{reservation_id}/cancel` | sì |
-| DELETE | `/api/reservations/{reservation_id}` | sì |
-| GET | `/api/events/{event_id}/attendees` | sì |
-| POST | `/api/events/{event_id}/attendees` | sì |
-| GET | `/api/attendees/{attendee_id}` | no |
-| PUT | `/api/attendees/{attendee_id}` | sì |
-| POST | `/api/attendees/{attendee_id}/check-in` | sì |
-| GET | `/api/events/{event_id}/attendees/counts` | no |
-| GET | `/api/events/{event_id}/attendees/export/csv` | sì |
-| DELETE | `/api/attendees/{attendee_id}` | sì |
-| POST | `/api/events/{event_id}/assign-vip` | sì |
-| GET | `/api/users/me/events` | sì |
-| GET | `/api/users/me/events/{event_id}/reservation` | sì |
-| GET | `/api/festivals/{festival_id}/awards` | no |
-| POST | `/api/festivals/{festival_id}/awards` | sì |
-| PUT | `/api/awards/{award_id}` | sì |
-| DELETE | `/api/awards/{award_id}` | sì |
-| PATCH | `/api/awards/{award_id}/recipient-verification` | sì |
-| GET | `/api/users/{user_id}/awards` | no |
-| GET | `/api/public/profile/{token}` | no |
-| GET | `/api/festivals/{festival_id}/users/{user_id}/profile` | no |
 
 ## `federation` → `/api/federation`
 
@@ -231,51 +246,18 @@ Tutti i caricamenti restituiscono un percorso relativo `/uploads/<cartella>/<fil
 | GET | `/api/federation/reports` | no |
 | DELETE | `/api/federation/users/{user_ref}` | no |
 | GET | `/api/federation/export/{user_ref}` | no |
-| GET | `/api/federation/health` (deprecato) | no |
 | POST | `/api/federation/verify` | no |
 | POST | `/api/federation/publish` | JWT di federazione |
 | POST | `/api/federation/recover` | no |
 | POST | `/api/federation/bridge` | JWT di federazione |
-| GET | `/api/federation/aggregate-nodes` (deprecato) | no |
-| GET | `/api/federation/keys` (deprecato) | no |
-| GET | `/api/federation/events` (deprecato) | no |
-| GET | `/api/federation/capabilities` (deprecato) | no |
-| GET | `/api/federation/status` (deprecato) | no |
-| GET | `/api/federation/info` (deprecato) | no |
-| GET | `/api/federation/ping` (deprecato) | no |
 | POST | `/api/federation/echo` | no |
 | GET | `/api/federation/time` | no |
-| GET | `/api/federation/version` (deprecato) | no |
 | POST | `/api/federation/checksum` | no |
-| POST | `/api/federation/notify` (deprecato) | no |
-| POST | `/api/federation/subscribe` (deprecato) | no |
-| POST | `/api/federation/unsubscribe` (deprecato) | no |
-| GET | `/api/federation/discover` (deprecato) | no |
 | POST | `/api/federation/register` | JWT di federazione |
 | POST | `/api/federation/unregister` | no |
 | POST | `/api/federation/sync` | no |
 | POST | `/api/federation/reconcile` | no |
-| GET | `/api/federation/heartbeat` (deprecato) | no |
 | GET | `/api/federation/whoami` | JWT di federazione |
-| GET | `/api/federation/peers` (deprecato) | no |
-| GET | `/api/federation/links` (deprecato) | no |
-| GET | `/api/federation/stats` (deprecato) | no |
-| GET | `/api/federation/config` (deprecato) | no |
-| GET | `/api/federation/status-check` (deprecato) | no |
-| GET | `/api/federation/ready` (deprecato) | no |
-| GET | `/api/federation/live` (deprecato) | no |
-| GET | `/api/federation/alive` (deprecato) | no |
-| GET | `/api/federation/down` (deprecato) | no |
-| GET | `/api/federation/maintenance` (deprecato) | no |
-| GET | `/api/federation/readyz` (deprecato) | no |
-| GET | `/api/federation/livez` (deprecato) | no |
-| GET | `/api/federation/healthz` (deprecato) | no |
-| GET | `/api/federation/ok` (deprecato) | no |
-| GET | `/api/federation/yes` (deprecato) | no |
-| GET | `/api/federation/no` (deprecato) | no |
-| GET | `/api/federation/maybe` (deprecato) | no |
-| GET | `/api/federation/always` (deprecato) | no |
-| GET | `/api/federation/never` (deprecato) | no |
 | POST | `/api/federation/import` | no |
 | POST | `/api/federation/dedup` | no |
 | POST | `/api/federation/retry` | no |
@@ -294,9 +276,9 @@ Tutti i caricamenti restituiscono un percorso relativo `/uploads/<cartella>/<fil
 | Metodo | Percorso | Auth |
 |---|---|---|
 | POST | `/api/federation/chat/bridge/inbound` | no |
-| POST | `/api/federation/chat/bridge/outbound` | no |
-| GET | `/api/federation/chat/bridge/config` | no |
-| GET | `/api/federation/chat/messages` | no |
+| POST | `/api/federation/chat/bridge/outbound` | sì (admin) |
+| GET | `/api/federation/chat/bridge/config` | sì (admin) |
+| GET | `/api/federation/chat/messages` | sì (admin) |
 
 ## `federation_events` → `/api/federation/events`
 
@@ -514,6 +496,14 @@ Tutti i caricamenti restituiscono un percorso relativo `/uploads/<cartella>/<fil
 | POST | `/api/registration-forms/{form_id}/links` | sì |
 | DELETE | `/api/registration-form-links/{link_id}` | sì |
 | POST | `/api/registration-form-links/{link_id}/regenerate` | sì |
+| POST | `/api/registration-forms/{form_id}/sections` | sì |
+| PUT | `/api/registration-forms/{form_id}/sections/{section_id}` | sì |
+| DELETE | `/api/registration-forms/{form_id}/sections/{section_id}` | sì |
+
+## `registrations` → `/api`
+
+| Metodo | Percorso | Auth |
+|---|---|---|
 | GET | `/api/festivals/{festival_id}/registrations` | sì |
 | GET | `/api/festivals/{festival_id}/registrations/export/csv` | sì |
 | GET | `/api/festivals/{festival_id}/registrations/export/pdf` | sì |
@@ -524,9 +514,6 @@ Tutti i caricamenti restituiscono un percorso relativo `/uploads/<cartella>/<fil
 | POST | `/api/registrations/{registration_id}/payment/mark-paid` | sì |
 | POST | `/api/registrations/{registration_id}/payment/mark-refunded` | sì |
 | DELETE | `/api/registrations/{registration_id}` | sì |
-| POST | `/api/registration-forms/{form_id}/sections` | sì |
-| PUT | `/api/registration-forms/{form_id}/sections/{section_id}` | sì |
-| DELETE | `/api/registration-forms/{form_id}/sections/{section_id}` | sì |
 
 ## `role_groups` → `/api`
 

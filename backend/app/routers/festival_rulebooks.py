@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Query, Depends, Form, HTTPException, UploadFile, File, status
 from sqlalchemy.orm import Session
 from app.database import get_db
+from app.errors import AppError
 from app.auth import get_current_user
 from app.models.user import User
 from app.schemas.festival_rulebook import (
@@ -41,7 +42,7 @@ def _check_document_present(file_url: str | None, external_url: str | None):
 
 
 @router.get("/", response_model=FestivalRulebooksPage)
-async def list_rulebooks(
+def list_rulebooks(
     festival_id: int,
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
@@ -53,7 +54,7 @@ async def list_rulebooks(
 
 
 @router.get("/{rulebook_id}", response_model=FestivalRulebookResponse)
-async def get_rulebook(festival_id: int, rulebook_id: int, db: Session = Depends(get_db)):
+def get_rulebook(festival_id: int, rulebook_id: int, db: Session = Depends(get_db)):
     _get_festival_or_404(db, festival_id)
     rulebook = rulebook_service.get(db, rulebook_id)
     if not rulebook or rulebook.festival_id != festival_id:
@@ -62,7 +63,7 @@ async def get_rulebook(festival_id: int, rulebook_id: int, db: Session = Depends
 
 
 @router.post("/", response_model=FestivalRulebookResponse, status_code=201)
-async def create_rulebook(
+def create_rulebook(
     festival_id: int,
     data: FestivalRulebookCreate,
     db: Session = Depends(get_db),
@@ -110,7 +111,7 @@ async def upload_rulebook(
             external_url=external_url,
         )
     except ValueError as e:
-        raise HTTPException(status_code=422, detail=str(e))
+        raise AppError(422, str(e), code="unprocessable")
     url = await _save_file(file, "rulebooks", ALLOWED_DOC_TYPES, MAX_DOC_SIZE)
     obj = rulebook_service.model(
         festival_id=festival_id,
@@ -131,7 +132,7 @@ async def upload_rulebook(
 
 
 @router.put("/{rulebook_id}", response_model=FestivalRulebookResponse)
-async def update_rulebook(
+def update_rulebook(
     festival_id: int,
     rulebook_id: int,
     data: FestivalRulebookUpdate,
@@ -162,7 +163,7 @@ async def update_rulebook(
 
 
 @router.delete("/{rulebook_id}")
-async def delete_rulebook(
+def delete_rulebook(
     festival_id: int,
     rulebook_id: int,
     db: Session = Depends(get_db),

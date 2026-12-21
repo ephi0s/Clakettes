@@ -50,7 +50,7 @@ link_service = FormLinkService()
 
 
 @router.get("/forms/", response_model=FormDefinitionPage)
-async def list_forms(
+def list_forms(
     form_type: str | None = None,
     festival_id: int | None = None,
     is_active: bool | None = None,
@@ -72,7 +72,7 @@ async def list_forms(
 
 
 @router.post("/forms/", response_model=FormDefinitionResponse, status_code=201)
-async def create_form(
+def create_form(
     form: FormDefinitionCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -81,7 +81,7 @@ async def create_form(
 
 
 @router.get("/forms/{form_id}", response_model=FormDefinitionResponse)
-async def get_form(
+def get_form(
     form_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -90,7 +90,7 @@ async def get_form(
 
 
 @router.put("/forms/{form_id}", response_model=FormDefinitionResponse)
-async def update_form(
+def update_form(
     form_id: int,
     form: FormDefinitionUpdate,
     db: Session = Depends(get_db),
@@ -103,7 +103,7 @@ async def update_form(
 
 
 @router.delete("/forms/{form_id}")
-async def delete_form(
+def delete_form(
     form_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -115,7 +115,7 @@ async def delete_form(
 
 
 @router.post("/forms/{form_id}/clone", response_model=FormDefinitionResponse)
-async def clone_form(
+def clone_form(
     form_id: int,
     body: FormCloneRequest,
     db: Session = Depends(get_db),
@@ -128,7 +128,7 @@ async def clone_form(
 
 
 @router.post("/forms/{form_id}/pages/", response_model=FormPageResponse, status_code=201)
-async def create_page(
+def create_page(
     form_id: int,
     page: FormPageCreate,
     db: Session = Depends(get_db),
@@ -160,7 +160,7 @@ async def create_page(
 
 
 @router.put("/forms/{form_id}/pages/{page_id}", response_model=FormPageResponse)
-async def update_page(
+def update_page(
     form_id: int,
     page_id: int,
     page: FormPageUpdate,
@@ -177,7 +177,7 @@ async def update_page(
 
 
 @router.delete("/forms/{form_id}/pages/{page_id}")
-async def delete_page(
+def delete_page(
     form_id: int,
     page_id: int,
     db: Session = Depends(get_db),
@@ -193,7 +193,7 @@ async def delete_page(
 
 
 @router.post("/forms/{form_id}/pages/{page_id}/fields/", response_model=FormFieldResponse, status_code=201)
-async def create_field(
+def create_field(
     form_id: int,
     page_id: int,
     field: FormFieldCreate,
@@ -221,7 +221,7 @@ async def create_field(
 
 
 @router.put("/forms/{form_id}/fields/{field_id}", response_model=FormFieldResponse)
-async def update_field(
+def update_field(
     form_id: int,
     field_id: int,
     field: FormFieldUpdate,
@@ -236,7 +236,7 @@ async def update_field(
 
 
 @router.delete("/forms/{form_id}/fields/{field_id}")
-async def delete_field(
+def delete_field(
     form_id: int,
     field_id: int,
     db: Session = Depends(get_db),
@@ -250,7 +250,7 @@ async def delete_field(
 
 
 @router.get("/forms/{form_id}/links/", response_model=FormLinkPage)
-async def list_form_links(
+def list_form_links(
     form_id: int,
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
@@ -264,7 +264,7 @@ async def list_form_links(
 
 
 @router.post("/forms/{form_id}/links/", response_model=FormLinkResponse, status_code=201)
-async def create_form_link(
+def create_form_link(
     form_id: int,
     link: FormLinkCreate,
     db: Session = Depends(get_db),
@@ -276,7 +276,7 @@ async def create_form_link(
 
 
 @router.delete("/forms/{form_id}/links/{link_id}")
-async def delete_form_link(
+def delete_form_link(
     form_id: int,
     link_id: int,
     db: Session = Depends(get_db),
@@ -292,7 +292,7 @@ async def delete_form_link(
 
 
 @router.get("/forms/public/{token}", response_model=FormDefinitionPublicResponse)
-async def get_public_form(token: str, db: Session = Depends(get_db)):
+def get_public_form(token: str, db: Session = Depends(get_db)):
     form = form_service.get_public_form(db, token)
     if not form:
         raise HTTPException(status_code=404, detail="Form not found or link expired")
@@ -300,7 +300,7 @@ async def get_public_form(token: str, db: Session = Depends(get_db)):
 
 
 @router.post("/forms/public/{token}/submit", response_model=FormResponseResponse)
-async def submit_public_response(
+def submit_public_response(
     token: str,
     response: FormResponseCreate,
     db: Session = Depends(get_db),
@@ -319,7 +319,7 @@ async def submit_public_response(
 
 
 @router.get("/forms/{form_id}/responses/", response_model=FormResponsePage)
-async def list_form_responses(
+def list_form_responses(
     form_id: int,
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
@@ -337,7 +337,7 @@ async def list_form_responses(
 
 
 @router.get("/forms/{form_id}/responses/export/csv")
-async def export_form_responses_csv_endpoint(
+def export_form_responses_csv_endpoint(
     form_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -353,7 +353,7 @@ async def export_form_responses_csv_endpoint(
 
 
 @router.put("/forms/responses/{response_id}", response_model=FormResponseResponse)
-async def update_form_response(
+def update_form_response(
     response_id: int,
     response: FormResponseUpdate,
     db: Session = Depends(get_db),
@@ -367,7 +367,7 @@ async def update_form_response(
 
 
 @router.post("/forms/responses/{response_id}/approve", response_model=FormResponseResponse)
-async def approve_response(
+def approve_response(
     response_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -382,7 +382,7 @@ async def approve_response(
 
 
 @router.post("/forms/responses/{response_id}/reject", response_model=FormResponseResponse)
-async def reject_response(
+def reject_response(
     response_id: int,
     reason: str | None = None,
     db: Session = Depends(get_db),

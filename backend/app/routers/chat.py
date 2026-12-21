@@ -1,6 +1,7 @@
 """Chat REST + WebSocket router with channel and E2EE support."""
 
 import logging
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request, WebSocket, WebSocketDisconnect, Query
 from sqlalchemy.orm import Session
@@ -15,6 +16,7 @@ from app.services.message_service import MessageService
 from app.services.chat_moderation_service import ChatModerationService
 from app.services.chat_rate_limit_service import chat_rate_limit, resolve_node_domain
 from app.services.user_service import UserService
+from app.services.user_block_service import UserBlockService
 from app.services.channel_service import ChannelService
 from app.services.group_service import GroupService
 from app.schemas.group import GroupCreate, GroupResponse, GroupsPage, GroupMemberResponse
@@ -29,6 +31,7 @@ router = APIRouter()
 service = MessageService()
 moderation_service = ChatModerationService()
 user_service = UserService()
+user_block_service = UserBlockService()
 channel_service = ChannelService()
 group_service = GroupService()
 
@@ -38,7 +41,7 @@ group_service = GroupService()
 
 
 @router.get("/messages", response_model=MessagesPage)
-async def list_messages(
+def list_messages(
     page: int = Query(1, ge=1),
     size: int = Query(50, ge=1, le=100),
     sender_id: int | None = None,
@@ -102,6 +105,11 @@ async def create_message(
                 detail="Chat rate limit exceeded",
                 headers={"Retry-After": str(retry_after)},
             )
+    if message.receiver_id is not None and (
+        user_block_service.is_blocked(db, message.receiver_id, current_user.id)
+        or user_block_service.is_blocked(db, current_user.id, message.receiver_id)
+    ):
+        raise HTTPException(status_code=403, detail="Messaging is blocked between these users")
     message.sender_id = current_user.id
     if message.channel_id is not None:
         channel = get_or_404(db, Channel, message.channel_id, "Channel")
@@ -192,7 +200,7 @@ async def mark_message_read(
 
 
 @router.delete("/messages/{message_id}")
-async def delete_message(
+def delete_message(
     message_id: int,
     db: Session = Depends(get_db),
     current_user: UserModel = Depends(get_current_user),
@@ -212,7 +220,7 @@ async def delete_message(
 
 
 @router.get("/groups", response_model=GroupsPage)
-async def list_groups(
+def list_groups(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     db: Session = Depends(get_db),
@@ -222,7 +230,7 @@ async def list_groups(
 
 
 @router.post("/groups", response_model=GroupResponse, status_code=201)
-async def create_group(
+def create_group(
     group: GroupCreate,
     db: Session = Depends(get_db),
     current_user: UserModel = Depends(get_current_user),
@@ -231,7 +239,7 @@ async def create_group(
 
 
 @router.get("/groups/{group_id}", response_model=GroupResponse)
-async def get_group(
+def get_group(
     group_id: int,
     db: Session = Depends(get_db),
     current_user: UserModel = Depends(get_current_user),
@@ -247,7 +255,7 @@ async def get_group(
 
 
 @router.delete("/groups/{group_id}", status_code=204)
-async def delete_group(
+def delete_group(
     group_id: int,
     db: Session = Depends(get_db),
     current_user: UserModel = Depends(get_current_user),
@@ -261,7 +269,7 @@ async def delete_group(
 
 
 @router.get("/groups/{group_id}/members", response_model=list[GroupMemberResponse])
-async def list_group_members(
+def list_group_members(
     group_id: int,
     db: Session = Depends(get_db),
     current_user: UserModel = Depends(get_current_user),
@@ -276,7 +284,7 @@ async def list_group_members(
 
 
 @router.post("/groups/{group_id}/members", response_model=GroupMemberResponse, status_code=201)
-async def add_group_member(
+def add_group_member(
     group_id: int,
     user_id: int = Query(...),
     db: Session = Depends(get_db),
@@ -289,7 +297,7 @@ async def add_group_member(
 
 
 @router.delete("/groups/{group_id}/members/{user_id}", status_code=204)
-async def remove_group_member(
+def remove_group_member(
     group_id: int,
     user_id: int,
     db: Session = Depends(get_db),
@@ -302,10 +310,10 @@ async def remove_group_member(
 
 
 @router.put("/groups/{group_id}/members/{user_id}/role")
-async def update_group_member_role(
+def update_group_member_role(
     group_id: int,
     user_id: int,
-    role: str = Query(...),
+    role: Literal["admin", "moderator", "member"] = Query(...),
     db: Session = Depends(get_db),
     current_user: UserModel = Depends(get_current_user),
 ):
@@ -392,6 +400,10 @@ async def chat_websocket(ws: WebSocket, token: str = Query(None), db: Session = 
                                 },
                             )
                 elif receiver_id:
+                    if user_block_service.is_blocked(db, receiver_id, user.id) or user_block_service.is_blocked(
+                        db, user.id, receiver_id
+                    ):
+                        continue
                     await manager.broadcast(
                         receiver_id,
                         {

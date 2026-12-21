@@ -82,7 +82,9 @@ def test_verified_peer_can_erase_its_own_scoped_ref(client, create_user, db_sess
         assert envelope["type"] == "user.erase"
         return True
 
-    monkeypatch.setattr(federation_router, "_fetch_peer_jwks", fake_fetch)
+    from app.federation import common as federation_common
+
+    monkeypatch.setattr(federation_common, "_fetch_peer_jwks", fake_fetch)
     monkeypatch.setattr(federation_events_router, "_send_to_peer", fake_send)
     NodePeeringService().register_or_update(db_session, "peer.example.org", "a" * 64, allowed=True)
 

@@ -5,6 +5,7 @@ import '../l10n/app_localizations.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import '../widgets/reusable_widgets.dart';
+import '../widgets/legacy_location_details.dart';
 import '../widgets/empty_state_widget.dart';
 import '../widgets/error_state_widget.dart';
 import '../widgets/location_cards.dart';
@@ -228,88 +229,10 @@ class _LocationsScreenState extends State<LocationsScreen> {
   void _showLegacyDetails(LegacyLocation location) {
     showModalBottomSheet(
       context: context,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  _legacyIcon(location.type),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(location.name, style: Theme.of(ctx).textTheme.titleLarge),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              InfoRow(icon: Icons.category, semanticLabel: '${l10n.location}: ${l10n.getLocationTypeTranslation(location.type)}', text: l10n.getLocationTypeTranslation(location.type)),
-              const SizedBox(height: 8),
-              SizedBox(
-                height: 150,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Stack(
-                    children: [
-                      FlutterMap(
-                        options: MapOptions(
-                          initialCenter: LatLng(location.latitude, location.longitude),
-                          initialZoom: 13,
-                          interactionOptions: const InteractionOptions(flags: InteractiveFlag.all),
-                        ),
-                        children: [
-                          TileLayer(
-                            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                            userAgentPackageName: 'com.clakettes.app',
-                          ),
-                          MarkerLayer(
-                            markers: [
-                              Marker(
-                                point: LatLng(location.latitude, location.longitude),
-                                width: 80,
-                                height: 80,
-                                child: Icon(Icons.place, color: Theme.of(ctx).colorScheme.primary, size: 40),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      Positioned(
-                        top: 8,
-                        right: 8,
-                        child: Material(
-                          color: Theme.of(ctx).colorScheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(24),
-                          elevation: 4,
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(24),
-                            onTap: () {
-                              Navigator.pop(ctx);
-                              _openInMaps(location.latitude, location.longitude, location.name);
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.all(10),
-                              child: Icon(Icons.directions, color: Theme.of(ctx).colorScheme.primary, size: 22),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              if (location.subtitle != null) ...[
-                const SizedBox(height: 8),
-                InfoRow(icon: Icons.description, semanticLabel: '${l10n.description}: ${location.subtitle}', text: location.subtitle!),
-              ],
-            ],
-          ),
-        ),
+      builder: (_) => LegacyLocationDetailsSheet(
+        location: location,
+        l10n: l10n,
+        onOpenInMaps: () => _openInMaps(location.latitude, location.longitude, location.name),
       ),
     );
   }
@@ -323,18 +246,6 @@ class _LocationsScreenState extends State<LocationsScreen> {
       default:
         return cs.primary;
     }
-  }
-
-  /// Icono y color usados para un punto heredado según su tipo.
-  Widget _legacyIcon(String type) {
-    final cs = Theme.of(context).colorScheme;
-    final color = type == 'User' ? cs.secondary : cs.primary;
-    final icon = type == 'User' ? Icons.person : Icons.festival;
-    return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(color: color.withAlpha(25), shape: BoxShape.circle),
-      child: Icon(icon, color: color, size: 20),
-    );
   }
 
   /// Abre el perfil del festival o usuario asociado a un punto heredado.

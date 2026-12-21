@@ -11,7 +11,7 @@ user_key_service = UserKeyService()
 
 
 @router.post("/me/public-key", response_model=UserKeyResponse)
-async def upload_public_key(
+def upload_public_key(
     data: UserKeyUpload,
     db: Session = Depends(get_db),
     current_user: UserModel = Depends(get_current_user),
@@ -20,7 +20,7 @@ async def upload_public_key(
 
 
 @router.get("/{user_id}/public-key", response_model=UserKeyResponse)
-async def get_public_key(
+def get_public_key(
     user_id: int,
     db: Session = Depends(get_db),
     current_user: UserModel = Depends(get_current_user),

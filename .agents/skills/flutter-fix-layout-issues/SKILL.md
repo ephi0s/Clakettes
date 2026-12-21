@@ -1,9 +1,6 @@
 ---
 name: flutter-fix-layout-issues
-description: Fixes Flutter layout errors (overflows, unbounded constraints) using Dart and Flutter MCP tools. Use when addressing "RenderFlex overflowed", "Vertical viewport was given unbounded height", or similar layout issues.
-metadata:
-  model: models/gemini-3.1-pro-preview
-  last_modified: Tue, 24 Nov 2026 00:00:00 GMT
+description: Corrige errores de layout en Flutter (overflows, restricciones infinitas) con herramientas MCP de Dart y Flutter. Úsalo al resolver «RenderFlex overflowed», «Vertical viewport was given unbounded height» o problemas similares.
 ---
 # Errores de layout en Clakettes
 

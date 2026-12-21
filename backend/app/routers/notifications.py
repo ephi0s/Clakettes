@@ -13,7 +13,7 @@ service = NotificationService()
 
 
 @router.get("/", response_model=NotificationsPage)
-async def list_notifications(
+def list_notifications(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     is_read: bool | None = None,
@@ -24,7 +24,7 @@ async def list_notifications(
 
 
 @router.get("/unread-count")
-async def unread_count(
+def unread_count(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -32,7 +32,7 @@ async def unread_count(
 
 
 @router.put("/{notification_id}/read")
-async def mark_notification_read(
+def mark_notification_read(
     notification_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -44,7 +44,7 @@ async def mark_notification_read(
 
 
 @router.put("/read-all")
-async def mark_all_notifications_read(
+def mark_all_notifications_read(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -53,7 +53,7 @@ async def mark_all_notifications_read(
 
 
 @router.delete("/{notification_id}")
-async def delete_notification(
+def delete_notification(
     notification_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),

@@ -6,7 +6,7 @@ import '../models/event_model.dart';
 import '../models/screening_model.dart';
 import '../models/participant_tag_model.dart';
 import '../widgets/reusable_widgets.dart';
-import '../widgets/seat_map_widget.dart';
+import '../widgets/event_seats_tab.dart';
 import '../widgets/empty_state_widget.dart';
 import '../widgets/loading_skeleton.dart';
 import 'payments_screen.dart';
@@ -105,37 +105,52 @@ class _EventDetailScreenState extends State<EventDetailScreen> with SingleTicker
     final seatsPerRowCtl = TextEditingController(text: '12');
     final startNumCtl = TextEditingController(text: '1');
 
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.generateSeats),
-        content: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(controller: sectionCtl, decoration: InputDecoration(labelText: l10n.sectionLabel, hintText: l10n.sectionHint)),
-            TextField(controller: rowsCtl, decoration: InputDecoration(labelText: l10n.rows), keyboardType: TextInputType.number),
-            TextField(controller: seatsPerRowCtl, decoration: InputDecoration(labelText: l10n.seatsPerRow), keyboardType: TextInputType.number),
-            TextField(controller: startNumCtl, decoration: InputDecoration(labelText: l10n.startNumber), keyboardType: TextInputType.number),
-          ]),
+    bool? result;
+    String section = '';
+    int rows = 10;
+    int seatsPerRow = 12;
+    int startNumber = 1;
+    try {
+      result = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(l10n.generateSeats),
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              TextField(controller: sectionCtl, decoration: InputDecoration(labelText: l10n.sectionLabel, hintText: l10n.sectionHint)),
+              TextField(controller: rowsCtl, decoration: InputDecoration(labelText: l10n.rows), keyboardType: TextInputType.number),
+              TextField(controller: seatsPerRowCtl, decoration: InputDecoration(labelText: l10n.seatsPerRow), keyboardType: TextInputType.number),
+              TextField(controller: startNumCtl, decoration: InputDecoration(labelText: l10n.startNumber), keyboardType: TextInputType.number),
+            ]),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.generate)),
+          ],
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.generate)),
-        ],
-      ),
-    );
+      );
+    } finally {
+      section = sectionCtl.text;
+      rows = int.tryParse(rowsCtl.text) ?? 10;
+      seatsPerRow = int.tryParse(seatsPerRowCtl.text) ?? 12;
+      startNumber = int.tryParse(startNumCtl.text) ?? 1;
+      for (final ctl in [sectionCtl, rowsCtl, seatsPerRowCtl, startNumCtl]) {
+        ctl.dispose();
+      }
+    }
 
-    if (result == true && sectionCtl.text.isNotEmpty) {
+    if (result == true && section.isNotEmpty) {
       try {
         final config = {
-          'section': sectionCtl.text,
-          'rows': int.tryParse(rowsCtl.text) ?? 10,
-          'seats_per_row': int.tryParse(seatsPerRowCtl.text) ?? 12,
-          'start_number': int.tryParse(startNumCtl.text) ?? 1,
+          'section': section,
+          'rows': rows,
+          'seats_per_row': seatsPerRow,
+          'start_number': startNumber,
         };
         await api.bulkCreateSeats(widget.eventId, config);
         _loadData();
       } catch (e) {
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorFor(e)), behavior: SnackBarBehavior.floating));
+        if (mounted) showAppSnack(context, l10n.errorFor(e));
       }
     }
   }
@@ -154,9 +169,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> with SingleTicker
   /// Crea una reserva de los asientos seleccionados para el usuario actual.
   Future<void> _createReservation() async {
     if (_myReservation != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.alreadyHasReservation), behavior: SnackBarBehavior.floating),
-      );
+      showAppSnack(context, l10n.alreadyHasReservation);
       return;
     }
     try {
@@ -176,15 +189,11 @@ class _EventDetailScreenState extends State<EventDetailScreen> with SingleTicker
           _myReservation = reservation;
           _selectedSeatIds.clear();
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.reservationCreated), behavior: SnackBarBehavior.floating),
-        );
+        showAppSnack(context, l10n.reservationCreated);
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.errorFor(e)), behavior: SnackBarBehavior.floating),
-        );
+        showAppSnack(context, l10n.errorFor(e));
       }
     }
   }
@@ -196,15 +205,11 @@ class _EventDetailScreenState extends State<EventDetailScreen> with SingleTicker
       final reservation = await api.confirmReservation(_myReservation!.id!);
       if (mounted) {
         setState(() => _myReservation = reservation);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.reservationConfirmed), behavior: SnackBarBehavior.floating),
-        );
+        showAppSnack(context, l10n.reservationConfirmed);
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.errorFor(e)), behavior: SnackBarBehavior.floating),
-        );
+        showAppSnack(context, l10n.errorFor(e));
       }
     }
   }
@@ -217,15 +222,11 @@ class _EventDetailScreenState extends State<EventDetailScreen> with SingleTicker
       if (mounted) {
         setState(() => _myReservation = null);
         _loadData();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.reservationCancelled), behavior: SnackBarBehavior.floating),
-        );
+        showAppSnack(context, l10n.reservationCancelled);
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.errorFor(e)), behavior: SnackBarBehavior.floating),
-        );
+        showAppSnack(context, l10n.errorFor(e));
       }
     }
   }
@@ -268,21 +269,18 @@ class _EventDetailScreenState extends State<EventDetailScreen> with SingleTicker
       await _loadScreenings();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text(l10n.errorFor(e)),
-              behavior: SnackBarBehavior.floating),
-        );
+        showAppSnack(context, l10n.errorFor(e));
       }
     }
   }
 
   /// Pide el motivo de descalificación de una obra.
-  Future<String?> _promptScreeningReason(ScreeningItem item) {
+  Future<String?> _promptScreeningReason(ScreeningItem item) async {
     final reasonCtl = TextEditingController(text: item.statusReason ?? '');
-    return showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
+    try {
+      return await showDialog<String>(
+        context: context,
+        builder: (ctx) => AlertDialog(
         title: Text(l10n.disqualify),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -306,7 +304,10 @@ class _EventDetailScreenState extends State<EventDetailScreen> with SingleTicker
               child: Text(l10n.disqualify)),
         ],
       ),
-    );
+      );
+    } finally {
+      reasonCtl.dispose();
+    }
   }
 
   /// Guarda las notas y la anotación del jurado para una obra.
@@ -314,10 +315,14 @@ class _EventDetailScreenState extends State<EventDetailScreen> with SingleTicker
     final notesCtl = TextEditingController(text: item.juryNotes ?? '');
     final minutesCtl = TextEditingController(text: item.minutes ?? '');
     String? annotation = item.annotation;
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialog) => AlertDialog(
+    bool? saved;
+    String notes = '';
+    String minutes = '';
+    try {
+      saved = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, setDialog) => AlertDialog(
           title: Text(l10n.screeningNotesTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -364,24 +369,26 @@ class _EventDetailScreenState extends State<EventDetailScreen> with SingleTicker
           ],
         ),
       ),
-    );
+      );
+    } finally {
+      notes = notesCtl.text;
+      minutes = minutesCtl.text;
+      notesCtl.dispose();
+      minutesCtl.dispose();
+    }
     if (saved != true) return;
     try {
       await api.setScreeningNotes(
         widget.eventId,
         item.shortfilmId,
-        juryNotes: notesCtl.text.trim().isEmpty ? null : notesCtl.text.trim(),
-        minutes: minutesCtl.text.trim().isEmpty ? null : minutesCtl.text.trim(),
+        juryNotes: notes.trim().isEmpty ? null : notes.trim(),
+        minutes: minutes.trim().isEmpty ? null : minutes.trim(),
         annotation: annotation,
       );
       await _loadScreenings();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text(l10n.errorFor(e)),
-              behavior: SnackBarBehavior.floating),
-        );
+        showAppSnack(context, l10n.errorFor(e));
       }
     }
   }
@@ -570,12 +577,12 @@ class _EventDetailScreenState extends State<EventDetailScreen> with SingleTicker
       await downloadFile(bytes, 'attendees.csv');
       if (!mounted) return;
       setState(() { _isExporting = false; });
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.exportSuccess), behavior: SnackBarBehavior.floating));
+      showAppSnack(context, l10n.exportSuccess);
     } catch (e) {
       debugPrint('Error: $e');
       if (!mounted) return;
       setState(() { _isExporting = false; });
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorFor(e)), behavior: SnackBarBehavior.floating));
+      showAppSnack(context, l10n.errorFor(e));
     }
   }
 
@@ -625,7 +632,19 @@ class _EventDetailScreenState extends State<EventDetailScreen> with SingleTicker
                   controller: _tabController,
                   children: [
                     _buildInfoTab(cs),
-                    _buildSeatsTab(cs),
+                    EventSeatsTab(
+                      seats: _seats,
+                      selectedSeatIds: _selectedSeatIds,
+                      myReservation: _myReservation,
+                      showSeatMap: _event?.showSeatMap == true,
+                      onSeatTap: _onSeatTap,
+                      onGenerateSeats: _bulkCreateSeats,
+                      onClearSelection: () => setState(() => _selectedSeatIds.clear()),
+                      onCreateReservation: _createReservation,
+                      onConfirmReservation: _confirmReservation,
+                      onCancelReservation: _cancelReservation,
+                      l10n: l10n,
+                    ),
                     if (_event?.eventType == 'screening') _buildScreeningTab(cs),
                   ],
                 ),
@@ -763,96 +782,6 @@ class _EventDetailScreenState extends State<EventDetailScreen> with SingleTicker
           const SizedBox(width: 8),
           SizedBox(width: 80, child: Text(label, style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13))),
           Expanded(child: Text(value, style: const TextStyle(fontSize: 13))),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSeatsTab(ColorScheme cs) {
-    return Column(
-      children: [
-        if (_event?.showSeatMap == true) ...[
-          if (_myReservation != null)
-            _buildReservationBanner(cs),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              children: [
-                FilledButton.tonalIcon(
-                  onPressed: _bulkCreateSeats,
-                  icon: const Icon(Icons.add, size: 18),
-                  label: Text(l10n.generateSeats),
-                ),
-                const SizedBox(width: 8),
-                if (_selectedSeatIds.isNotEmpty)
-                  FilledButton.tonalIcon(
-                    onPressed: () {
-                      setState(() => _selectedSeatIds.clear());
-                    },
-                    icon: const Icon(Icons.clear, size: 18),
-                    label: Text('${l10n.clear} (${_selectedSeatIds.length})'),
-                  ),
-                const Spacer(),
-                if (_myReservation == null && _selectedSeatIds.isNotEmpty)
-                  FilledButton.icon(
-                    onPressed: _createReservation,
-                    icon: const Icon(Icons.book_online, size: 18),
-                    label: Text(l10n.reserveCount(_selectedSeatIds.length)),
-                  ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: SeatMapWidget(
-              seats: _seats,
-              selectedSeatIds: _selectedSeatIds,
-              onSeatTap: _onSeatTap,
-            ),
-          ),
-        ] else
-          Expanded(
-            child:             EmptyStateWidget(
-              icon: Icons.event_seat_outlined,
-              title: l10n.seatMapDisabled,
-              subtitle: l10n.enableSeatMapHint,
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _buildReservationBanner(ColorScheme cs) {
-    final r = _myReservation!;
-    final isPending = r.status == 'pending';
-    final isConfirmed = r.status == 'confirmed';
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      color: isConfirmed ? cs.primaryContainer.withValues(alpha: 0.3) : cs.tertiaryContainer.withValues(alpha: 0.3),
-      child: Row(
-        children: [
-          Icon(isConfirmed ? Icons.check_circle : Icons.pending, size: 20, color: isConfirmed ? cs.primary : cs.tertiary),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              isConfirmed ? l10n.reservationConfirmed : l10n.reservationPending,
-              style: TextStyle(fontWeight: FontWeight.w600, color: isConfirmed ? cs.primary : cs.tertiary),
-            ),
-          ),
-          if (isPending)
-            FilledButton.tonalIcon(
-              onPressed: _confirmReservation,
-              icon: const Icon(Icons.check, size: 16),
-              label: Text(l10n.confirm),
-              style: FilledButton.styleFrom(visualDensity: VisualDensity.compact),
-            ),
-          const SizedBox(width: 4),
-          TextButton.icon(
-            onPressed: _cancelReservation,
-            icon: const Icon(Icons.close, size: 16),
-            label: Text(l10n.cancel),
-            style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
-          ),
         ],
       ),
     );

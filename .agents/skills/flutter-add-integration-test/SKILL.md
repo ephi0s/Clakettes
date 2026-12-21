@@ -1,9 +1,6 @@
 ---
 name: flutter-add-integration-test
-description: Configures Flutter Driver for app interaction and converts MCP actions into permanent integration tests. Use when adding integration testing to a project, exploring UI components via MCP, or automating user flows with the integration_test package.
-metadata:
-  model: models/gemini-3.1-pro-preview
-  last_modified: Tue, 21 Apr 2026 18:29:20 GMT
+description: Configura Flutter Driver para interactuar con la app y convierte acciones MCP en tests de integración permanentes. Úsalo al añadir pruebas de integración a un proyecto, explorar componentes de UI vía MCP o automatizar flujos de usuario con el paquete integration_test.
 ---
 # Integration tests — Clakettes (`frontend/`)
 

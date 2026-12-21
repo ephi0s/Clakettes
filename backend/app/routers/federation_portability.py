@@ -3,6 +3,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.auth import get_current_user
+from app.errors import AppError
 from app.database import get_db
 from app.models.user import User
 from app.routers.permissions import require_admin
@@ -12,8 +13,11 @@ router = APIRouter(prefix="/api/federation/portability", tags=["federation-porta
 service = PortabilityService()
 
 
-def _admin_user(current_user: User = Depends(get_current_user)) -> User:
-    require_admin(current_user)
+def _admin_user(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> User:
+    require_admin(current_user, db)
     return current_user
 
 
@@ -27,12 +31,12 @@ class BundleIn(BaseModel):
 
 
 @router.post("/bundles")
-async def create_bundle(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def create_bundle(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     return service.create_bundle(db, current_user)
 
 
 @router.post("/imports")
-async def import_bundle(
+def import_bundle(
     bundle: BundleIn,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -40,13 +44,13 @@ async def import_bundle(
     try:
         return service.import_bundle(db, bundle.model_dump())
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid bundle: integrity check failed")
+        raise AppError(status.HTTP_400_BAD_REQUEST, "Invalid bundle: integrity check failed", code="invalid_bundle")
     except PermissionError:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Origin node not allowed")
+        raise AppError(status.HTTP_403_FORBIDDEN, "Origin node not allowed", code="origin_not_allowed")
 
 
 @router.post("/festivals/{festival_id}/migrate")
-async def migrate_festival(
+def migrate_festival(
     festival_id: int,
     target_domain: str = Query(...),
     new_owner_id: int = Query(...),
@@ -56,13 +60,13 @@ async def migrate_festival(
     try:
         return service.migrate_festival(db, festival_id, target_domain, new_owner_id)
     except LookupError as exc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
+        raise AppError(status.HTTP_404_NOT_FOUND, str(exc), code="not_found")
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+        raise AppError(status.HTTP_400_BAD_REQUEST, str(exc), code="bad_request")
 
 
 @router.post("/users/{user_ref}/migrate")
-async def migrate_user(
+def migrate_user(
     user_ref: str,
     target_domain: str = Query(...),
     db: Session = Depends(get_db),
@@ -75,7 +79,7 @@ async def migrate_user(
 
 
 @router.get("/redirects/{old_ref}")
-async def get_redirect(old_ref: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def get_redirect(old_ref: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     redirect = service.get_redirect(db, old_ref)
     if redirect is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Redirect not found")

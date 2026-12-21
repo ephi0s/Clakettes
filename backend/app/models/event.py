@@ -190,6 +190,7 @@ class EventAttendee(BaseModel):
     """Individual attendee of an event — may have a reserved/assigned seat."""
 
     __tablename__ = "event_attendees"
+    __table_args__ = (UniqueConstraint("seat_id", name="uq_event_attendee_seat"),)
 
     event_id = Column(Integer, ForeignKey("events.id"), nullable=False, index=True)
     reservation_id = Column(Integer, ForeignKey("event_reservations.id"), nullable=True)

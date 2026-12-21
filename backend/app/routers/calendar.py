@@ -37,7 +37,7 @@ dav_service = DavService()
 
 
 @router.get("/agenda", response_model=AgendaResponse)
-async def get_agenda(
+def get_agenda(
     date_from: datetime | None = None,
     date_to: datetime | None = None,
     festival_ids: list[int] | None = Query(None),
@@ -59,7 +59,7 @@ async def get_agenda(
 
 
 @router.get("/agenda/export/ics", response_class=PlainTextResponse)
-async def export_agenda_ics(
+def export_agenda_ics(
     date_from: datetime | None = None,
     date_to: datetime | None = None,
     festival_ids: list[int] | None = Query(None),
@@ -83,29 +83,29 @@ async def export_agenda_ics(
 
 
 @router.get("/settings", response_model=CalendarSettingsPublic)
-async def get_public_settings(db: Session = Depends(get_db)):
+def get_public_settings(db: Session = Depends(get_db)):
     """Public flag telling the client whether to render the agenda at all."""
     return CalendarSettingsPublic(calendar_enabled=setting_service.is_calendar_enabled(db))
 
 
 @router.get("/admin/settings", response_model=CalendarSettingsResponse)
-async def get_settings(
+def get_settings(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Full calendar configuration, including per-festival inclusion. Admin only."""
-    require_admin(current_user)
+    require_admin(current_user, db)
     return calendar_service.get_settings(db)
 
 
 @router.put("/admin/settings", response_model=CalendarSettingsResponse)
-async def update_settings(
+def update_settings(
     body: CalendarSettingsUpdate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Toggle the agenda and choose which festivals appear in it. Admin only."""
-    require_admin(current_user)
+    require_admin(current_user, db)
     return calendar_service.update_settings(
         db,
         calendar_enabled=body.calendar_enabled,
@@ -126,9 +126,7 @@ def _dav_collections(db: Session, user: User) -> list[DavCollectionResponse]:
 
 
 @router.post("/dav/token", response_model=DavTokenResponse)
-async def create_dav_token(
-    request: Request, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
-):
+def create_dav_token(request: Request, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     """Issue a CalDAV token and return it once. Generating rotates any previous token."""
     from app.services.audit_service import AuditService
 
@@ -148,7 +146,7 @@ async def create_dav_token(
 
 
 @router.get("/dav/token", response_model=DavTokenStatusResponse)
-async def get_dav_token_status(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def get_dav_token_status(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     """Report whether a CalDAV token exists. The token itself is never returned."""
     active = not dav_auth.is_token_expired(current_user)
     return DavTokenStatusResponse(
@@ -159,9 +157,7 @@ async def get_dav_token_status(db: Session = Depends(get_db), current_user: User
 
 
 @router.delete("/dav/token", response_model=DavTokenStatusResponse)
-async def revoke_dav_token(
-    request: Request, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
-):
+def revoke_dav_token(request: Request, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     """Revoke the CalDAV token, immediately breaking every subscription."""
     from app.services.audit_service import AuditService
 

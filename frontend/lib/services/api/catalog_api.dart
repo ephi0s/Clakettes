@@ -6,14 +6,15 @@ extension CatalogApi on ApiService {
   Future<PaginatedResult<ShortFilm>> getShortFilms({
     int page = 1,
     int size = 20,
-    required int festivalId,
+    int? festivalId,
     String? contestType,
     bool? isPublic,
   }) async {
     final params = <String, String>{'page': '$page', 'size': '$size'};
     if (contestType != null) params['contest_type'] = contestType;
     if (isPublic != null) params['is_public'] = '$isPublic';
-    final data = await _get('/festivals/$festivalId/shortfilms', params);
+    final path = festivalId == null ? '/shortfilms/' : '/festivals/$festivalId/shortfilms';
+    final data = await _get(path, params);
     return _paginated(data, ShortFilm.fromJson);
   }
 
