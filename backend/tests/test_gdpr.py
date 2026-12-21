@@ -201,7 +201,7 @@ class TestTransportSecurity:
 
     def test_prod_requires_db_tls(self, monkeypatch):
         from app.config import settings
-        from app.main import _validate_secret_key
+        from app.security import validate_secret_key
 
         monkeypatch.setattr(settings, "APP_ENV", "production")
         monkeypatch.setattr(settings, "SECRET_KEY", "x" * 64)
@@ -209,7 +209,7 @@ class TestTransportSecurity:
         monkeypatch.setattr(settings, "PUBLIC_BASE_URL", "https://app.example.com")
         monkeypatch.setattr(settings, "DATABASE_URL", "mariadb+pymysql://u:p@db:3306/clakettes_db")
         try:
-            _validate_secret_key()
+            validate_secret_key()
         except RuntimeError as exc:
             assert "TLS" in str(exc)
         else:
@@ -217,10 +217,10 @@ class TestTransportSecurity:
         monkeypatch.setattr(
             settings, "DATABASE_URL", "mariadb+pymysql://u:p@db:3306/clakettes_db?ssl_ca=/run/secrets/db-ca.pem"
         )
-        _validate_secret_key()
+        validate_secret_key()
         monkeypatch.setattr(settings, "DATABASE_URL", "mariadb+pymysql://u:p@db:3306/clakettes_db?ssl=true")
         try:
-            _validate_secret_key()
+            validate_secret_key()
         except RuntimeError as exc:
             assert "ssl_ca" in str(exc)
         else:

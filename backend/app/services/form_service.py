@@ -229,7 +229,12 @@ class FormResponseService(BaseService[FormResponse, FormResponseCreate, FormResp
         field_values: dict[str, Any],
         link_token: str | None = None,
     ) -> FormResponse | None:
-        form = db.query(FormDefinition).filter(FormDefinition.id == form_id, FormDefinition.is_active).first()
+        form = (
+            db.query(FormDefinition)
+            .filter(FormDefinition.id == form_id, FormDefinition.is_active)
+            .with_for_update()
+            .first()
+        )
         if not form:
             return None
 
@@ -245,6 +250,7 @@ class FormResponseService(BaseService[FormResponse, FormResponseCreate, FormResp
                         FormLink.expires_at > datetime.now(timezone.utc),
                     ),
                 )
+                .with_for_update()
                 .first()
             )
             if not link:
@@ -271,8 +277,7 @@ class FormResponseService(BaseService[FormResponse, FormResponseCreate, FormResp
             link_token=link_token,
         )
         db.add(response)
-        db.commit()
-        db.refresh(response)
+        db.flush()
 
         fields = (
             db.query(FormField)
@@ -295,17 +300,30 @@ class FormResponseService(BaseService[FormResponse, FormResponseCreate, FormResp
             )
             db.add(fr)
 
+        if link_token:
+            updated = (
+                db.query(FormLink)
+                .filter(
+                    FormLink.id == link.id,
+                    FormLink.is_active.is_(True),
+                    or_(FormLink.max_uses.is_(None), FormLink.use_count < FormLink.max_uses),
+                    or_(
+                        FormLink.is_unique.is_(None),
+                        FormLink.is_unique.is_(False),
+                        FormLink.use_count == 0,
+                    ),
+                )
+                .update({"use_count": FormLink.use_count + 1}, synchronize_session=False)
+            )
+            if not updated:
+                db.rollback()
+                return None
+            db.refresh(link)
+            if link.is_unique or (link.max_uses and link.use_count >= link.max_uses):
+                link.is_active = False
+
         db.commit()
         db.refresh(response)
-
-        if link_token:
-            link = db.query(FormLink).filter(FormLink.token == link_token).first()
-            if link:
-                link.use_count += 1
-                if link.is_unique or (link.max_uses and link.use_count >= link.max_uses):
-                    link.is_active = False
-                db.commit()
-
         return response
 
     def approve_response(self, db: Session, response_id: int, reviewer_id: int) -> FormResponse | None:

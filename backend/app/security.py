@@ -10,6 +10,7 @@ import os
 import re
 
 from fastapi import Request, Response
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
@@ -94,10 +95,6 @@ def validate_secret_key() -> None:
             raise RuntimeError("PUBLIC_BASE_URL must be set to the public origin in production (APP_ENV=production).")
 
 
-# Alias conservado para tests y herramientas que importaban el nombre antiguo.
-_validate_secret_key = validate_secret_key
-
-
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     """Añade cabeceras de defensa en profundidad a cada respuesta."""
 
@@ -121,22 +118,70 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         return response
 
 
-class RequestSizeLimitMiddleware(BaseHTTPMiddleware):
-    """Rechaza peticiones cuyo cuerpo supera ``MAX_BODY_SIZE``."""
+class RequestSizeLimitMiddleware:
+    """Rechaza peticiones cuyo cuerpo supera ``MAX_BODY_SIZE``.
 
-    async def dispatch(self, request: Request, call_next):
-        content_length = request.headers.get("content-length")
-        if content_length:
-            try:
-                if int(content_length) > MAX_BODY_SIZE:
-                    return JSONResponse(status_code=413, content={"detail": "Request body too large"})
-            except ValueError:
-                pass
-            return await call_next(request)
-        body = await request.body()
-        if len(body) > MAX_BODY_SIZE:
-            return JSONResponse(status_code=413, content={"detail": "Request body too large"})
-        return await call_next(request)
+    ASGI puro: el cuerpo se cuenta al vuelo mientras la app lo consume, así que
+    nunca se bufferiza en memoria. Sin ``Content-Length`` (p. ej. transferencia
+    chunked) se corta en cuanto se supera el límite.
+    """
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope.get("type") != "http":
+            await self.app(scope, receive, send)
+            return
+
+        for name, value in scope.get("headers") or []:
+            if name.lower() == b"content-length":
+                try:
+                    if int(value) > MAX_BODY_SIZE:
+                        await _send_body_too_large(send)
+                        return
+                except ValueError:
+                    pass
+                break
+
+        received = 0
+        exceeded = False
+        response_started = False
+
+        async def limited_receive():
+            nonlocal received, exceeded
+            if exceeded:
+                return {"type": "http.disconnect"}
+            message = await receive()
+            if message.get("type") == "http.request":
+                received += len(message.get("body", b""))
+                if received > MAX_BODY_SIZE:
+                    exceeded = True
+                    return {"type": "http.request", "body": b"", "more_body": False}
+            return message
+
+        async def guarded_send(message):
+            nonlocal response_started
+            if exceeded and not response_started:
+                return
+            if message.get("type") == "http.response.start":
+                response_started = True
+            await send(message)
+
+        await self.app(scope, limited_receive, guarded_send)
+        if exceeded and not response_started:
+            await _send_body_too_large(send)
+
+
+async def _send_body_too_large(send) -> None:
+    await send(
+        {
+            "type": "http.response.start",
+            "status": 413,
+            "headers": [(b"content-type", b"application/json")],
+        }
+    )
+    await send({"type": "http.response.body", "body": b'{"detail":"Request body too large"}'})
 
 
 def redact_dav_path(path: str) -> str:
@@ -148,9 +193,6 @@ def redact_dav_path(path: str) -> str:
     if not principal or dav_auth.PRINCIPAL_ID_RE.match(principal):
         return path
     return f"{DAV_PREFIX}/***{separator}{tail}"
-
-
-_redact_dav_path = redact_dav_path
 
 
 class RedactDavTokenMiddleware:
@@ -198,7 +240,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         else:
             key = f"middleware:{ip}"
             max_requests, window = self.max_requests, self.window_seconds
-        if not self._limiter.check(key, max_requests, window):
+        if not await run_in_threadpool(self._limiter.check, key, max_requests, window):
             return JSONResponse(status_code=429, content={"detail": "Too many requests"})
         return await call_next(request)
 

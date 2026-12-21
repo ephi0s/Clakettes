@@ -15,9 +15,7 @@ from app.database import get_db
 from app.enums import UserRoleStatus
 from app.models.festival import Festival
 from app.models.post import Post
-from app.models.role import Role
 from app.models.user import User
-from app.models.user_role import UserRole
 from app.routers.dependencies import get_current_user_optional, get_or_404
 from app.routers.permissions import can_manage_festival, is_admin
 from app.schemas.post import PostCreate, PostModerate, PostResponse, PostsPage, PostUpdate
@@ -32,18 +30,9 @@ ACTIVE_STATUSES = {UserRoleStatus.ACTIVE.value, UserRoleStatus.APPROVED.value}
 
 
 def _is_festival_moderator(db: Session, user_id: int, festival_id: int) -> bool:
-    return (
-        db.query(UserRole)
-        .join(Role, UserRole.role_id == Role.id)
-        .filter(
-            UserRole.user_id == user_id,
-            Role.name.in_(MODERATOR_ROLE_NAMES),
-            UserRole.status.in_(ACTIVE_STATUSES),
-            (UserRole.festival_id == festival_id) | (UserRole.festival_id.is_(None)),
-        )
-        .first()
-        is not None
-    )
+    from app.services.role_access import has_any_active_role
+
+    return has_any_active_role(db, user_id, MODERATOR_ROLE_NAMES, festival_id)
 
 
 def _can_moderate_scope(db: Session, user: User, post: Post) -> bool:
@@ -72,14 +61,31 @@ def _can_view_hidden(db: Session, user: User | None, post: Post) -> bool:
     return _can_moderate_scope(db, user, post)
 
 
-def _to_response(db: Session, post: Post) -> PostResponse:
+def _to_response(db: Session, post: Post, reply_count: int | None = None) -> PostResponse:
     data = PostResponse.model_validate(post)
-    data.reply_count = post_service.reply_count(db, post.id)
+    data.reply_count = reply_count if reply_count is not None else post_service.reply_count(db, post.id)
     return data
 
 
+def _to_responses(db: Session, posts: list[Post], visible) -> list[PostResponse]:
+    """Serializa posts en lote resolviendo ``reply_count`` con una sola consulta."""
+    from sqlalchemy import func
+
+    shown = [p for p in posts if visible(p)]
+    if not shown:
+        return []
+    ids = [p.id for p in shown]
+    counts = dict(
+        db.query(Post.parent_post_id, func.count(Post.id))
+        .filter(Post.parent_post_id.in_(ids))
+        .group_by(Post.parent_post_id)
+        .all()
+    )
+    return [_to_response(db, p, counts.get(p.id, 0)) for p in shown]
+
+
 @router.get("/users/{user_id}/posts/", response_model=PostsPage)
-async def list_user_posts(
+def list_user_posts(
     user_id: int,
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
@@ -89,12 +95,12 @@ async def list_user_posts(
     get_or_404(db, User, user_id, "User")
     include_hidden = current_user is not None and (is_admin(current_user) or current_user.id == user_id)
     result = post_service.list_user_wall(db, user_id, page, size, include_hidden=include_hidden)
-    items = [_to_response(db, p) for p in result["items"] if _can_view_hidden(db, current_user, p)]
+    items = _to_responses(db, result["items"], lambda p: _can_view_hidden(db, current_user, p))
     return {**result, "items": items}
 
 
 @router.post("/users/{user_id}/posts/", response_model=PostResponse, status_code=201)
-async def create_user_post(
+def create_user_post(
     user_id: int,
     post: PostCreate,
     db: Session = Depends(get_db),
@@ -106,7 +112,7 @@ async def create_user_post(
 
 
 @router.get("/festivals/{festival_id}/posts/", response_model=PostsPage)
-async def list_festival_posts(
+def list_festival_posts(
     festival_id: int,
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
@@ -118,12 +124,12 @@ async def list_festival_posts(
         is_admin(current_user) or can_manage_festival(db, current_user, festival_id)
     )
     result = post_service.list_festival_wall(db, festival_id, page, size, include_hidden=include_hidden)
-    items = [_to_response(db, p) for p in result["items"] if _can_view_hidden(db, current_user, p)]
+    items = _to_responses(db, result["items"], lambda p: _can_view_hidden(db, current_user, p))
     return {**result, "items": items}
 
 
 @router.post("/festivals/{festival_id}/posts/", response_model=PostResponse, status_code=201)
-async def create_festival_post(
+def create_festival_post(
     festival_id: int,
     post: PostCreate,
     db: Session = Depends(get_db),
@@ -135,7 +141,7 @@ async def create_festival_post(
 
 
 @router.get("/posts/{post_id}", response_model=PostResponse)
-async def get_post(
+def get_post(
     post_id: int,
     db: Session = Depends(get_db),
     current_user: User | None = Depends(get_current_user_optional),
@@ -147,7 +153,7 @@ async def get_post(
 
 
 @router.put("/posts/{post_id}", response_model=PostResponse)
-async def update_post(
+def update_post(
     post_id: int,
     post: PostUpdate,
     db: Session = Depends(get_db),
@@ -161,7 +167,7 @@ async def update_post(
 
 
 @router.delete("/posts/{post_id}")
-async def delete_post(
+def delete_post(
     post_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -174,7 +180,7 @@ async def delete_post(
 
 
 @router.get("/posts/{post_id}/replies/", response_model=PostsPage)
-async def list_replies(
+def list_replies(
     post_id: int,
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
@@ -183,12 +189,12 @@ async def list_replies(
 ):
     get_or_404(db, Post, post_id, "Post")
     result = post_service.list_replies(db, post_id, page, size)
-    items = [_to_response(db, p) for p in result["items"] if _can_view_hidden(db, current_user, p)]
+    items = _to_responses(db, result["items"], lambda p: _can_view_hidden(db, current_user, p))
     return {**result, "items": items}
 
 
 @router.post("/posts/{post_id}/replies/", response_model=PostResponse, status_code=201)
-async def create_reply(
+def create_reply(
     post_id: int,
     post: PostCreate,
     db: Session = Depends(get_db),
@@ -211,7 +217,7 @@ async def create_reply(
 
 
 @router.post("/posts/{post_id}/moderate", response_model=PostResponse)
-async def moderate_post(
+def moderate_post(
     post_id: int,
     moderation: PostModerate,
     db: Session = Depends(get_db),

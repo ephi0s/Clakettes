@@ -9,6 +9,7 @@ from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from sqlalchemy.orm import Session
 
 from app.models.node_policy import NodePolicy
+from app.security import is_safe_peer_domain
 from app.services.federation_token_service import FederationTokenService
 from app.services.node_peering_service import NodePeeringService
 from app.services.message_queue_service import canonical_json
@@ -46,11 +47,16 @@ class MessageFederationService:
             return False
 
     async def _default_fetcher(self, node_origin: str) -> str | None:
-        url = f"https://{node_origin}/api/federation/.well-known/jwks.json"
+        domain = node_origin.strip().lower() if isinstance(node_origin, str) else ""
+        if not is_safe_peer_domain(domain):
+            return None
+        url = f"https://{domain}/api/federation/.well-known/jwks.json"
         try:
-            async with httpx.AsyncClient() as client:
+            async with httpx.AsyncClient(follow_redirects=False, trust_env=False) as client:
                 response = await client.get(url, timeout=5)
                 response.raise_for_status()
+                if len(response.content) > 1024 * 1024:
+                    return None
                 keys = response.json().get("keys", [])
         except Exception:
             return None
@@ -73,9 +79,11 @@ class MessageFederationService:
         if policy is not None and (not policy.allowed or policy.disable_chat):
             return False
         node = NodePeeringService().get_by_domain(db, node_origin)
-        if node is not None and not node.allowed:
-            return False
-        return True
+        if node is not None:
+            return bool(node.allowed)
+        if policy is not None:
+            return bool(policy.allowed)
+        return False
 
     def local_node(self) -> str:
         return self._tokens.issuer

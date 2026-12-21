@@ -1,3 +1,5 @@
+from typing import Literal
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from app.database import get_db
@@ -10,9 +12,9 @@ search_service = SearchService()
 
 
 @router.get("/")
-async def search(
-    q: str = Query(..., min_length=1, description="Search term"),
-    type: str = Query("all", description="Filter by type: all, festivals, users, shortfilms"),
+def search(
+    q: str = Query(..., min_length=1, max_length=100, description="Search term"),
+    type: Literal["all", "festivals", "users", "shortfilms"] = Query("all", description="Filter by type"),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):

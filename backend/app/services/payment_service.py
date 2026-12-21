@@ -10,8 +10,9 @@ class PaymentService(BaseService[Payment, PaymentCheckoutRequest, PaymentCheckou
         super().__init__(Payment)
         self.provider = provider or get_provider()
 
-    def create_checkout(self, db: Session, data: PaymentCheckoutRequest) -> Payment:
-        amount = data.amount
+    def create_checkout(self, db: Session, data: PaymentCheckoutRequest, *, amount: float | None = None) -> Payment:
+        if amount is None:
+            amount = data.amount
         if amount is None and data.registration_id is not None:
             from app.models.registration import FestivalRegistration
 

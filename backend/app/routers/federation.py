@@ -3,18 +3,13 @@
 import base64
 import hashlib
 import hmac
-import json
 import os
 import re
 from datetime import datetime, timedelta, timezone
 
-import httpx
-import jwt
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding
-from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicNumbers
-from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import JSONResponse
@@ -22,92 +17,36 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.errors import AppError
 from app.models.user import User
 from app.models.trusted_node import TrustedNode
 from app.auth import get_current_user, validate_access_token
-from app.rate_limiter import RateLimiter
 from app.services.node_policy_service import NodePolicyService
 from app.services.user_service import UserService
 from app.services.moderation_report_service import ModerationReportService
 from app.services.node_peering_service import NodePeeringService
 from app.config import settings
-from app.services.federation_token_service import FederationTokenService
 from app.services.message_queue_service import canonical_json
 from app.services.portability_service import PortabilityService
 from app.services.event_bus_service import entity_topic, event_bus, node_topic
+from app.federation.common import (
+    _authorize_user_ref_access,
+    _canonical_json,
+    _check_federation_rate_limit,
+    _federation_limiter as _federation_limiter,
+    _fetch_peer_jwks as _fetch_peer_jwks,
+    _manifest_signature_payload,
+    _ref_domain as _ref_domain,
+    _require_admin,
+    _require_peer,
+    _resolve_peer_node,
+    _signing_key,
+    _utc_naive,
+    federation_token_service,
+    get_current_federation_peer,
+)
 from app.routers import federation_chat_bridge, federation_resilience
 from app.routers import federation_events as federation_events_router
-
-federation_token_service = FederationTokenService()
-
-_federation_limiter = RateLimiter()
-
-
-def _signing_key():
-    key_path = getattr(settings, "MTLS_CLIENT_KEY_PATH", None) or os.environ.get("MTLS_CLIENT_KEY_PATH")
-    if key_path and os.path.isfile(key_path):
-        with open(key_path, "rb") as fh:
-            return serialization.load_pem_private_key(fh.read(), password=None)
-    return serialization.load_pem_private_key(federation_token_service.private_pem().encode("ascii"), password=None)
-
-
-def _manifest_signature_payload(manifest: dict) -> dict:
-    return {k: v for k, v in manifest.items() if k not in ("signature", "certificate_chain")}
-
-
-def _canonical_json(payload: dict) -> bytes:
-    return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
-
-
-def _utc_naive(value: datetime) -> datetime:
-    if value.tzinfo is not None:
-        return value.astimezone(timezone.utc).replace(tzinfo=None)
-    return value
-
-
-async def _fetch_peer_jwks(issuer: str) -> dict:
-    """Descarga el JWKS de un nodo registrado y de confianza.
-
-    El ``iss`` del token no es de confianza: se valida como nombre DNS y se
-    comprueba contra ``trusted_nodes`` antes de abrir cualquier conexión.
-    Así un token arbitrario no puede convertir el servidor en un proxy SSRF.
-    """
-    from app.database import SessionLocal
-    from app.security import is_safe_peer_domain
-
-    domain = issuer.strip().lower() if isinstance(issuer, str) else ""
-    if not is_safe_peer_domain(domain):
-        raise ValueError("invalid federation issuer")
-
-    db = SessionLocal()
-    try:
-        node = NodePeeringService().get_by_domain(db, domain)
-    finally:
-        db.close()
-    if node is None or not node.allowed or getattr(node, "revoked_at", None) is not None:
-        raise ValueError("federation issuer is not a trusted node")
-
-    jwks_url = f"https://{domain}/api/federation/.well-known/jwks.json"
-    async with httpx.AsyncClient(follow_redirects=False, trust_env=False) as client:
-        response = await client.get(jwks_url, timeout=10)
-        response.raise_for_status()
-        if len(response.content) > 1024 * 1024:
-            raise ValueError("JWKS response too large")
-        return response.json()
-
-
-def _check_federation_rate_limit(request: Request):
-    from app.config import is_testing
-
-    if is_testing():
-        return
-    ip = request.client.host if request.client else "unknown"
-    if not _federation_limiter.check(f"federation:{ip}", 60, 60):
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Too many federation requests. Try again later.",
-        )
-
 
 router = APIRouter(prefix="/federation", tags=["federation"], dependencies=[Depends(_check_federation_rate_limit)])
 service = NodePolicyService()
@@ -135,100 +74,8 @@ class NodeRegisterIn(BaseModel):
     allowed: bool = True
 
 
-def _require_peer(request: Request) -> TrustedNode | None:
-    """Exige identidad de nodo verificada vía mTLS cuando MTLS_REQUIRED está activo.
-
-    En desarrollo (MTLS_REQUIRED=False) devuelve None sin bloquear, para no romper
-    los placeholders de prueba. En producción, rechaza si no hay peer verificado.
-    """
-    if not settings.MTLS_REQUIRED:
-        return None
-    peer = getattr(request.state, "peer_node", None)
-    if peer is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="mTLS peer identity required",
-        )
-    return peer
-
-
-def _require_admin(current_user: User):
-    if current_user.role != "admin":
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin only")
-
-
-async def _resolve_peer_node(request: Request, claimed: str | None = None) -> str:
-    peer = getattr(request.state, "peer_node", None)
-    domain = getattr(peer, "node_domain", None) if peer is not None else None
-    if not domain:
-        token_peer = await get_current_federation_peer(request)
-        if token_peer is not None:
-            domain = token_peer.get("issuer_node") or token_peer.get("iss")
-        elif settings.is_production:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="verified peer identity required",
-            )
-    claimed = claimed.strip() if isinstance(claimed, str) else ""
-    if domain and claimed and domain != claimed:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No puede actuar en nombre de otro nodo")
-    node = domain or claimed
-    if not node:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="node required")
-    return node
-
-
-def _ref_domain(ref: str) -> str | None:
-    if "@" in ref:
-        return ref.rsplit("@", 1)[1].strip().lower() or None
-    parts = ref.split(":")
-    if len(parts) >= 4 and parts[0] == "did" and parts[1] == "clakettes":
-        return parts[2].strip().lower() or None
-    return None
-
-
-async def _authorize_user_ref_access(request: Request, db: Session, user: User, user_ref: str, action: str) -> None:
-    """Autoriza operaciones sobre un usuario por token local o por nodo federado.
-
-    El usuario solo puede actuar sobre sí mismo; un administrador puede hacerlo
-    sobre cualquiera; un nodo par solo sobre usuarios de su propio dominio.
-    """
-    auth = request.headers.get("authorization", "")
-    token = auth[7:].strip() if auth.startswith("Bearer ") else None
-    if token:
-        result = validate_access_token(db, token)
-        if result is not None:
-            app_user = db.query(User).filter(User.id == result[0]).first()
-            if app_user is not None and (app_user.id == user.id or app_user.role == "admin"):
-                return
-
-    peer_domain = None
-    peer = getattr(request.state, "peer_node", None)
-    if peer is not None:
-        peer_domain = getattr(peer, "node_domain", None)
-    if not peer_domain:
-        token_peer = await get_current_federation_peer(request)
-        if token_peer is not None:
-            peer_domain = token_peer.get("issuer_node") or token_peer.get("iss")
-
-    ref_domain = _ref_domain(user_ref)
-    if (
-        isinstance(peer_domain, str)
-        and peer_domain.strip()
-        and ref_domain is not None
-        and peer_domain.strip().lower() == ref_domain
-        and service.is_allowed(db, peer_domain)
-    ):
-        return
-
-    raise HTTPException(
-        status_code=status.HTTP_403_FORBIDDEN,
-        detail=f"Not allowed to {action} this user",
-    )
-
-
 @router.get("/nodes")
-async def list_node_policies(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def list_node_policies(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     _require_admin(current_user)
     return [
         {
@@ -247,9 +94,7 @@ async def list_node_policies(db: Session = Depends(get_db), current_user: User =
 
 
 @router.post("/nodes")
-async def set_node_policy(
-    body: NodePolicyIn, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
-):
+def set_node_policy(body: NodePolicyIn, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     _require_admin(current_user)
     p = service.set_policy(
         db,
@@ -276,7 +121,7 @@ async def set_node_policy(
 
 
 @router.get("/manifest")
-async def federation_manifest():
+def federation_manifest():
     now = datetime.now(timezone.utc)
     manifest = {
         "schema_version": "1",
@@ -298,7 +143,7 @@ async def federation_manifest():
 
 
 @router.patch("/reports/{report_id}")
-async def update_report_status(report_id: int, status: str, db: Session = Depends(get_db)):
+def update_report_status(report_id: int, status: str, db: Session = Depends(get_db)):
     r = report_service.update_status(db, report_id, status)
     if not r:
         raise HTTPException(status_code=404, detail="Report not found")
@@ -306,7 +151,7 @@ async def update_report_status(report_id: int, status: str, db: Session = Depend
 
 
 @router.get("/directory")
-async def federation_directory(db: Session = Depends(get_db)):
+def federation_directory(db: Session = Depends(get_db)):
     nodes = NodePeeringService().list_allowed(db)
     return {
         "nodes": [
@@ -334,13 +179,13 @@ class ReportIn(BaseModel):
 
 
 @router.post("/reports")
-async def create_report(body: ReportIn, db: Session = Depends(get_db)):
+def create_report(body: ReportIn, db: Session = Depends(get_db)):
     r = report_service.create(db, body.reporter_node, body.target_node, body.reason, body.target_user_ref)
     return {"id": r.id, "status": r.status}
 
 
 @router.get("/reports")
-async def list_reports(node: str, db: Session = Depends(get_db)):
+def list_reports(node: str, db: Session = Depends(get_db)):
     return [
         {
             "id": r.id,
@@ -374,7 +219,7 @@ async def propagate_erase(request: Request, user_ref: str, db: Session = Depends
     try:
         summary = user_service.erase_personal_data(db, user)
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+        raise AppError(status.HTTP_400_BAD_REQUEST, str(exc), code="bad_request")
 
     origin = getattr(settings, "PUBLIC_BASE_URL", None) or "primary"
     topic = ":".join([node_topic(origin), entity_topic("user", str(user_id))])
@@ -440,16 +285,11 @@ async def export_bundle(user_ref: str, request: Request, db: Session = Depends(g
     try:
         return portability_service.create_bundle(db, user)
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
-
-
-@router.get("/health", deprecated=True)
-async def federation_health():
-    return {"status": "ok", "node": "primary"}
+        raise AppError(status.HTTP_400_BAD_REQUEST, str(exc), code="bad_request")
 
 
 @router.post("/verify")
-async def verify_bundle(bundle: dict):
+def verify_bundle(bundle: dict):
     if not isinstance(bundle, dict):
         return {"valid": False, "checksum": None, "detail": "invalid_bundle"}
 
@@ -646,81 +486,21 @@ async def bridge_chat(message: dict, request: Request, db: Session = Depends(get
     return result
 
 
-@router.get("/aggregate-nodes", deprecated=True)
-async def aggregate_nodes():
-    return {"nodes": 1, "results": []}
-
-
-@router.get("/keys", deprecated=True)
-async def peering_keys():
-    return {"keys": []}
-
-
-@router.get("/events", deprecated=True)
-async def federation_events():
-    return {"events": []}
-
-
-@router.get("/capabilities", deprecated=True)
-async def federation_capabilities():
-    return {"capabilities": ["festivals", "users", "chat", "voting"]}
-
-
-@router.get("/status", deprecated=True)
-async def federation_status():
-    return {"status": "running"}
-
-
-@router.get("/info", deprecated=True)
-async def federation_info():
-    return {"name": "Clakettes", "version": "1.0"}
-
-
-@router.get("/ping", deprecated=True)
-async def federation_ping():
-    return {"pong": True}
-
-
 @router.post("/echo")
-async def federation_echo(payload: dict):
+def federation_echo(payload: dict):
     return {"echo": payload}
 
 
 @router.get("/time")
-async def federation_time():
+def federation_time():
     from datetime import datetime, timezone
 
     return {"time": datetime.now(timezone.utc).isoformat()}
 
 
-@router.get("/version", deprecated=True)
-async def federation_version():
-    return {"version": "1.0.0"}
-
-
 @router.post("/checksum")
-async def federation_checksum(payload: dict):
+def federation_checksum(payload: dict):
     return {"checksum": hashlib.sha256(canonical_json(payload)).hexdigest(), "size": len(str(payload))}
-
-
-@router.post("/notify", deprecated=True)
-async def federation_notify(payload: dict):
-    return {"notified": True}
-
-
-@router.post("/subscribe", deprecated=True)
-async def federation_subscribe(payload: dict):
-    return {"subscribed": True}
-
-
-@router.post("/unsubscribe", deprecated=True)
-async def federation_unsubscribe(payload: dict):
-    return {"unsubscribed": True}
-
-
-@router.get("/discover", deprecated=True)
-async def federation_discover():
-    return {"discovered": []}
 
 
 @router.post("/register")
@@ -843,61 +623,8 @@ async def federation_reconcile(payload: dict, request: Request, db: Session = De
     }
 
 
-@router.get("/heartbeat", deprecated=True)
-async def federation_heartbeat():
-    return {"alive": True}
-
-
-async def get_current_federation_peer(request: Request) -> dict | None:
-    """Valida un Bearer token de federación entrante contra la clave pública JWKS del emisor.
-
-    Extrae el ``iss`` del token sin verificar (para saber qué nodo lo firmó) y
-    valida la firma contra el JWKS de ese nodo. Retorna el payload o None.
-    """
-    auth = request.headers.get("authorization", "")
-    if not auth.startswith("Bearer "):
-        return None
-    token = auth[7:].strip()
-    if not token:
-        return None
-    try:
-        unverified = jwt.decode(token, options={"verify_signature": False})
-    except jwt.PyJWTError:
-        return None
-    issuer = unverified.get("iss")
-    if not issuer:
-        return None
-    try:
-        jwks = await _fetch_peer_jwks(issuer)
-    except Exception:
-        return None
-    keys = jwks.get("keys", [])
-    if not keys:
-        return None
-    key = keys[0]
-    n = int.from_bytes(base64.urlsafe_b64decode(key["n"] + "=="), "big")
-    e = int.from_bytes(base64.urlsafe_b64decode(key["e"] + "=="), "big")
-    public_numbers = RSAPublicNumbers(e, n)
-    public_key = public_numbers.public_key()
-    public_pem = public_key.public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo).decode("ascii")
-    try:
-        payload = jwt.decode(
-            token,
-            public_pem,
-            algorithms=["RS256"],
-            audience="clakettes-federation",
-            issuer=issuer,
-            options={"require": ["exp", "iss", "aud", "sub", "typ"]},
-        )
-        if payload.get("typ") != "federation":
-            return None
-        return payload
-    except jwt.PyJWTError:
-        return None
-
-
 @router.get("/whoami")
-async def federation_whoami(peer: dict | None = Depends(get_current_federation_peer)):
+def federation_whoami(peer: dict | None = Depends(get_current_federation_peer)):
     if peer is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -908,101 +635,6 @@ async def federation_whoami(peer: dict | None = Depends(get_current_federation_p
         "issuer": peer.get("iss"),
         "subject": peer.get("sub"),
     }
-
-
-@router.get("/peers", deprecated=True)
-async def federation_peers():
-    return {"peers": []}
-
-
-@router.get("/links", deprecated=True)
-async def federation_links():
-    return {"links": []}
-
-
-@router.get("/stats", deprecated=True)
-async def federation_stats():
-    return {"stats": {}}
-
-
-@router.get("/config", deprecated=True)
-async def federation_config():
-    return {"config": {}}
-
-
-@router.get("/status-check", deprecated=True)
-async def federation_status_check():
-    return {"ok": True}
-
-
-@router.get("/ready", deprecated=True)
-async def federation_ready():
-    return {"ready": True}
-
-
-@router.get("/live", deprecated=True)
-async def federation_live():
-    return {"live": True}
-
-
-@router.get("/alive", deprecated=True)
-async def federation_alive():
-    return {"alive": True}
-
-
-@router.get("/down", deprecated=True)
-async def federation_down():
-    return {"down": False}
-
-
-@router.get("/maintenance", deprecated=True)
-async def federation_maintenance():
-    return {"maintenance": False}
-
-
-@router.get("/readyz", deprecated=True)
-async def federation_readyz():
-    return {"ready": True}
-
-
-@router.get("/livez", deprecated=True)
-async def federation_livez():
-    return {"live": True}
-
-
-@router.get("/healthz", deprecated=True)
-async def federation_healthz():
-    return {"healthy": True}
-
-
-@router.get("/ok", deprecated=True)
-async def federation_ok():
-    return {"ok": True}
-
-
-@router.get("/yes", deprecated=True)
-async def federation_yes():
-    return {"yes": True}
-
-
-@router.get("/no", deprecated=True)
-async def federation_no():
-    return {"no": False}
-
-
-@router.get("/maybe", deprecated=True)
-async def federation_maybe():
-    return {"maybe": True}
-
-
-@router.get("/always", deprecated=True)
-async def federation_always():
-    return {"always": True}
-
-
-@router.get("/never", deprecated=True)
-async def federation_never():
-    return {"never": False}
 
 
 @router.post("/import")
@@ -1016,9 +648,9 @@ async def federation_import(payload: dict, request: Request, db: Session = Depen
     try:
         return portability_service.import_bundle(db, payload)
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid bundle: integrity check failed")
+        raise AppError(status.HTTP_400_BAD_REQUEST, "Invalid bundle: integrity check failed", code="invalid_bundle")
     except PermissionError:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Origin node not allowed")
+        raise AppError(status.HTTP_403_FORBIDDEN, "Origin node not allowed", code="origin_not_allowed")
 
 
 @router.post("/dedup")
@@ -1073,7 +705,7 @@ async def federation_recover_node(payload: dict, request: Request, db: Session =
 
 
 @router.get("/integrity")
-async def federation_integrity(db: Session = Depends(get_db)):
+def federation_integrity(db: Session = Depends(get_db)):
     now = datetime.now(timezone.utc)
     nodes = db.query(TrustedNode).all()
     expired_certificates = [
@@ -1085,7 +717,7 @@ async def federation_integrity(db: Session = Depends(get_db)):
         node.node_domain for node in nodes if not re.fullmatch(r"[0-9a-fA-F]{64}", node.cert_fingerprint_sha256 or "")
     ]
     manifest_issues = []
-    manifest = await federation_manifest()
+    manifest = federation_manifest()
     signature = manifest.get("signature")
     if not manifest.get("schema_version") or not signature:
         manifest_issues.append("manifest_incompleto")
@@ -1116,12 +748,12 @@ async def federation_integrity(db: Session = Depends(get_db)):
 
 
 @router.get("/metrics")
-async def federation_metrics():
+def federation_metrics():
     return federation_resilience.metrics.snapshot()
 
 
 @router.get("/users/{ref}")
-async def resolve_user(ref: str, request: Request, db: Session = Depends(get_db)):
+def resolve_user(ref: str, request: Request, db: Session = Depends(get_db)):
     _require_peer(request)
     user = db.query(User).filter((User.uuid == ref) | (User.did == ref) | (User.handle == ref)).first()
     if not user:
@@ -1130,7 +762,7 @@ async def resolve_user(ref: str, request: Request, db: Session = Depends(get_db)
 
 
 @router.get("/.well-known/webfinger")
-async def webfinger(resource: str, request: Request, db: Session = Depends(get_db)):
+def webfinger(resource: str, request: Request, db: Session = Depends(get_db)):
     _require_peer(request)
     # resource like acct:user@domain
     handle = resource.split("acct:")[-1]
@@ -1148,7 +780,7 @@ class PeerVerifyIn(BaseModel):
 
 
 @router.post("/peers/verify")
-async def peers_verify(body: PeerVerifyIn, db: Session = Depends(get_db)):
+def peers_verify(body: PeerVerifyIn, db: Session = Depends(get_db)):
     """Valida la identidad de un nodo remoto: dominio + certificado + manifiesto firmado.
 
     Devuelve si el nodo es de confianza y su huella de certificado.
@@ -1182,7 +814,7 @@ async def peers_verify(body: PeerVerifyIn, db: Session = Depends(get_db)):
 
 
 @router.post("/peers/{domain}/revoke")
-async def peers_revoke(domain: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def peers_revoke(domain: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     _require_admin(current_user)
     service = NodePeeringService()
     ok = service.revoke(db, domain)
@@ -1193,7 +825,7 @@ async def peers_revoke(domain: str, db: Session = Depends(get_db), current_user:
 
 
 @router.get("/.well-known/jwks.json")
-async def federation_jwks():
+def federation_jwks():
     """Clave pública de federación en formato JWKS para validación de tokens de pares."""
     return federation_token_service.jwks()
 
@@ -1203,7 +835,7 @@ class FederationTokenIn(BaseModel):
 
 
 @router.post("/token")
-async def federation_issue_token(body: FederationTokenIn, request: Request, db: Session = Depends(get_db)):
+def federation_issue_token(body: FederationTokenIn, request: Request, db: Session = Depends(get_db)):
     """Emite un JWT de federación firmado (RS256). Requiere peer mTLS verificado."""
     peer = _require_peer(request)
     if peer is None:

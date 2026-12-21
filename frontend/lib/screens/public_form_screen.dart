@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart' hide FormField;
 import '../l10n/app_localizations.dart';
 import '../services/api_service.dart';
 import '../models/form_definition_model.dart';
+import '../widgets/reusable_widgets.dart';
 import '../widgets/loading_skeleton.dart';
 import '../widgets/error_state_widget.dart';
 
@@ -145,7 +146,7 @@ class _PublicFormScreenState extends State<PublicFormScreen> {
     } catch (e) {
       if (mounted) {
         setState(() => _isSubmitting = false);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorFor(e)), behavior: SnackBarBehavior.floating));
+        showAppSnack(context, l10n.errorFor(e));
       }
     }
   }
@@ -247,7 +248,7 @@ class _PublicFormScreenState extends State<PublicFormScreen> {
             decoration: InputDecoration(
               labelText: f.label,
               helperText: f.helpText,
-              suffixIcon: IconButton(icon: const Icon(Icons.date_range), onPressed: () async {
+              suffixIcon: IconButton(icon: const Icon(Icons.date_range), tooltip: l10n.dateField, onPressed: () async {
                 final date = await showDatePicker(context: context, firstDate: DateTime(2020), lastDate: DateTime(2035));
                 if (date != null) _controllers[id]?.text = date.toIso8601String().substring(0, 10);
               }),
@@ -271,7 +272,7 @@ class _PublicFormScreenState extends State<PublicFormScreen> {
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: OutlinedButton.icon(
             onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.translate('fileUploadNotSupported')), behavior: SnackBarBehavior.floating));
+              showAppSnack(context, l10n.translate('fileUploadNotSupported'));
             },
             icon: const Icon(Icons.upload_file),
             label: Text(f.label),

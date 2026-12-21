@@ -100,6 +100,19 @@ class TestScreeningStatus:
         assert resp.json()["status_reason"] is None
         assert resp.json()["is_disqualified"] is False
 
+    def test_list_paginates_without_changing_counts(self, client, db_session, admin_headers):
+        headers, _ = admin_headers
+        festival, films = _setup(db_session, admin_headers)
+        event = _create_event(client, headers, festival.id, [films[0].id, films[1].id])
+
+        first = client.get(f"/api/events/{event['id']}/screenings", params={"page": 1, "size": 1}).json()
+        second = client.get(f"/api/events/{event['id']}/screenings", params={"page": 2, "size": 1}).json()
+
+        assert len(first["items"]) == 1
+        assert len(second["items"]) == 1
+        assert first["items"][0]["shortfilm_id"] != second["items"][0]["shortfilm_id"]
+        assert sum(first["counts_by_status"].values()) == 2
+
     def test_reorder_preserves_status(self, client, db_session, admin_headers):
         headers, _ = admin_headers
         festival, films = _setup(db_session, admin_headers)
@@ -117,7 +130,7 @@ class TestScreeningStatus:
         )
         assert resp.status_code == 200
 
-        data = client.get(f"/api/events/{event['id']}/screenings").json()
+        data = client.get(f"/api/events/{event['id']}/screenings", headers=headers).json()
         assert [i["shortfilm_id"] for i in data["items"]] == [films[1].id, films[0].id]
         assert data["items"][0]["status"] == "disqualified"
         assert data["items"][0]["status_reason"] == "Fuera de bases"

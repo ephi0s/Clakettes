@@ -163,6 +163,57 @@ Karga guztiek `/uploads/<karpeta>/<fitxategia>` bide erlatiboa itzultzen dute, i
 | GET | `/api/users/{user_id}/role-transitions` | bai |
 | GET | `/api/users/{user_id}/role-check` | bai |
 
+## `event_attendance` → `/api`
+
+| Metodoa | Ibilbidea | Auth |
+|---|---|---|
+| GET | `/api/events/{event_id}/reservations` | bai |
+| POST | `/api/events/{event_id}/reservations` | bai |
+| PUT | `/api/reservations/{reservation_id}` | bai |
+| POST | `/api/reservations/{reservation_id}/confirm` | bai |
+| POST | `/api/reservations/{reservation_id}/cancel` | bai |
+| DELETE | `/api/reservations/{reservation_id}` | bai |
+| GET | `/api/events/{event_id}/attendees` | bai |
+| POST | `/api/events/{event_id}/attendees` | bai |
+| GET | `/api/attendees/{attendee_id}` | bai |
+| PUT | `/api/attendees/{attendee_id}` | bai |
+| POST | `/api/attendees/{attendee_id}/check-in` | bai |
+| GET | `/api/events/{event_id}/attendees/counts` | ez |
+| GET | `/api/events/{event_id}/attendees/export/csv` | bai |
+| DELETE | `/api/attendees/{attendee_id}` | bai |
+| POST | `/api/events/{event_id}/assign-vip` | bai |
+| GET | `/api/users/me/events` | bai |
+| GET | `/api/users/me/events/{event_id}/reservation` | bai |
+
+## `event_public` → `/api`
+
+| Metodoa | Ibilbidea | Auth |
+|---|---|---|
+| GET | `/api/festivals/{festival_id}/awards` | ez |
+| POST | `/api/festivals/{festival_id}/awards` | bai |
+| PUT | `/api/awards/{award_id}` | bai |
+| DELETE | `/api/awards/{award_id}` | bai |
+| PATCH | `/api/awards/{award_id}/recipient-verification` | bai |
+| GET | `/api/users/{user_id}/awards` | ez |
+| GET | `/api/public/profile/{token}` | ez |
+| GET | `/api/festivals/{festival_id}/users/{user_id}/profile` | ez |
+
+## `event_venue` → `/api`
+
+| Metodoa | Ibilbidea | Auth |
+|---|---|---|
+| GET | `/api/events/{event_id}/ticket-types` | ez |
+| POST | `/api/events/{event_id}/ticket-types` | bai |
+| PUT | `/api/ticket-types/{tt_id}` | bai |
+| DELETE | `/api/ticket-types/{tt_id}` | bai |
+| GET | `/api/events/{event_id}/seats` | ez |
+| POST | `/api/events/{event_id}/seats/bulk` | bai |
+| GET | `/api/events/{event_id}/seats/sections` | ez |
+| GET | `/api/events/{event_id}/seats/counts` | ez |
+| PUT | `/api/seats/{seat_id}` | bai |
+| POST | `/api/seats/{seat_id}/release` | bai |
+| DELETE | `/api/seats/{seat_id}` | bai |
+
 ## `events` → `/api`
 
 | Metodoa | Ibilbidea | Auth |
@@ -175,48 +226,12 @@ Karga guztiek `/uploads/<karpeta>/<fitxategia>` bide erlatiboa itzultzen dute, i
 | DELETE | `/api/events/{event_id}` | bai |
 | GET | `/api/festivals/{festival_id}/events/programacion` | ez |
 | GET | `/api/festivals/{festival_id}/events/check-conflict` | bai |
-| GET | `/api/events/{event_id}/screenings` | ez |
+| GET | `/api/events/{event_id}/screenings` | aukerakoa |
 | PATCH | `/api/events/{event_id}/screenings/{shortfilm_id}` | bai |
 | PUT | `/api/events/{event_id}/screenings/{shortfilm_id}/notes` | bai |
 | PUT | `/api/events/{event_id}/screenings` | bai |
-| GET | `/api/festivals/{festival_id}/screenings` | ez |
+| GET | `/api/festivals/{festival_id}/screenings` | aukerakoa |
 | GET | `/api/events/{event_id}/occupancy` | ez |
-| GET | `/api/events/{event_id}/ticket-types` | ez |
-| POST | `/api/events/{event_id}/ticket-types` | bai |
-| PUT | `/api/ticket-types/{tt_id}` | bai |
-| DELETE | `/api/ticket-types/{tt_id}` | bai |
-| GET | `/api/events/{event_id}/seats` | ez |
-| POST | `/api/events/{event_id}/seats/bulk` | bai |
-| GET | `/api/events/{event_id}/seats/sections` | ez |
-| GET | `/api/events/{event_id}/seats/counts` | ez |
-| PUT | `/api/seats/{seat_id}` | bai |
-| POST | `/api/seats/{seat_id}/release` | bai |
-| DELETE | `/api/seats/{seat_id}` | bai |
-| GET | `/api/events/{event_id}/reservations` | bai |
-| POST | `/api/events/{event_id}/reservations` | bai |
-| PUT | `/api/reservations/{reservation_id}` | bai |
-| POST | `/api/reservations/{reservation_id}/confirm` | bai |
-| POST | `/api/reservations/{reservation_id}/cancel` | bai |
-| DELETE | `/api/reservations/{reservation_id}` | bai |
-| GET | `/api/events/{event_id}/attendees` | bai |
-| POST | `/api/events/{event_id}/attendees` | bai |
-| GET | `/api/attendees/{attendee_id}` | ez |
-| PUT | `/api/attendees/{attendee_id}` | bai |
-| POST | `/api/attendees/{attendee_id}/check-in` | bai |
-| GET | `/api/events/{event_id}/attendees/counts` | ez |
-| GET | `/api/events/{event_id}/attendees/export/csv` | bai |
-| DELETE | `/api/attendees/{attendee_id}` | bai |
-| POST | `/api/events/{event_id}/assign-vip` | bai |
-| GET | `/api/users/me/events` | bai |
-| GET | `/api/users/me/events/{event_id}/reservation` | bai |
-| GET | `/api/festivals/{festival_id}/awards` | ez |
-| POST | `/api/festivals/{festival_id}/awards` | bai |
-| PUT | `/api/awards/{award_id}` | bai |
-| DELETE | `/api/awards/{award_id}` | bai |
-| PATCH | `/api/awards/{award_id}/recipient-verification` | bai |
-| GET | `/api/users/{user_id}/awards` | ez |
-| GET | `/api/public/profile/{token}` | ez |
-| GET | `/api/festivals/{festival_id}/users/{user_id}/profile` | ez |
 
 ## `federation` → `/api/federation`
 
@@ -231,51 +246,18 @@ Karga guztiek `/uploads/<karpeta>/<fitxategia>` bide erlatiboa itzultzen dute, i
 | GET | `/api/federation/reports` | ez |
 | DELETE | `/api/federation/users/{user_ref}` | ez |
 | GET | `/api/federation/export/{user_ref}` | ez |
-| GET | `/api/federation/health` (zaharkituta) | ez |
 | POST | `/api/federation/verify` | ez |
 | POST | `/api/federation/publish` | federazio JWT |
 | POST | `/api/federation/recover` | ez |
 | POST | `/api/federation/bridge` | federazio JWT |
-| GET | `/api/federation/aggregate-nodes` (zaharkituta) | ez |
-| GET | `/api/federation/keys` (zaharkituta) | ez |
-| GET | `/api/federation/events` (zaharkituta) | ez |
-| GET | `/api/federation/capabilities` (zaharkituta) | ez |
-| GET | `/api/federation/status` (zaharkituta) | ez |
-| GET | `/api/federation/info` (zaharkituta) | ez |
-| GET | `/api/federation/ping` (zaharkituta) | ez |
 | POST | `/api/federation/echo` | ez |
 | GET | `/api/federation/time` | ez |
-| GET | `/api/federation/version` (zaharkituta) | ez |
 | POST | `/api/federation/checksum` | ez |
-| POST | `/api/federation/notify` (zaharkituta) | ez |
-| POST | `/api/federation/subscribe` (zaharkituta) | ez |
-| POST | `/api/federation/unsubscribe` (zaharkituta) | ez |
-| GET | `/api/federation/discover` (zaharkituta) | ez |
 | POST | `/api/federation/register` | federazio JWT |
 | POST | `/api/federation/unregister` | ez |
 | POST | `/api/federation/sync` | ez |
 | POST | `/api/federation/reconcile` | ez |
-| GET | `/api/federation/heartbeat` (zaharkituta) | ez |
 | GET | `/api/federation/whoami` | federazio JWT |
-| GET | `/api/federation/peers` (zaharkituta) | ez |
-| GET | `/api/federation/links` (zaharkituta) | ez |
-| GET | `/api/federation/stats` (zaharkituta) | ez |
-| GET | `/api/federation/config` (zaharkituta) | ez |
-| GET | `/api/federation/status-check` (zaharkituta) | ez |
-| GET | `/api/federation/ready` (zaharkituta) | ez |
-| GET | `/api/federation/live` (zaharkituta) | ez |
-| GET | `/api/federation/alive` (zaharkituta) | ez |
-| GET | `/api/federation/down` (zaharkituta) | ez |
-| GET | `/api/federation/maintenance` (zaharkituta) | ez |
-| GET | `/api/federation/readyz` (zaharkituta) | ez |
-| GET | `/api/federation/livez` (zaharkituta) | ez |
-| GET | `/api/federation/healthz` (zaharkituta) | ez |
-| GET | `/api/federation/ok` (zaharkituta) | ez |
-| GET | `/api/federation/yes` (zaharkituta) | ez |
-| GET | `/api/federation/no` (zaharkituta) | ez |
-| GET | `/api/federation/maybe` (zaharkituta) | ez |
-| GET | `/api/federation/always` (zaharkituta) | ez |
-| GET | `/api/federation/never` (zaharkituta) | ez |
 | POST | `/api/federation/import` | ez |
 | POST | `/api/federation/dedup` | ez |
 | POST | `/api/federation/retry` | ez |
@@ -294,9 +276,9 @@ Karga guztiek `/uploads/<karpeta>/<fitxategia>` bide erlatiboa itzultzen dute, i
 | Metodoa | Ibilbidea | Auth |
 |---|---|---|
 | POST | `/api/federation/chat/bridge/inbound` | ez |
-| POST | `/api/federation/chat/bridge/outbound` | ez |
-| GET | `/api/federation/chat/bridge/config` | ez |
-| GET | `/api/federation/chat/messages` | ez |
+| POST | `/api/federation/chat/bridge/outbound` | bai (admin) |
+| GET | `/api/federation/chat/bridge/config` | bai (admin) |
+| GET | `/api/federation/chat/messages` | bai (admin) |
 
 ## `federation_events` → `/api/federation/events`
 
@@ -514,6 +496,14 @@ Karga guztiek `/uploads/<karpeta>/<fitxategia>` bide erlatiboa itzultzen dute, i
 | POST | `/api/registration-forms/{form_id}/links` | bai |
 | DELETE | `/api/registration-form-links/{link_id}` | bai |
 | POST | `/api/registration-form-links/{link_id}/regenerate` | bai |
+| POST | `/api/registration-forms/{form_id}/sections` | bai |
+| PUT | `/api/registration-forms/{form_id}/sections/{section_id}` | bai |
+| DELETE | `/api/registration-forms/{form_id}/sections/{section_id}` | bai |
+
+## `registrations` → `/api`
+
+| Metodoa | Ibilbidea | Auth |
+|---|---|---|
 | GET | `/api/festivals/{festival_id}/registrations` | bai |
 | GET | `/api/festivals/{festival_id}/registrations/export/csv` | bai |
 | GET | `/api/festivals/{festival_id}/registrations/export/pdf` | bai |
@@ -524,9 +514,6 @@ Karga guztiek `/uploads/<karpeta>/<fitxategia>` bide erlatiboa itzultzen dute, i
 | POST | `/api/registrations/{registration_id}/payment/mark-paid` | bai |
 | POST | `/api/registrations/{registration_id}/payment/mark-refunded` | bai |
 | DELETE | `/api/registrations/{registration_id}` | bai |
-| POST | `/api/registration-forms/{form_id}/sections` | bai |
-| PUT | `/api/registration-forms/{form_id}/sections/{section_id}` | bai |
-| DELETE | `/api/registration-forms/{form_id}/sections/{section_id}` | bai |
 
 ## `role_groups` → `/api`
 

@@ -27,14 +27,17 @@ class RateLimiter:
     @property
     def _conn(self) -> sqlite3.Connection:
         if not hasattr(self._local, "conn") or self._local.conn is None:
-            self._local.conn = sqlite3.connect(self._db_path)
-            self._local.conn.execute("PRAGMA journal_mode=WAL")
-            self._local.conn.execute("PRAGMA synchronous=NORMAL")
+            conn = sqlite3.connect(self._db_path, timeout=30)
+            conn.execute("PRAGMA busy_timeout=30000")
+            conn.execute("PRAGMA synchronous=NORMAL")
+            self._local.conn = conn
         return self._local.conn
 
     def _init_db(self):
-        conn = sqlite3.connect(self._db_path)
+        conn = sqlite3.connect(self._db_path, timeout=30)
         try:
+            conn.execute("PRAGMA busy_timeout=30000")
+            conn.execute("PRAGMA journal_mode=WAL")
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS rate_limits (
                     key TEXT NOT NULL,
@@ -55,24 +58,28 @@ class RateLimiter:
         cutoff = now - 3600
         conn = self._conn
         conn.execute("DELETE FROM rate_limits WHERE timestamp < ?", (cutoff,))
-        conn.commit()
 
     def check(self, key: str, max_attempts: int, window: int) -> bool:
         """Returns True if allowed, False if rate limited."""
         now = time.time()
         cutoff = now - window
         conn = self._conn
-        conn.execute("DELETE FROM rate_limits WHERE key = ? AND timestamp < ?", (key, cutoff))
-        count = conn.execute(
-            "SELECT COUNT(*) FROM rate_limits WHERE key = ? AND timestamp >= ?", (key, cutoff)
-        ).fetchone()[0]
-        if count >= max_attempts:
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            conn.execute("DELETE FROM rate_limits WHERE key = ? AND timestamp < ?", (key, cutoff))
+            count = conn.execute(
+                "SELECT COUNT(*) FROM rate_limits WHERE key = ? AND timestamp >= ?", (key, cutoff)
+            ).fetchone()[0]
+            if count >= max_attempts:
+                conn.commit()
+                return False
+            conn.execute("INSERT INTO rate_limits (key, timestamp) VALUES (?, ?)", (key, now))
+            self._periodic_cleanup()
             conn.commit()
-            return False
-        conn.execute("INSERT INTO rate_limits (key, timestamp) VALUES (?, ?)", (key, now))
-        conn.commit()
-        self._periodic_cleanup()
-        return True
+            return True
+        except Exception:
+            conn.rollback()
+            raise
 
     def reset(self, key: str):
         conn = self._conn

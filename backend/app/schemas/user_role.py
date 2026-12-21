@@ -1,8 +1,11 @@
 from pydantic import BaseModel, ConfigDict
 from datetime import datetime
-from typing import Optional
+from typing import Literal, Optional
 from .common import PageBase
 from app.enums import UserRoleStatus, UserRoleVisibility, TagVerificationStatus, TagVerificationMethod
+
+UserRoleStatusValue = Literal[tuple(s.value for s in UserRoleStatus)]
+UserRoleVisibilityValue = Literal[tuple(s.value for s in UserRoleVisibility)]
 
 
 class UserRoleBase(BaseModel):
@@ -22,12 +25,13 @@ class UserRoleBase(BaseModel):
 
 
 class UserRoleCreate(UserRoleBase):
-    pass
+    status: UserRoleStatusValue = UserRoleStatus.PENDING.value
+    visibility: UserRoleVisibilityValue = UserRoleVisibility.PUBLIC.value
 
 
 class UserRoleUpdate(BaseModel):
-    status: str | None = None
-    visibility: str | None = None
+    status: UserRoleStatusValue | None = None
+    visibility: UserRoleVisibilityValue | None = None
     is_primary: bool | None = None
     is_hidden: bool | None = None
     approved_by: int | None = None

@@ -21,8 +21,6 @@ class ChatBubbleWidget extends StatelessWidget {
 
   const ChatBubbleWidget({super.key, required this.bubble, required this.l10n});
 
-  static const String readLabel = 'leído';
-
   static Future<void> openInMaps(double lat, double lng) async {
     final geoUri = Uri.parse('geo:0,0?q=$lat,$lng');
     if (await canLaunchUrl(geoUri)) {
@@ -107,9 +105,9 @@ class ChatBubbleWidget extends StatelessWidget {
                           ),
                           const SizedBox(width: 2),
                           Semantics(
-                            label: readLabel,
+                            label: l10n.chatReadLabel,
                             child: Text(
-                              readLabel,
+                              l10n.chatReadLabel,
                               style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.primary),
                             ),
                           ),

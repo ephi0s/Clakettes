@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Query, 
 from sqlalchemy import update
 from sqlalchemy.orm import Session
 from app.database import get_db
+from app.errors import AppError
 from app.auth import get_current_user
 from app.models.festival import Festival
 from app.models.shortfilm import ShortFilm
@@ -43,7 +44,7 @@ shortfilm_service = ShortFilmService()
 
 
 @router.get("/", response_model=FestivalsPage)
-async def list_festivals(
+def list_festivals(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     is_active: bool | None = None,
@@ -53,7 +54,7 @@ async def list_festivals(
 
 
 @router.post("/", response_model=FestivalResponse, status_code=201)
-async def create_festival(
+def create_festival(
     festival: FestivalCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
     created = service.create(db, festival)
@@ -64,7 +65,7 @@ async def create_festival(
 
 
 @router.get("/{festival_id}", response_model=FestivalDetailResponse)
-async def get_festival(festival_id: int, db: Session = Depends(get_db)):
+def get_festival(festival_id: int, db: Session = Depends(get_db)):
     festival = get_or_404(db, Festival, festival_id, "Festival")
     films = db.query(ShortFilm).filter(ShortFilm.festival_id == festival_id).order_by(ShortFilm.id).all()
     return FestivalDetailResponse.model_validate(festival).model_copy(
@@ -73,7 +74,7 @@ async def get_festival(festival_id: int, db: Session = Depends(get_db)):
 
 
 @router.get("/{festival_id}/shortfilms", response_model=ShortFilmsPage)
-async def list_festival_shortfilms(
+def list_festival_shortfilms(
     festival_id: int,
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
@@ -87,7 +88,7 @@ async def list_festival_shortfilms(
 
 
 @router.post("/{festival_id}/shortfilms", response_model=ShortFilmResponse, status_code=201)
-async def create_festival_shortfilm(
+def create_festival_shortfilm(
     festival_id: int,
     shortfilm: FestivalShortFilmCreate,
     db: Session = Depends(get_db),
@@ -99,7 +100,7 @@ async def create_festival_shortfilm(
 
 
 @router.get("/{festival_id}/shortfilms/{shortfilm_id}", response_model=ShortFilmResponse)
-async def get_festival_shortfilm(festival_id: int, shortfilm_id: int, db: Session = Depends(get_db)):
+def get_festival_shortfilm(festival_id: int, shortfilm_id: int, db: Session = Depends(get_db)):
     film = get_or_404(db, ShortFilm, shortfilm_id, "Short film")
     if film.festival_id != festival_id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Short film not found in festival")
@@ -107,7 +108,7 @@ async def get_festival_shortfilm(festival_id: int, shortfilm_id: int, db: Sessio
 
 
 @router.put("/{festival_id}/shortfilms/{shortfilm_id}", response_model=ShortFilmResponse)
-async def update_festival_shortfilm(
+def update_festival_shortfilm(
     festival_id: int,
     shortfilm_id: int,
     shortfilm: ShortFilmUpdate,
@@ -123,7 +124,7 @@ async def update_festival_shortfilm(
 
 
 @router.delete("/{festival_id}/shortfilms/{shortfilm_id}")
-async def delete_festival_shortfilm(
+def delete_festival_shortfilm(
     festival_id: int,
     shortfilm_id: int,
     db: Session = Depends(get_db),
@@ -139,7 +140,7 @@ async def delete_festival_shortfilm(
 
 
 @router.put("/{festival_id}", response_model=FestivalResponse)
-async def update_festival(
+def update_festival(
     festival_id: int,
     festival: FestivalUpdate,
     db: Session = Depends(get_db),
@@ -155,9 +156,7 @@ async def update_festival(
 
 
 @router.delete("/{festival_id}")
-async def delete_festival(
-    festival_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
-):
+def delete_festival(festival_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     existing = get_or_404(db, Festival, festival_id, "Festival")
     if not can_delete_festival(db, current_user, existing):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
@@ -185,7 +184,7 @@ async def upload_festival_image(
 
 
 @router.delete("/{festival_id}/images", response_model=FestivalResponse)
-async def delete_festival_image(
+def delete_festival_image(
     festival_id: int, url: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
     existing = get_or_404(db, Festival, festival_id, "Festival")
@@ -200,13 +199,13 @@ async def delete_festival_image(
 
 
 @router.get("/{festival_id}/locations", response_model=list[LocationResponse])
-async def list_festival_locations(festival_id: int, db: Session = Depends(get_db)):
+def list_festival_locations(festival_id: int, db: Session = Depends(get_db)):
     get_or_404(db, Festival, festival_id, "Festival")
     return festival_location_service.get_locations_by_festival(db, festival_id)
 
 
 @router.post("/{festival_id}/locations", response_model=LocationResponse, status_code=201)
-async def add_festival_location(
+def add_festival_location(
     festival_id: int,
     data: FestivalLocationCreate,
     db: Session = Depends(get_db),
@@ -219,12 +218,12 @@ async def add_festival_location(
     try:
         festival_location_service.link(db, festival_id, data.location_id)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
+        raise AppError(status.HTTP_409_CONFLICT, str(e), code="conflict")
     return location
 
 
 @router.delete("/{festival_id}/locations/{location_id}")
-async def remove_festival_location(
+def remove_festival_location(
     festival_id: int,
     location_id: int,
     db: Session = Depends(get_db),

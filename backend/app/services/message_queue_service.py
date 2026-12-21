@@ -1,38 +1,20 @@
 import base64
 import json
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
 from typing import Any, Protocol
 
-from sqlalchemy import JSON, Column, DateTime, Integer, String, Text, UniqueConstraint
+from sqlalchemy import case, func, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models.base import Base
+from app.models.chat_moderation import ChatOutbox, _utcnow
 
-
-def _utcnow() -> datetime:
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+__all__ = ["ChatOutbox"]
 
 
 def canonical_json(fields: dict[str, Any]) -> bytes:
     return json.dumps(fields, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
-
-
-class ChatOutbox(Base):
-    __tablename__ = "chat_outbox"
-    __table_args__ = (UniqueConstraint("message_id", name="uq_chat_outbox_message_id"),)
-
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    message_id = Column(String(36), nullable=False, index=True)
-    node_origin = Column(String(255), nullable=False, index=True)
-    subject = Column(String(255), nullable=False, index=True)
-    payload = Column(JSON, nullable=False)
-    signature = Column(Text, nullable=True)
-    status = Column(String(16), nullable=False, default="pending", index=True)
-    attempts = Column(Integer, nullable=False, default=0)
-    last_error = Column(Text, nullable=True)
-    created_at = Column(DateTime, nullable=False, default=_utcnow, index=True)
 
 
 class MessageTransport(Protocol):
@@ -127,22 +109,25 @@ class MessageQueueService:
         db.refresh(row)
         return row
 
-    def _is_due(self, row: ChatOutbox, now: datetime) -> bool:
-        if (row.attempts or 0) <= 0:
-            return True
-        delay = self._backoff_base_seconds * (2 ** (min(row.attempts, 10) - 1))
-        return (row.created_at or now) <= now - timedelta(seconds=delay)
-
     def pending(self, db: Session, *, limit: int | None = None) -> list[ChatOutbox]:
-        rows = (
+        now = _utcnow()
+        cutoffs = {
+            attempt: now - timedelta(seconds=self._backoff_base_seconds * (2 ** (attempt - 1)))
+            for attempt in range(1, 11)
+        }
+        due_threshold = case(
+            *[(ChatOutbox.attempts == attempt, value) for attempt, value in cutoffs.items()],
+            else_=cutoffs[10],
+        )
+        query = (
             db.query(ChatOutbox)
             .filter(ChatOutbox.status == "pending")
+            .filter(or_(ChatOutbox.attempts <= 0, func.coalesce(ChatOutbox.created_at, now) <= due_threshold))
             .order_by(ChatOutbox.created_at.asc(), ChatOutbox.id.asc())
-            .all()
         )
-        now = _utcnow()
-        due = [row for row in rows if self._is_due(row, now)]
-        return due[:limit] if limit is not None else due
+        if limit is not None:
+            query = query.limit(limit)
+        return query.all()
 
     def mark_sent(self, db: Session, outbox_id: int) -> None:
         row = db.query(ChatOutbox).filter(ChatOutbox.id == outbox_id).first()

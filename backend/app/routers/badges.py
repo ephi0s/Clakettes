@@ -91,23 +91,23 @@ def _check_raster(data: bytes, ext: str) -> bool:
 
 
 @router.get("/badges/status", response_model=BadgeStatusResponse)
-async def badge_status(db: Session = Depends(get_db)):
+def badge_status(db: Session = Depends(get_db)):
     return {"enabled": setting_service.is_badges_enabled(db)}
 
 
 @router.put("/badges/settings", response_model=BadgeStatusResponse)
-async def update_badge_settings(
+def update_badge_settings(
     settings: BadgeSettingsUpdate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    require_admin(current_user)
+    require_admin(current_user, db)
     setting_service.set_value(db, BADGES_ENABLED, settings.enabled, "Profile badges feature flag")
     return {"enabled": settings.enabled}
 
 
 @router.get("/badges/", response_model=BadgesPage)
-async def list_badges(
+def list_badges(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     scope: str | None = None,
@@ -119,12 +119,12 @@ async def list_badges(
 
 
 @router.post("/badges/", response_model=BadgeResponse, status_code=201)
-async def create_badge(
+def create_badge(
     badge: BadgeCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    require_admin(current_user)
+    require_admin(current_user, db)
     _validate_conditions_shape(badge.conditions)
     if badge.scope == "festival" and badge.festival_id is not None:
         get_or_404(db, Festival, badge.festival_id, "Festival")
@@ -136,7 +136,7 @@ async def create_badge(
 
 
 @router.get("/badges/{badge_id}", response_model=BadgeResponse)
-async def get_badge(
+def get_badge(
     badge_id: int,
     db: Session = Depends(get_db),
     current_user: User | None = Depends(get_current_user_optional),
@@ -146,13 +146,13 @@ async def get_badge(
 
 
 @router.put("/badges/{badge_id}", response_model=BadgeResponse)
-async def update_badge(
+def update_badge(
     badge_id: int,
     badge: BadgeUpdate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    require_admin(current_user)
+    require_admin(current_user, db)
     get_or_404(db, Badge, badge_id, "Badge")
     if badge.conditions is not None:
         _validate_conditions_shape(badge.conditions)
@@ -160,12 +160,12 @@ async def update_badge(
 
 
 @router.delete("/badges/{badge_id}")
-async def delete_badge(
+def delete_badge(
     badge_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    require_admin(current_user)
+    require_admin(current_user, db)
     get_or_404(db, Badge, badge_id, "Badge")
     badge_service.delete(db, badge_id)
     return {"message": "Badge deleted"}
@@ -178,7 +178,7 @@ async def upload_badge_image(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    require_admin(current_user)
+    require_admin(current_user, db)
     badge = get_or_404(db, Badge, badge_id, "Badge")
     ext = Path(file.filename or "").suffix.lower()
     if ext not in BADGE_ALLOWED:
@@ -199,7 +199,7 @@ async def upload_badge_image(
 
 
 @router.get("/badges/{badge_id}/eligibility", response_model=BadgeEligibilityResponse)
-async def badge_eligibility(
+def badge_eligibility(
     badge_id: int,
     user_id: int = Query(...),
     db: Session = Depends(get_db),
@@ -213,7 +213,7 @@ async def badge_eligibility(
 
 
 @router.post("/badges/{badge_id}/assign", response_model=BadgeAssignmentResponse, status_code=201)
-async def assign_badge(
+def assign_badge(
     badge_id: int,
     payload: BadgeAssignRequest,
     db: Session = Depends(get_db),
@@ -232,7 +232,7 @@ async def assign_badge(
         get_or_404(db, Festival, payload.target_festival_id, "Festival")
 
     if badge.scope == "platform":
-        require_admin(current_user)
+        require_admin(current_user, db)
         grant_festival_id = None
     else:
         grant_festival_id = badge.festival_id or payload.grant_festival_id
@@ -259,7 +259,7 @@ async def assign_badge(
 
 
 @router.delete("/badge-assignments/{assignment_id}")
-async def delete_assignment(
+def delete_assignment(
     assignment_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -277,7 +277,7 @@ async def delete_assignment(
 
 
 @router.get("/users/{user_id}/badges/", response_model=BadgeAssignmentsPage)
-async def list_user_badges(
+def list_user_badges(
     user_id: int,
     page: int = Query(1, ge=1),
     size: int = Query(50, ge=1, le=100),
@@ -290,7 +290,7 @@ async def list_user_badges(
 
 
 @router.get("/festivals/{festival_id}/badges/", response_model=BadgeAssignmentsPage)
-async def list_festival_badges(
+def list_festival_badges(
     festival_id: int,
     page: int = Query(1, ge=1),
     size: int = Query(50, ge=1, le=100),

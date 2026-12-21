@@ -47,9 +47,6 @@ def hash_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-_hash_token = hash_token
-
-
 def is_expired(expires_at: datetime | None) -> bool:
     """Return True when *expires_at* is in the past (naive values are treated as UTC)."""
     if expires_at is None:
@@ -133,8 +130,8 @@ def create_session(
 
     session = UserSession(
         user_id=user_id,
-        token_hash=_hash_token(access_token),
-        refresh_token_hash=_hash_token(refresh_token),
+        token_hash=hash_token(access_token),
+        refresh_token_hash=hash_token(refresh_token),
         device_name=device_name,
         ip_address=ip_address,
         user_agent=user_agent,
@@ -153,8 +150,8 @@ def rotate_refresh_token(db: Session, session: UserSession) -> tuple[str, str]:
     """
     new_access = create_access_token(data={"sub": str(session.user_id), "user_id": session.user_id})
     new_refresh = create_refresh_token()
-    session.token_hash = _hash_token(new_access)
-    session.refresh_token_hash = _hash_token(new_refresh)
+    session.token_hash = hash_token(new_access)
+    session.refresh_token_hash = hash_token(new_refresh)
     session.last_used_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(session)
@@ -197,7 +194,7 @@ def validate_access_token(db: Session, token: str) -> tuple[int, UserSession] | 
         return None
 
     # Verify session is active in database
-    token_hash = _hash_token(token)
+    token_hash = hash_token(token)
     session = (
         db.query(UserSession)
         .filter(

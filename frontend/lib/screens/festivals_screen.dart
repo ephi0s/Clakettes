@@ -3,7 +3,7 @@ import '../l10n/app_localizations.dart';
 import '../models/festival_model.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
-import '../services/offline_cache_service.dart';
+import '../services/offline_list_loader.dart';
 import '../services/node_service.dart';
 import '../widgets/reusable_widgets.dart';
 import '../widgets/empty_state_widget.dart';
@@ -32,7 +32,6 @@ class _FestivalsScreenState extends State<FestivalsScreen> {
   bool _isLoading = true;
   bool _hasError = false;
   bool _isOfflineData = false;
-  final String _searchQuery = '';
   bool _isLoggedIn = false;
   late AppLocalizations l10n;
 
@@ -87,79 +86,32 @@ class _FestivalsScreenState extends State<FestivalsScreen> {
       _isOfflineData = false;
     });
 
-    try {
-      final result = await _apiService.getFestivals(size: 100);
-      if (!mounted) return;
-      final remoteData = result.items.map((f) => f.toJson()).toList();
-      final nodeOrigin = NodeService().activeNode?.domain ?? '';
-      if (!mounted) return;
-      setState(() {
-        _allFestivals = result.items;
-        _applyFilter();
-        _isLoading = false;
-      });
-      try {
-        final cache = OfflineCacheService.instance;
-        final reconciliation = cache.reconcile('festival', remoteData, nodeOrigin);
-        final action = reconciliation['action'] as String? ?? 'use_remote';
-        if (action == 'use_local') {
-          final cached = cache.get('festival');
-          if (cached is List && cached.isNotEmpty) {
-            setState(() {
-              _allFestivals = cached.map((j) => Festival.fromJson(Map<String, dynamic>.from(j))).toList();
-              _applyFilter();
-              _isOfflineData = true;
-            });
-            return;
-          }
-        } else {
-          if (action == 'conflict') _showConflictNotice();
-          await cache.putWithOrigin('festival', remoteData, nodeOrigin);
-        }
-      } catch (e) {
-        debugPrint('Cache error: $e');
-      }
-    } catch (e) {
-      debugPrint('Error: $e');
-      if (!mounted) return;
-      dynamic cached;
-      try {
-        cached = OfflineCacheService.instance.get('festival');
-      } catch (cacheError) {
-        debugPrint('Cache error: $cacheError');
-      }
-      if (cached is List && cached.isNotEmpty) {
-        _allFestivals = cached.map((j) => Festival.fromJson(Map<String, dynamic>.from(j))).toList();
-        _applyFilter();
-      }
-      if (!mounted) return;
-      setState(() {
-        _isLoading = false;
-        _hasError = _allFestivals.isEmpty;
-        _isOfflineData = _allFestivals.isNotEmpty;
-      });
-    }
+    final result = await loadListWithOfflineCache<Festival>(
+      cacheKey: 'festival',
+      fetchRemote: () async => (await _apiService.getFestivals(size: 100)).items,
+      toJson: (f) => f.toJson(),
+      fromJson: Festival.fromJson,
+      nodeOrigin: NodeService().activeNode?.domain ?? '',
+      onConflict: _showConflictNotice,
+    );
+    if (!mounted) return;
+    setState(() {
+      _allFestivals = result.items;
+      _applyFilter();
+      _isLoading = false;
+      _hasError = result.hasError;
+      _isOfflineData = result.isOffline;
+    });
   }
 
   void _showConflictNotice() {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Datos en conflicto: se muestra la versión remota.'),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    showAppSnack(context, l10n.conflictRemoteNotice);
   }
 
-  /// Aplica la consulta de búsqueda actual a la lista de festivales cargada.
+  /// Sincroniza la lista filtrada con la lista cargada.
   void _applyFilter() {
-    if (_searchQuery.isEmpty) {
-      _filteredFestivals = List.from(_allFestivals);
-    } else {
-      _filteredFestivals = _allFestivals.where((f) =>
-          f.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-          (f.location?.toLowerCase().contains(_searchQuery.toLowerCase()) ?? false)).toList();
-    }
+    _filteredFestivals = List.from(_allFestivals);
   }
 
   @override

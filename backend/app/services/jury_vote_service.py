@@ -17,13 +17,17 @@ from app.models.event_screening import EventScreening
 
 
 class JuryVoteService:
+    def is_jury_or_above(self, db: Session, user_id: int, festival_id: int) -> bool:
+        return self._is_jury_or_above(db, user_id, festival_id)
+
     def _is_jury_or_above(self, db: Session, user_id: int, festival_id: int) -> bool:
         """Devuelve True si el usuario puede votar en el festival.
 
         Puede votar quien tenga rol jury (global o en el festival),
         organizer del festival, o admin global.
         """
-        from app.routers.permissions import _is_admin, _is_organizer_of_festival
+        from app.services.access_control import _is_admin, _is_organizer_of_festival
+        from app.services.role_access import role_validity_filters
 
         user = db.query(User).filter(User.id == user_id).first()
         if user is None:
@@ -40,6 +44,7 @@ class JuryVoteService:
                 UserRole.user_id == user_id,
                 Role.name == "jury",
                 UserRole.status.in_([UserRoleStatus.ACTIVE, UserRoleStatus.APPROVED]),
+                *role_validity_filters(),
                 (UserRole.festival_id == festival_id) | (UserRole.festival_id.is_(None)),
             )
             .first()
@@ -131,8 +136,16 @@ class JuryVoteService:
         db.refresh(obj)
         return obj
 
-    def list_for_festival(self, db: Session, festival_id: int, include_anonymous: bool = False):
+    def list_for_festival(
+        self,
+        db: Session,
+        festival_id: int,
+        include_anonymous: bool = False,
+        juror_id: int | None = None,
+    ):
         query = db.query(JuryVote).filter(JuryVote.festival_id == festival_id)
+        if juror_id is not None:
+            query = query.filter(JuryVote.juror_id == juror_id)
         if not include_anonymous:
             query = query.filter(JuryVote.anonymous.is_(False))
         return query.all()

@@ -61,6 +61,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
   }
 
+  void _showError(Object error) {
+    if (!mounted) return;
+    showAppSnack(context, l10n.errorFor(error));
+  }
+
   /// Marca todas las notificaciones como leídas en el servidor y localmente.
   Future<void> _markAllAsRead() async {
     try {
@@ -75,7 +80,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             )).toList();
         });
       }
-    } catch (e) { debugPrint('Error: $e'); }
+    } catch (e) {
+      debugPrint('Error: $e');
+      _showError(e);
+    }
   }
 
   /// Marca una notificación como leída si todavía está sin leer.
@@ -95,7 +103,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           }
         });
       }
-    } catch (e) { debugPrint('Error: $e'); }
+    } catch (e) {
+      debugPrint('Error: $e');
+      _showError(e);
+    }
   }
 
   /// Elimina una notificación y la quita de la lista.
@@ -105,7 +116,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       if (mounted) {
         setState(() => _notifications.removeWhere((n) => n.id == notif.id));
       }
-    } catch (e) { debugPrint('Error: $e'); }
+    } catch (e) {
+      debugPrint('Error: $e');
+      _showError(e);
+    }
   }
 
   /// Icono usado para una notificación según su tipo.

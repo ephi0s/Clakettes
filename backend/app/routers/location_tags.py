@@ -16,12 +16,12 @@ tag_service = LocationTagService()
 
 
 @router.get("/", response_model=list[LocationTagResponse])
-async def list_location_tags(location_id: int, db: Session = Depends(get_db)):
+def list_location_tags(location_id: int, db: Session = Depends(get_db)):
     return tag_service.get_by_location(db, location_id)
 
 
 @router.post("/", response_model=LocationTagResponse, status_code=201)
-async def create_location_tag(
+def create_location_tag(
     location_id: int,
     tag: LocationTagCreate,
     db: Session = Depends(get_db),
@@ -32,7 +32,7 @@ async def create_location_tag(
 
 
 @router.delete("/{tag_id}")
-async def revoke_location_tag(
+def revoke_location_tag(
     location_id: int,
     tag_id: int,
     db: Session = Depends(get_db),

@@ -1,5 +1,7 @@
 """Role service — business logic for roles, dependencies, conflicts, and festival roles."""
 
+from datetime import datetime, timezone
+
 from sqlalchemy.orm import Session
 from app.models.role import Role, FestivalRole, RoleScope, RoleDependency, RoleConflict
 from app.models.user_role import UserRole, UserRoleStatus
@@ -11,6 +13,24 @@ from .base_service import BaseService
 class RoleService(BaseService[Role, RoleCreate, RoleUpdate]):
     def __init__(self):
         super().__init__(Role)
+
+    def expire_time_limited_roles(self, db: Session) -> int:
+        """Mark active assignments whose ``expires_at`` has passed as expired."""
+        now = datetime.now(timezone.utc).replace(tzinfo=None)
+        rows = (
+            db.query(UserRole)
+            .filter(
+                UserRole.expires_at.isnot(None),
+                UserRole.expires_at <= now,
+                UserRole.status.in_([UserRoleStatus.ACTIVE, UserRoleStatus.APPROVED]),
+            )
+            .all()
+        )
+        for row in rows:
+            row.status = UserRoleStatus.EXPIRED
+        if rows:
+            db.commit()
+        return len(rows)
 
     def get_by_name(self, db: Session, name: str) -> Role | None:
         return db.query(Role).filter(Role.name == name).first()
@@ -169,7 +189,7 @@ class FestivalRoleService(BaseService[FestivalRole, FestivalRoleCreate, Festival
     # ===========================
 
     def get_dependencies(self, db: Session, role_id: int) -> list[RoleDependency]:
-        return db.query(RoleDependency).filter(RoleDependency.role_id == role_id).all()
+        return db.query(RoleDependency).filter(RoleDependency.role_id == role_id).order_by(RoleDependency.id).all()
 
     def get_dependents(self, db: Session, role_id: int) -> list[RoleDependency]:
         """Roles that depend on this role."""
@@ -219,26 +239,28 @@ class FestivalRoleService(BaseService[FestivalRole, FestivalRoleCreate, Festival
         from app.models.user_role import UserRole
 
         deps = self.get_dependencies(db, role_id)
-        results = []
-        for dep in deps:
-            has_role = (
-                db.query(UserRole)
+        required_ids = {dep.depends_on_role_id for dep in deps}
+        held_ids: set[int] = set()
+        if required_ids:
+            held_ids = {
+                row[0]
+                for row in db.query(UserRole.role_id)
                 .filter(
                     UserRole.user_id == user_id,
-                    UserRole.role_id == dep.depends_on_role_id,
+                    UserRole.role_id.in_(required_ids),
                     UserRole.status.in_([UserRoleStatus.APPROVED.value, UserRoleStatus.ACTIVE.value]),
                 )
-                .first()
-            )
-            results.append(
-                {
-                    "dependency_id": dep.id,
-                    "depends_on_role_id": dep.depends_on_role_id,
-                    "dependency_type": dep.dependency_type,
-                    "fulfilled": has_role is not None,
-                }
-            )
-        return results
+                .all()
+            }
+        return [
+            {
+                "dependency_id": dep.id,
+                "depends_on_role_id": dep.depends_on_role_id,
+                "dependency_type": dep.dependency_type,
+                "fulfilled": dep.depends_on_role_id in held_ids,
+            }
+            for dep in deps
+        ]
 
     # ===========================
     # Role Conflicts
@@ -254,6 +276,7 @@ class FestivalRoleService(BaseService[FestivalRole, FestivalRoleCreate, Festival
             .filter(
                 (RoleConflict.role_id == role_id) | (RoleConflict.conflicts_with_role_id == role_id),
             )
+            .order_by(RoleConflict.id)
             .all()
         )
 
@@ -301,19 +324,23 @@ class FestivalRoleService(BaseService[FestivalRole, FestivalRoleCreate, Festival
         from app.models.user_role import UserRole
 
         conflicts = self.get_conflicting_roles(db, role_id)
+        conflicting_ids = {c.conflicts_with_role_id if c.role_id == role_id else c.role_id for c in conflicts}
+        held_ids: set[int] = set()
+        if conflicting_ids:
+            held_ids = {
+                row[0]
+                for row in db.query(UserRole.role_id)
+                .filter(
+                    UserRole.user_id == user_id,
+                    UserRole.role_id.in_(conflicting_ids),
+                    UserRole.status.in_([UserRoleStatus.APPROVED.value, UserRoleStatus.ACTIVE.value]),
+                )
+                .all()
+            }
         results = []
         for c in conflicts:
             conflicting_id = c.conflicts_with_role_id if c.role_id == role_id else c.role_id
-            has_role = (
-                db.query(UserRole)
-                .filter(
-                    UserRole.user_id == user_id,
-                    UserRole.role_id == conflicting_id,
-                    UserRole.status.in_([UserRoleStatus.APPROVED.value, UserRoleStatus.ACTIVE.value]),
-                )
-                .first()
-            )
-            if has_role:
+            if conflicting_id in held_ids:
                 results.append(
                     {
                         "conflict_id": c.id,

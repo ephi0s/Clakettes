@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:clakettes/services/api_service.dart';
@@ -142,6 +143,35 @@ void main() {
         api.uploadFile('/uploads/avatar', file),
         throwsA(isA<ApiException>().having((e) => e.detail, 'detail', 'File type not allowed')),
       );
+      api.reset();
+    });
+  });
+
+  group('response parsing', () {
+    setUp(() {
+      SharedPreferences.setMockInitialValues({});
+    });
+
+    test('malformed 2xx JSON raises ApiException', () async {
+      final api = ApiService();
+      api.client = MockClient((request) async => http.Response('not-json', 200));
+      await expectLater(
+        api.request('GET', '/broken'),
+        throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', 200)),
+      );
+      api.reset();
+    });
+
+    test('getBytes honours absolute URLs without prefixing the backend', () async {
+      final api = ApiService();
+      Uri? requested;
+      api.client = MockClient((request) async {
+        requested = request.url;
+        return http.Response.bytes(utf8.encode('bytes'), 200);
+      });
+      final bytes = await api.getBytes('https://cdn.example.com/file.pdf');
+      expect(bytes, utf8.encode('bytes'));
+      expect(requested.toString(), 'https://cdn.example.com/file.pdf');
       api.reset();
     });
   });

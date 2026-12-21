@@ -128,8 +128,6 @@
   "offlineDescription": "Internet konexiorik gabe. Aldaketak lokalean gordeko dira eta berriro konektatzean sinkronizatuko dira.",
   "online": "Lineaz berriro zaude",
   "syncPending": "{count} aldaketa(k) sinkronizatzeko zain dituzu",
-  "syncNow": "Sinkronizatu orain",
-  "syncLater": "Geroago",
   "syncing": "Sinkronizatzen...",
   "syncSuccess": "Aldaketa guztiak behar bezala sinkronizatu dira",
   "syncFailed": "{count} aldaketa(k) ezin izan dira sinkronizatu",
@@ -842,5 +840,8 @@
   "juryFestivalLoadFailed": "Ezin izan da jaialdia kargatu.",
   "juryShortFilmsLoadFailed": "Ezin izan dira film laburrak kargatu.",
   "createUserRolesHint": "Jaialdiko rolak geroago esleitzen dira profiletik",
-  "screeningLabel": "Proiekzioa"
+  "screeningLabel": "Proiekzioa",
+  "chatReadLabel": "Irakurrita",
+  "conflictRemoteNotice": "Datuak gatazkan: urruneko bertsioa erakusten da.",
+  "backendFallbackSubtitle": "Backend hautaketa eta ordezkoa"
 }

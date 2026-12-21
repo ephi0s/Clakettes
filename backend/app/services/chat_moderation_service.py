@@ -1,38 +1,17 @@
 """Chat moderation: reports, message moderation, channel mutes and node chat policy."""
 
-from datetime import datetime, timedelta, timezone
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, or_
+from datetime import timedelta
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
-from fastapi import HTTPException
 
-from app.models.base import BaseModel
+from app.errors import AppError
 from app.models.channel import ChannelMember
+from app.models.chat_moderation import ChatMute, MessageReport, _utcnow
 from app.models.message import Message
 from app.models.node_policy import NodePolicy
-from app.routers.permissions import is_admin
+from app.services.access_control import is_admin
 
-
-def _utcnow() -> datetime:
-    return datetime.now(timezone.utc).replace(tzinfo=None)
-
-
-class MessageReport(BaseModel):
-    __tablename__ = "message_reports"
-
-    reporter_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    message_id = Column(Integer, ForeignKey("messages.id"), nullable=False, index=True)
-    reason = Column(String(500), nullable=False)
-    status = Column(String(20), nullable=False, default="pending", index=True)
-
-
-class ChatMute(BaseModel):
-    __tablename__ = "chat_mutes"
-
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    channel_id = Column(Integer, ForeignKey("channels.id"), nullable=True, index=True)
-    node_domain = Column(String(255), nullable=True, index=True)
-    until = Column(DateTime, nullable=False)
-    reason = Column(String(500), nullable=True)
+__all__ = ["ChatMute", "MessageReport"]
 
 
 class ChatModerationService:
@@ -76,7 +55,7 @@ class ChatModerationService:
     def report_message(self, db: Session, reporter_id: int, message_id: int, reason: str) -> MessageReport:
         message = db.query(Message).filter(Message.id == message_id).first()
         if message is None:
-            raise HTTPException(status_code=404, detail="Message not found")
+            raise AppError(404, "Message not found", code="message_not_found")
         report = MessageReport(reporter_id=reporter_id, message_id=message_id, reason=reason, status="pending")
         db.add(report)
         db.commit()
@@ -94,9 +73,9 @@ class ChatModerationService:
     def moderate_message(self, db: Session, message_id: int, action: str, user) -> dict:
         message = db.query(Message).filter(Message.id == message_id).first()
         if message is None:
-            raise HTTPException(status_code=404, detail="Message not found")
+            raise AppError(404, "Message not found", code="message_not_found")
         if not self._can_moderate(db, user, message.channel_id):
-            raise HTTPException(status_code=403, detail="Only admins and channel moderators can moderate messages")
+            raise AppError(403, "Only admins and channel moderators can moderate messages", code="forbidden")
         if action == "delete":
             db.delete(message)
             db.commit()
@@ -109,7 +88,7 @@ class ChatModerationService:
             db.commit()
             db.refresh(message)
             return {"message_id": message_id, "action": "hide", "status": "hidden"}
-        raise HTTPException(status_code=400, detail="Invalid moderation action")
+        raise AppError(400, "Invalid moderation action", code="invalid_action")
 
     def mute_user(
         self,
@@ -122,7 +101,7 @@ class ChatModerationService:
         reason: str | None = None,
     ) -> ChatMute:
         if not self._can_moderate(db, actor, channel_id):
-            raise HTTPException(status_code=403, detail="Only admins and channel moderators can mute users")
+            raise AppError(403, "Only admins and channel moderators can mute users", code="forbidden")
         mute = ChatMute(
             user_id=user_id,
             channel_id=channel_id,
@@ -168,9 +147,9 @@ class ChatModerationService:
         content: str | None = None,
     ) -> bool:
         if node_domain and self.is_chat_disabled(db, node_domain):
-            raise HTTPException(status_code=403, detail="Chat is disabled for this node")
+            raise AppError(403, "Chat is disabled for this node", code="chat_disabled")
         if self.is_muted(db, user_id, channel_id=channel_id, node_domain=node_domain):
-            raise HTTPException(status_code=403, detail="User is muted")
+            raise AppError(403, "User is muted", code="user_muted")
         if content is not None and self.contains_blocked_word(content):
-            raise HTTPException(status_code=400, detail="Message contains blocked words")
+            raise AppError(400, "Message contains blocked words", code="blocked_words")
         return True

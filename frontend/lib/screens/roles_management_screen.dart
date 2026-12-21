@@ -86,7 +86,7 @@ class _RolesManagementScreenState extends State<RolesManagementScreen> {
         await api.createRoleGroup(RoleGroup(name: name, displayName: display, description: desc));
         _loadData();
       } catch (e) {
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorFor(e)), behavior: SnackBarBehavior.floating));
+        if (mounted) showAppSnack(context, l10n.errorFor(e));
       }
     }
   }
@@ -105,8 +105,14 @@ class _RolesManagementScreenState extends State<RolesManagementScreen> {
       ),
     );
     if (confirm == true && g.id != null) {
-      await api.deleteRoleGroup(g.id!);
-      _loadData();
+      try {
+        await api.deleteRoleGroup(g.id!);
+        _loadData();
+      } catch (e) {
+        if (mounted) {
+          showAppSnack(context, l10n.errorFor(e));
+        }
+      }
     }
   }
 

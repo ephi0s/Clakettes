@@ -64,7 +64,9 @@ class ValidationRuleGroupService(
         db.commit()
         db.refresh(db_obj)
         if obj_in.rule_ids:
-            for rid in obj_in.rule_ids:
-                db.execute(validation_rule_group_rules.insert().values(group_id=db_obj.id, rule_id=rid))
+            db.execute(
+                validation_rule_group_rules.insert(),
+                [{"group_id": db_obj.id, "rule_id": rid} for rid in obj_in.rule_ids],
+            )
             db.commit()
         return db_obj

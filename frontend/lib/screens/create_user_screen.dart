@@ -114,12 +114,7 @@ class _CreateUserScreenState extends State<CreateUserScreen> {
       await apiService.createUser(user, _passwordController.text);
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.userCreated),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        showAppSnack(context, l10n.userCreated);
         Navigator.pop(context, true);
       }
     } catch (e) {
@@ -134,12 +129,7 @@ class _CreateUserScreenState extends State<CreateUserScreen> {
         );
       }
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(ConnectivityMonitor.instance.isOnline ? l10n.loadError : '${l10n.userCreated}. ${l10n.syncPending.replaceAll('{count}', '1')}'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        showAppSnack(context, ConnectivityMonitor.instance.isOnline ? l10n.loadError : '${l10n.userCreated}. ${l10n.syncPending.replaceAll('{count}', '1')}');
         Navigator.pop(context, true);
       }
     } finally {

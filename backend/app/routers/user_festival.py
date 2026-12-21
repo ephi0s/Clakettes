@@ -17,7 +17,7 @@ user_service = UserService()
 
 
 @router.post("/{festival_id}/join")
-async def join_festival(
+def join_festival(
     festival_id: int, role: str = None, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
     festival = get_or_404(db, Festival, festival_id, "Festival")
@@ -31,16 +31,14 @@ async def join_festival(
 
 
 @router.delete("/{festival_id}/leave")
-async def leave_festival(
-    festival_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
-):
+def leave_festival(festival_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     if not user_festival_service.leave_festival(db, current_user.id, festival_id):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not a member of this festival")
     return {"message": "Left festival"}
 
 
 @router.get("/{festival_id}/members")
-async def list_festival_members(
+def list_festival_members(
     festival_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
     if not festival_service.get(db, festival_id):
@@ -50,9 +48,7 @@ async def list_festival_members(
 
 
 @router.get("/user/{user_id}/festivals")
-async def list_user_festivals(
-    user_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
-):
+def list_user_festivals(user_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     if not user_service.get(db, user_id):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     festivals = user_festival_service.get_user_festivals(db, user_id)

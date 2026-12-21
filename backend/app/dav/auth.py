@@ -1,12 +1,11 @@
 """CalDAV authentication helpers.
 
-Token hashing mirrors app.auth._hash_token (SHA-256 hex) but tolerates empty
+Token hashing reuses app.auth.hash_token (SHA-256 hex) but tolerates empty
 input (returns "") because DAV credentials arrive via URL path segments that
-may be absent. Keep both in sync if the hash algorithm ever changes.
+may be absent.
 """
 
 import base64
-import hashlib
 import re
 import secrets
 from datetime import datetime, timezone
@@ -47,10 +46,10 @@ def generate_token() -> str:
 
 
 def hash_token(raw: str) -> str:
-    """sha256 hexdigest of the raw token, UTF-8 encoded."""
-    if not raw:
-        return ""
-    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+    """sha256 hexdigest of the raw token, UTF-8 encoded (empty stays empty)."""
+    from app.auth import hash_token as _hash_token
+
+    return _hash_token(raw) if raw else ""
 
 
 def user_by_token(db: Session, raw: str) -> User | None:

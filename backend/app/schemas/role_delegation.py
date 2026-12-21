@@ -1,7 +1,10 @@
 from pydantic import BaseModel, ConfigDict
 from datetime import datetime
-from typing import Optional
+from typing import Literal, Optional
 from .common import PageBase
+from app.enums import DelegationStatus
+
+DelegationStatusValue = Literal[tuple(s.value for s in DelegationStatus)]
 
 
 class RoleDelegationBase(BaseModel):
@@ -17,11 +20,11 @@ class RoleDelegationBase(BaseModel):
 
 
 class RoleDelegationCreate(RoleDelegationBase):
-    pass
+    status: DelegationStatusValue = DelegationStatus.ACTIVE.value
 
 
 class RoleDelegationUpdate(BaseModel):
-    status: str | None = None
+    status: DelegationStatusValue | None = None
     expires_at: datetime | None = None
     reason: str | None = None
     scope_limitations: str | None = None

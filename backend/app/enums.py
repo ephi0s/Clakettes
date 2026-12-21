@@ -112,6 +112,7 @@ class PaymentStatus(enum.Enum):
     UNPAID = "unpaid"
     PENDING = "pending"
     PAID = "paid"
+    FAILED = "failed"
     REFUNDED = "refunded"
     CANCELLED = "cancelled"
 
@@ -178,6 +179,12 @@ class SeatStatus(enum.Enum):
     SOLD = "sold"
     ASSIGNED = "assigned"
     BLOCKED = "blocked"
+
+
+class ReservationStatus(enum.Enum):
+    PENDING = "pending"
+    CONFIRMED = "confirmed"
+    CANCELLED = "cancelled"
 
 
 class AttendeeStatus(enum.Enum):

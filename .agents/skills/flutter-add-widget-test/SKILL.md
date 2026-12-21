@@ -1,9 +1,6 @@
 ---
 name: flutter-add-widget-test
-description: Implement a component-level test using `WidgetTester` to verify UI rendering and user interactions (tapping, scrolling, entering text). Use when validating that a specific widget displays correct data and responds to events as expected.
-metadata:
-  model: models/gemini-3.1-pro-preview
-  last_modified: Tue, 21 Apr 2026 21:15:41 GMT
+description: Implementa un test a nivel de componente con WidgetTester para verificar el renderizado de la UI y las interacciones del usuario (toques, scroll, entrada de texto). Úsalo al validar que un widget concreto muestra los datos correctos y responde a los eventos esperados.
 ---
 # Widget tests — Clakettes (`frontend/`)
 

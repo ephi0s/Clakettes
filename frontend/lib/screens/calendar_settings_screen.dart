@@ -91,9 +91,7 @@ class _CalendarSettingsScreenState extends State<CalendarSettingsScreen> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
-    );
+    showAppSnack(context, message);
   }
 
   /// Elimina de [visibleIds] el festival con el interruptor apagado.

@@ -12,6 +12,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from app.errors import AppError
+
 logger = logging.getLogger(__name__)
 
 IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
@@ -84,24 +86,14 @@ def _strip_video_mutagen(path: Path, content_type: str) -> None:
         if media.tags:
             media.delete()
     else:
-        from fastapi import HTTPException, status
-
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="WebM uploads require ffmpeg for metadata removal",
-        )
+        raise AppError(422, "WebM uploads require ffmpeg for metadata removal", code="webm_requires_ffmpeg")
 
 
 def _strip_video(path: Path, content_type: str) -> None:
     if _strip_video_ffmpeg(path):
         return
     if shutil.which("ffmpeg"):
-        from fastapi import HTTPException, status
-
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="Video metadata could not be removed",
-        )
+        raise AppError(422, "Video metadata could not be removed", code="video_metadata_removal_failed")
     logger.warning("ffmpeg not found, using mutagen fallback for %s", path.name)
     _strip_video_mutagen(path, content_type)
 

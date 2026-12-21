@@ -12,6 +12,12 @@ class AuditService(BaseService[AuditLog, AuditLogCreate, AuditLogUpdate]):
     def __init__(self):
         super().__init__(AuditLog)
 
+    def update(self, db, id, obj_in):
+        raise PermissionError("Audit log entries are append-only")
+
+    def delete(self, db, id):
+        raise PermissionError("Audit log entries are append-only")
+
     def log(
         self,
         db: Session,
@@ -21,6 +27,13 @@ class AuditService(BaseService[AuditLog, AuditLogCreate, AuditLogUpdate]):
         detail: dict | None = None,
         ip_address: str | None = None,
     ) -> AuditLog:
+        """Append an audit entry.
+
+        Standalone writes are committed for durability. Inside a caller's open
+        transaction the entry is only flushed, so the audit never commits
+        unrelated pending work.
+        """
+        has_pending = bool(db.new or db.dirty or db.deleted)
         entry = AuditLog(
             actor_user_id=actor_user_id,
             action=action,
@@ -29,6 +42,9 @@ class AuditService(BaseService[AuditLog, AuditLogCreate, AuditLogUpdate]):
             ip_address=ip_address,
         )
         db.add(entry)
+        if has_pending:
+            db.flush()
+            return entry
         db.commit()
         db.refresh(entry)
         return entry

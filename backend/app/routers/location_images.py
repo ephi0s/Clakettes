@@ -21,7 +21,7 @@ class ImageUrlRequest(BaseModel):
 
 
 @router.get("/", response_model=list[LocationImageResponse])
-async def list_location_images(location_id: int, db: Session = Depends(get_db)):
+def list_location_images(location_id: int, db: Session = Depends(get_db)):
     return image_service.get_by_location(db, location_id)
 
 
@@ -39,7 +39,7 @@ async def upload_location_image(
 
 
 @router.post("/url", response_model=LocationImageResponse, status_code=201)
-async def add_location_image_url(
+def add_location_image_url(
     location_id: int,
     body: ImageUrlRequest,
     db: Session = Depends(get_db),
@@ -51,7 +51,7 @@ async def add_location_image_url(
 
 
 @router.delete("/{image_id}")
-async def delete_location_image(
+def delete_location_image(
     location_id: int,
     image_id: int,
     db: Session = Depends(get_db),

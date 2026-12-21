@@ -6,10 +6,11 @@ Uses SQLAlchemy 2.0 style with Pydantic v2 model_dump().
 
 from sqlalchemy.orm import Query, Session
 from sqlalchemy.exc import IntegrityError
-from fastapi import HTTPException, status
 from typing import Generic, TypeVar, Type, Optional
 from pydantic import BaseModel
 from pydantic.networks import AnyUrl
+
+from app.errors import AppError
 
 # Type variables for generic CRUD
 ModelType = TypeVar("ModelType")
@@ -58,9 +59,7 @@ class BaseService(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
             db.commit()
         except IntegrityError as e:
             db.rollback()
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT, detail="Resource already exists or violates constraints"
-            ) from e
+            raise AppError(409, "Resource already exists or violates constraints", code="conflict") from e
         db.refresh(db_obj)
         return db_obj
 
@@ -80,7 +79,7 @@ class BaseService(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
             db.commit()
         except IntegrityError as e:
             db.rollback()
-            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Update violates constraints") from e
+            raise AppError(409, "Update violates constraints", code="conflict") from e
         db.refresh(db_obj)
         return db_obj
 

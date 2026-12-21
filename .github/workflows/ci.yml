@@ -66,6 +66,18 @@ jobs:
       - name: Check generated API docs
         run: python tools/gen_api.py --all --check
 
+  agents:
+    name: Agent instructions (AGENTS.md + skills)
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Validate agent instructions
+        run: python tools/check_agents.py
+
   deps-audit:
     name: Dependency CVE audit (OSV)
     runs-on: ubuntu-26.04
@@ -190,7 +202,7 @@ jobs:
   docker-build:
     name: Docker Build
     runs-on: ubuntu-26.04
-    needs: [backend-lint, frontend-lint, docs-api, backend-test, backend-migration, frontend-test]
+    needs: [backend-lint, frontend-lint, docs-api, agents, backend-test, backend-migration, frontend-test]
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     steps:
       - uses: actions/checkout@v5

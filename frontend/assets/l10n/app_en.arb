@@ -128,8 +128,6 @@
   "offlineDescription": "No internet connection. Changes will be saved locally and synced when you reconnect.",
   "online": "You are back online",
   "syncPending": "You have {count} pending change(s) to sync",
-  "syncNow": "Sync now",
-  "syncLater": "Later",
   "syncing": "Syncing...",
   "syncSuccess": "All changes synced successfully",
   "syncFailed": "{count} change(s) failed to sync",
@@ -842,5 +840,8 @@
   "juryFestivalLoadFailed": "Could not load the festival.",
   "juryShortFilmsLoadFailed": "Could not load the short films.",
   "createUserRolesHint": "Festival roles are assigned later from the profile",
-  "screeningLabel": "Screening"
+  "screeningLabel": "Screening",
+  "chatReadLabel": "Read",
+  "conflictRemoteNotice": "Conflicting data: showing the remote version.",
+  "backendFallbackSubtitle": "Backend selection and fallback"
 }

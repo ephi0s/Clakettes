@@ -1,8 +1,12 @@
 from pydantic import BaseModel, ConfigDict
 from datetime import datetime
-from typing import Optional
+from typing import Literal, Optional
 from .common import PageBase
-from app.enums import ScreeningStatus, ScreeningAnnotation
+from app.enums import AttendeeStatus, ReservationStatus, ScreeningStatus, ScreeningAnnotation, SeatStatus
+
+SeatStatusValue = Literal[tuple(s.value for s in SeatStatus)]
+AttendeeStatusValue = Literal[tuple(s.value for s in AttendeeStatus)]
+ReservationStatusValue = Literal[tuple(s.value for s in ReservationStatus)]
 
 
 class EventBase(BaseModel):
@@ -124,7 +128,7 @@ class EventSeatBase(BaseModel):
     row_label: str
     number: int
     label: str | None = None
-    status: str = "available"
+    status: SeatStatusValue = SeatStatus.AVAILABLE.value
     x_position: float | None = None
     y_position: float | None = None
     is_accessible: bool = False
@@ -157,7 +161,7 @@ class EventSeatUpdate(BaseModel):
     row_label: str | None = None
     number: int | None = None
     label: str | None = None
-    status: str | None = None
+    status: SeatStatusValue | None = None
     x_position: float | None = None
     y_position: float | None = None
     is_accessible: bool | None = None
@@ -178,7 +182,7 @@ class EventAttendeeBase(BaseModel):
     user_id: int | None = None
     seat_id: int | None = None
     ticket_type_id: int | None = None
-    status: str = "registered"
+    status: AttendeeStatusValue = AttendeeStatus.REGISTERED.value
     invited_by: int | None = None
     is_guest: bool = False
     is_hidden: bool = False
@@ -201,7 +205,7 @@ class EventAttendeeCreate(BaseModel):
 
 
 class EventAttendeeUpdate(BaseModel):
-    status: str | None = None
+    status: AttendeeStatusValue | None = None
     seat_id: int | None = None
     ticket_type_id: int | None = None
     is_hidden: bool | None = None
@@ -226,7 +230,7 @@ class EventAttendeeResponse(EventAttendeeBase):
 class EventReservationBase(BaseModel):
     event_id: int
     user_id: int | None = None
-    status: str = "pending"
+    status: ReservationStatusValue = ReservationStatus.PENDING.value
     total_quantity: int = 1
     notes: str | None = None
     is_hidden: bool = False
@@ -239,7 +243,7 @@ class EventReservationCreate(BaseModel):
 
 
 class EventReservationUpdate(BaseModel):
-    status: str | None = None
+    status: ReservationStatusValue | None = None
     total_quantity: int | None = None
     notes: str | None = None
     is_hidden: bool | None = None

@@ -7,6 +7,7 @@ import 'services/sync_queue_service.dart';
 import 'services/connectivity_monitor.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/festivals_screen.dart';
+import 'screens/shortfilms_screen.dart';
 import 'screens/users_screen.dart';
 import 'screens/channels_screen.dart';
 import 'screens/locations_screen.dart';
@@ -17,13 +18,11 @@ import 'screens/login_screen.dart';
 import 'screens/backend_setup_screen.dart';
 import 'screens/form_definitions_screen.dart';
 import 'screens/calendar_screen.dart';
-import 'screens/node_management_screen.dart';
 import 'services/api_service.dart';
 import 'services/auth_service.dart';
-import 'services/locale_service.dart';
 import 'models/user_model.dart';
 import 'widgets/reusable_widgets.dart';
-import 'widgets/language_picker.dart';
+import 'widgets/app_drawer.dart';
 
 /// Scaffold de navegación principal con layout responsive.
 ///
@@ -168,41 +167,26 @@ class _MainScaffoldState extends State<MainScaffold> with WidgetsBindingObserver
     );
   }
 
-  /// Muestra un snackbar de reconexión con acción de sincronización opcional si hay cambios pendientes.
+  /// Vuelca la cola automáticamente al recuperar conexión y avisa del resultado.
   void _onReconnected() {
     if (!mounted) return;
+    if (SyncQueueService.instance.pendingCount > 0) {
+      _performSync();
+      return;
+    }
     final colorScheme = Theme.of(context).colorScheme;
-    final pending = SyncQueueService.instance.pendingCount;
-    final hasPendingChanges = pending > 0;
-
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
           children: [
             Icon(Icons.wifi_rounded, color: colorScheme.onPrimary, size: 18),
             const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                hasPendingChanges
-                    ? '${l10n.online}. ${l10n.syncPending.replaceAll('{count}', pending.toString())}.'
-                    : l10n.online,
-              ),
-            ),
-            if (hasPendingChanges) ...[
-              TextButton(
-                onPressed: () => _performSync(),
-                child: Text(l10n.syncNow, style: TextStyle(color: colorScheme.onPrimary, fontWeight: FontWeight.bold, fontSize: 13)),
-              ),
-              TextButton(
-                onPressed: () => ScaffoldMessenger.of(context).hideCurrentSnackBar(),
-                child: Text(l10n.syncLater, style: TextStyle(color: colorScheme.onPrimary.withAlpha(180), fontSize: 13)),
-              ),
-            ],
+            Expanded(child: Text(l10n.online)),
           ],
         ),
         backgroundColor: colorScheme.primary,
         behavior: SnackBarBehavior.floating,
-        duration: hasPendingChanges ? const Duration(seconds: 15) : const Duration(seconds: 4),
+        duration: const Duration(seconds: 4),
       ),
     );
   }
@@ -406,7 +390,7 @@ class _MainScaffoldState extends State<MainScaffold> with WidgetsBindingObserver
   }
 
   /// Fábrica de pantallas diferida: crea los widgets de pantalla en el primer acceso y los cachea.
-  /// Mapa de índices: 0=Dashboard, 1=Festivals, 2=Users, 3=(sin destino), 4=Chat,
+  /// Mapa de índices: 0=Dashboard, 1=Festivals, 2=Users, 3=ShortFilms, 4=Chat,
   /// 5=Locations, 6=Admin, 7=Notifications, 8=FormDefinitions, 9=Calendar
   Widget _getScreenWidget(int index) {
     if (index < 0 || index >= _screens.length) return const DashboardScreen();
@@ -414,7 +398,7 @@ class _MainScaffoldState extends State<MainScaffold> with WidgetsBindingObserver
       0 => DashboardScreen(onNavigateToTab: (i) => _navigateToScreen(i)),
       1 => const FestivalsScreen(),
       2 => const UsersScreen(),
-      3 => const DashboardScreen(),
+      3 => const ShortFilmsScreen(),
       4 => ChannelsScreen(currentUser: _currentUser),
       5 => const LocationsScreen(),
       6 => const AdminScreen(),
@@ -431,25 +415,31 @@ class _MainScaffoldState extends State<MainScaffold> with WidgetsBindingObserver
   /// Públicas: Dashboard, Festivals
   /// Autenticadas: Calendar, Users, Chat, Locations, Notifications, Forms
   /// Solo admin: Admin
-  List<_NavItem> get _visibleNavItems => [
-        _NavItem(icon: Icons.dashboard_rounded, label: l10n.dashboard, semanticLabel: l10n.dashboard, screenIndex: 0),
-        _NavItem(icon: Icons.festival_rounded, label: l10n.festivals, semanticLabel: l10n.festivals, screenIndex: 1),
+  List<NavItem> get _visibleNavItems => [
+        NavItem(icon: Icons.dashboard_rounded, label: l10n.dashboard, semanticLabel: l10n.dashboard, screenIndex: 0),
+        NavItem(icon: Icons.festival_rounded, label: l10n.festivals, semanticLabel: l10n.festivals, screenIndex: 1),
         if (_currentUser != null)
-          _NavItem(icon: Icons.calendar_month_outlined, label: l10n.calendar, semanticLabel: l10n.calendar, screenIndex: 9),
+          NavItem(icon: Icons.calendar_month_outlined, label: l10n.calendar, semanticLabel: l10n.calendar, screenIndex: 9),
         if (_currentUser != null)
-          _NavItem(icon: Icons.people_rounded, label: l10n.users, semanticLabel: l10n.users, screenIndex: 2),
+          NavItem(icon: Icons.people_rounded, label: l10n.users, semanticLabel: l10n.users, screenIndex: 2),
         if (_currentUser != null)
-          _NavItem(icon: Icons.chat_rounded, label: l10n.chat, semanticLabel: l10n.chat, screenIndex: 4),
+          NavItem(
+              icon: Icons.movie_creation_rounded,
+              label: l10n.shortFilms,
+              semanticLabel: l10n.shortFilms,
+              screenIndex: 3),
         if (_currentUser != null)
-          _NavItem(icon: Icons.location_on_rounded, label: l10n.locations, semanticLabel: l10n.locations, screenIndex: 5),
+          NavItem(icon: Icons.chat_rounded, label: l10n.chat, semanticLabel: l10n.chat, screenIndex: 4),
+        if (_currentUser != null)
+          NavItem(icon: Icons.location_on_rounded, label: l10n.locations, semanticLabel: l10n.locations, screenIndex: 5),
         if (_currentUser?.role?.toLowerCase() == 'admin')
-          _NavItem(icon: Icons.admin_panel_settings_rounded, label: l10n.admin, semanticLabel: l10n.admin, screenIndex: 6),
+          NavItem(icon: Icons.admin_panel_settings_rounded, label: l10n.admin, semanticLabel: l10n.admin, screenIndex: 6),
         if (_currentUser != null)
-          _NavItem(icon: Icons.notifications_rounded, label: l10n.notifications, semanticLabel: l10n.notifications, screenIndex: 7, badge: _unreadNotificationCount),
+          NavItem(icon: Icons.notifications_rounded, label: l10n.notifications, semanticLabel: l10n.notifications, screenIndex: 7, badge: _unreadNotificationCount),
         if (_currentUser != null)
-          _NavItem(icon: Icons.assignment_rounded, label: l10n.forms, semanticLabel: l10n.forms, screenIndex: 8),
+          NavItem(icon: Icons.assignment_rounded, label: l10n.forms, semanticLabel: l10n.forms, screenIndex: 8),
         if (_currentUser != null)
-          _NavItem(icon: Icons.star_rounded, label: l10n.voting, semanticLabel: l10n.voting, screenIndex: 10),
+          NavItem(icon: Icons.star_rounded, label: l10n.voting, semanticLabel: l10n.voting, screenIndex: 10),
       ];
 
   /// Título localizado de la pestaña actual (usado en AppBar y en semántica).
@@ -471,7 +461,7 @@ class _MainScaffoldState extends State<MainScaffold> with WidgetsBindingObserver
   }
 
   /// Construye el icono de navegación con badge y tooltip opcionales.
-  Widget _navIcon(_NavItem item, {String? tooltip}) {
+  Widget _navIcon(NavItem item, {String? tooltip}) {
     final icon = item.badge <= 0 ? Icon(item.icon) : Badge.count(count: item.badge, child: Icon(item.icon));
     if (tooltip == null) return icon;
     return Tooltip(message: tooltip, child: icon);
@@ -533,96 +523,6 @@ class _MainScaffoldState extends State<MainScaffold> with WidgetsBindingObserver
     );
   }
 
-  /// Construye el drawer de navegación con la cabecera de perfil de usuario y los items de navegación.
-  Widget _buildDrawer(ColorScheme colorScheme) {
-    return Drawer(
-      child: Column(
-        children: [
-          DrawerHeader(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  colorScheme.primary,
-                  colorScheme.primary.withAlpha(180),
-                ],
-              ),
-            ),
-            child: SizedBox(
-              width: double.infinity,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  ProfileAvatar(
-                    imageUrl: _currentUser?.avatarUrl,
-                    fallbackText: _currentUser?.username ?? '',
-                    radius: 28,
-                    backgroundColor: colorScheme.onPrimary.withAlpha(60),
-                    foregroundColor: colorScheme.onPrimary,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    _currentUser?.fullName ?? _currentUser?.username ?? l10n.appTitle,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(color: colorScheme.onPrimary, fontWeight: FontWeight.bold),
-                  ),
-                  if (_currentUser?.role != null)
-                    Text(
-                      _currentUser?.role ?? '',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colorScheme.onPrimary.withAlpha(180)),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.zero,
-              children: [
-                for (final item in _visibleNavItems)
-                  ListTile(
-                    leading: Icon(item.icon, size: 22),
-                    title: Text(item.label, style: Theme.of(context).textTheme.bodyLarge),
-                    selected: _selectedIndex == item.screenIndex,
-                    selectedTileColor: colorScheme.primaryContainer.withAlpha(80),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    onTap: () {
-                      Navigator.pop(context);
-                      _navigateToScreen(item.screenIndex);
-                    },
-                  ),
-                const Divider(),
-                ListTile(
-                  leading: const Icon(Icons.language, size: 22),
-                  title: Text(l10n.language, style: Theme.of(context).textTheme.bodyLarge),
-                  subtitle: Text(LocaleService.localeNames[
-                      LocaleService.instance.currentLocale?.languageCode ?? 'en'] ?? 'English'),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  onTap: () => showLanguagePicker(context),
-                ),
-                const Divider(),
-                ListTile(
-                  leading: const Icon(Icons.hub, size: 22),
-                  title: Text('Nodos federados', style: Theme.of(context).textTheme.bodyLarge),
-                  subtitle: const Text('Selección y fallback de backends', style: TextStyle(fontSize: 12)),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const NodeManagementScreen()),
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     l10n = AppLocalizations.of(context)!;
@@ -646,7 +546,7 @@ class _MainScaffoldState extends State<MainScaffold> with WidgetsBindingObserver
                       onPressed: () => Scaffold.of(ctx).openDrawer(),
                     ),
                   ),
-            title: Text(_currentTitle),
+            title: SemanticHeader(text: _currentTitle),
             actions: [
               Tooltip(
                 message: l10n.search,
@@ -717,29 +617,19 @@ class _MainScaffoldState extends State<MainScaffold> with WidgetsBindingObserver
                       ),
                   ],
                 ),
-          drawer: isWide ? null : _buildDrawer(colorScheme),
+          drawer: isWide
+              ? null
+              : AppDrawer(
+                  currentUser: _currentUser,
+                  navItems: _visibleNavItems,
+                  selectedIndex: _selectedIndex,
+                  onNavigate: _navigateToScreen,
+                  l10n: l10n,
+                ),
         );
       },
     );
   }
-}
-
-/// Modelo de item de navegación para la navegación responsive.
-/// Usado por NavigationRail, NavigationBar y Drawer.
-class _NavItem {
-  final IconData icon;
-  final String label;
-  final String semanticLabel; // For accessibility (screen readers)
-  final int screenIndex;
-  final int badge; // Notification count badge
-
-  const _NavItem({
-    required this.icon,
-    required this.label,
-    required this.semanticLabel,
-    required this.screenIndex,
-    this.badge = 0,
-  });
 }
 
 class DegradedNodesBanner extends StatelessWidget {

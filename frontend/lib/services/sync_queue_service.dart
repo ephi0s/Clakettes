@@ -7,6 +7,14 @@ import 'api_service.dart';
 /// Estados posibles para una operación de sincronización en cola.
 enum SyncStatus { pending, syncing, failed }
 
+/// Error de una operación que no debe reintentarse (conflicto o datos inválidos).
+class NonRetryableSyncError implements Exception {
+  final String message;
+  NonRetryableSyncError(this.message);
+  @override
+  String toString() => message;
+}
+
 /// Una mutación realizada sin conexión que debe reproducirse en el backend.
 class SyncOperation {
   final String id;
@@ -255,7 +263,7 @@ class SyncQueueService {
               synced++;
               syncedIds.add(op.id);
             } catch (e) {
-              op.attempts++;
+              op.attempts = e is NonRetryableSyncError ? maxAttempts : op.attempts + 1;
               op.errorMessage = e.toString();
               op.status = op.attempts >= maxAttempts
                   ? SyncStatus.failed
@@ -287,24 +295,36 @@ class SyncQueueService {
     final path = '/${_pluralize(op.entityType)}/'
         '${op.entityId != null ? '${op.entityId}' : ''}';
 
-    switch (op.operation) {
-      case 'create':
-        await api.create(path, op.payload);
-        break;
-      case 'update':
-        if (op.entityId == null) {
-          throw Exception('entityId required for update');
-        }
-        await api.request('PUT', path, body: json.encode(op.payload));
-        break;
-      case 'delete':
-        if (op.entityId == null) {
-          throw Exception('entityId required for delete');
-        }
-        await api.request('DELETE', path);
-        break;
-      default:
-        throw Exception('unknown operation ${op.operation}');
+    try {
+      switch (op.operation) {
+        case 'create':
+          await api.create(path, op.payload);
+          break;
+        case 'update':
+          if (op.entityId == null) {
+            throw NonRetryableSyncError('entityId required for update');
+          }
+          await api.request('PUT', path, body: json.encode(op.payload));
+          break;
+        case 'delete':
+          if (op.entityId == null) {
+            throw NonRetryableSyncError('entityId required for delete');
+          }
+          await api.request('DELETE', path);
+          break;
+        default:
+          throw NonRetryableSyncError('unknown operation ${op.operation}');
+      }
+    } on ApiException catch (e) {
+      if (op.operation == 'create' && e.statusCode == 409) return;
+      if (op.operation == 'delete' && e.statusCode == 404) return;
+      if (op.operation == 'update' && e.statusCode == 409) {
+        throw NonRetryableSyncError('conflict: servidor con datos más recientes');
+      }
+      if (e.statusCode != null && e.statusCode! >= 400 && e.statusCode! < 500 && e.statusCode != 429) {
+        throw NonRetryableSyncError(e.message);
+      }
+      rethrow;
     }
   }
 

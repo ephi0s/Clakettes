@@ -18,6 +18,7 @@ import '../services/chat_backend/websocket_chat_backend.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/crypto_utils.dart';
 import '../widgets/chat_bubble.dart';
+import '../widgets/chat_dialogs.dart';
 import '../widgets/chat_input_bar.dart';
 import '../widgets/emoji_picker.dart';
 
@@ -74,7 +75,7 @@ class _ChatScreenState extends State<ChatScreen> {
   final ScrollController _scrollController = ScrollController();
   final List<Message> _messages = [];
   final Set<String> _typingKeys = {};
-  final List<ChatBubble> _bubbles = [];
+  final ValueNotifier<List<ChatBubble>> _bubbles = ValueNotifier<List<ChatBubble>>([]);
   final ChatService _chatService = ChatService(api: ApiService(), auth: AuthService());
   final ImagePicker _imagePicker = ImagePicker();
 
@@ -97,6 +98,7 @@ class _ChatScreenState extends State<ChatScreen> {
   StreamSubscription<TypingEvent>? _typingSub;
   StreamSubscription<Duration>? _latencySub;
   StreamSubscription<int>? _messageReadSub;
+  Timer? _searchDebounce;
 
   @override
   void initState() {
@@ -175,13 +177,13 @@ class _ChatScreenState extends State<ChatScreen> {
         ? _messages
         : _chatService.searchMessages(_searchController.text);
     final ordered = ChatScreen.dedupAndSort(source);
-    _bubbles
-      ..clear()
-      ..addAll(ordered.map((msg) => ChatBubble(
-            message: msg,
-            isMe: msg.senderId == widget.currentUser?.id,
-            l10n: l10n,
-          )));
+    _bubbles.value = ordered
+        .map((msg) => ChatBubble(
+              message: msg,
+              isMe: msg.senderId == widget.currentUser?.id,
+              l10n: l10n,
+            ))
+        .toList();
   }
 
   /// Restaura la clave de remitente del canal o deriva una clave E2EE por destinatario.
@@ -232,6 +234,8 @@ class _ChatScreenState extends State<ChatScreen> {
     _typingSub?.cancel();
     _latencySub?.cancel();
     _messageReadSub?.cancel();
+    _searchDebounce?.cancel();
+    _bubbles.dispose();
     _chatService.dispose();
     _messageController.dispose();
     _searchController.dispose();
@@ -421,8 +425,13 @@ class _ChatScreenState extends State<ChatScreen> {
         }
       } else if (mounted) {
         setState(() {
-          _bubbles.clear();
-          _bubbles.add(ChatBubble(message: Message(content: l10n.welcomeChat, senderId: 0), isMe: false, senderName: l10n.systemSender));
+          _bubbles.value = [
+            ChatBubble(
+              message: Message(content: l10n.welcomeChat, senderId: 0),
+              isMe: false,
+              senderName: l10n.systemSender,
+            ),
+          ];
           _isLoading = false;
         });
       }
@@ -509,7 +518,7 @@ class _ChatScreenState extends State<ChatScreen> {
     if (widget.currentUser == null) return;
     final result = await showDialog<Map<String, String>>(
       context: context,
-      builder: (ctx) => _VcardDialog(),
+      builder: (ctx) => const VcardDialog(),
     );
     if (result == null) return;
     await _doSend(content: result['name'] ?? '', messageType: 'vcard', vcardData: json.encode(result));
@@ -519,7 +528,7 @@ class _ChatScreenState extends State<ChatScreen> {
     if (widget.currentUser == null) return;
     final result = await showDialog<Map<String, String>>(
       context: context,
-      builder: (ctx) => _IcalDialog(),
+      builder: (ctx) => const IcalDialog(),
     );
     if (result == null) return;
     await _doSend(content: result['title'] ?? '', messageType: 'ical', icalData: json.encode(result));
@@ -577,12 +586,14 @@ class _ChatScreenState extends State<ChatScreen> {
     if (widget.currentUser == null) return;
     setState(() => _isSending = true);
 
-    await _ensureSenderKey();
-
     String packedContent;
-    if (messageType == 'text') {
-      packedContent = await _prepareContent(content, widget.channel?.id ?? 0);
-    } else {
+    try {
+      await _ensureSenderKey();
+      packedContent = messageType == 'text'
+          ? await _prepareContent(content, widget.channel?.id ?? 0)
+          : content;
+    } catch (e) {
+      debugPrint('Error: $e');
       packedContent = content;
     }
 
@@ -822,7 +833,12 @@ class _ChatScreenState extends State<ChatScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
               child: TextField(
                 controller: _searchController,
-                onChanged: (_) => setState(_rebuildBubbles),
+                onChanged: (_) {
+                  _searchDebounce?.cancel();
+                  _searchDebounce = Timer(const Duration(milliseconds: 250), () {
+                    if (mounted) _rebuildBubbles();
+                  });
+                },
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.search, size: 18),
                   hintText: ChatScreen.searchHint,
@@ -836,11 +852,20 @@ class _ChatScreenState extends State<ChatScreen> {
                 ? Center(child: Text(l10n.loading))
                 : RefreshIndicator(
                     onRefresh: _loadMessages,
-                    child: ListView.builder(
-                      controller: _scrollController,
-                      padding: const EdgeInsets.all(8),
-                      itemCount: _bubbles.length,
-                      itemBuilder: (context, index) => ChatBubbleWidget(bubble: _bubbles[index], l10n: l10n),
+                    child: ValueListenableBuilder<List<ChatBubble>>(
+                      valueListenable: _bubbles,
+                      builder: (context, bubbles, _) => ListView.builder(
+                        controller: _scrollController,
+                        padding: const EdgeInsets.all(8),
+                        itemCount: bubbles.length,
+                        itemBuilder: (context, index) {
+                          final bubble = bubbles[index];
+                          return RepaintBoundary(
+                            key: ValueKey(bubble.message.id ?? bubble.message.createdAt),
+                            child: ChatBubbleWidget(bubble: bubble, l10n: l10n),
+                          );
+                        },
+                      ),
                     ),
                   ),
           ),
@@ -858,89 +883,4 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 }
 
-// -- Dialogs ------------------------------------------------------------------
 
-/// Diálogo para componer un contacto vCard y enviarlo como mensaje.
-class _VcardDialog extends StatefulWidget {
-  @override
-  State<_VcardDialog> createState() => _VcardDialogState();
-}
-
-class _VcardDialogState extends State<_VcardDialog> {
-  final _nameCtrl = TextEditingController();
-  final _phoneCtrl = TextEditingController();
-  final _emailCtrl = TextEditingController();
-  late AppLocalizations l10n;
-
-  @override
-  void didChangeDependencies() { super.didChangeDependencies(); l10n = AppLocalizations.of(context)!; }
-
-  @override
-  void dispose() { _nameCtrl.dispose(); _phoneCtrl.dispose(); _emailCtrl.dispose(); super.dispose(); }
-
-  @override
-  Widget build(BuildContext context) {
-    l10n = AppLocalizations.of(context)!;
-    return AlertDialog(
-      title: Row(children: [const Icon(Icons.contact_page), const SizedBox(width: 8), Text(l10n.sendContact)]),
-      content: Column(mainAxisSize: MainAxisSize.min, children: [
-        TextField(controller: _nameCtrl, decoration: InputDecoration(labelText: l10n.name)),
-        const SizedBox(height: 8),
-        TextField(controller: _phoneCtrl, decoration: InputDecoration(labelText: l10n.phone), keyboardType: TextInputType.phone),
-        const SizedBox(height: 8),
-        TextField(controller: _emailCtrl, decoration: InputDecoration(labelText: l10n.email), keyboardType: TextInputType.emailAddress),
-      ]),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
-        FilledButton(onPressed: () {
-          if (_nameCtrl.text.trim().isEmpty) return;
-          Navigator.pop(context, {'name': _nameCtrl.text.trim(), 'phone': _phoneCtrl.text.trim(), 'email': _emailCtrl.text.trim()});
-        }, child: Text(l10n.send)),
-      ],
-    );
-  }
-}
-
-/// Diálogo para componer un evento iCal y enviarlo como mensaje.
-class _IcalDialog extends StatefulWidget {
-  @override
-  State<_IcalDialog> createState() => _IcalDialogState();
-}
-
-class _IcalDialogState extends State<_IcalDialog> {
-  final _titleCtrl = TextEditingController();
-  final _startCtrl = TextEditingController();
-  final _endCtrl = TextEditingController();
-  final _descCtrl = TextEditingController();
-  late AppLocalizations l10n;
-
-  @override
-  void didChangeDependencies() { super.didChangeDependencies(); l10n = AppLocalizations.of(context)!; }
-
-  @override
-  void dispose() { _titleCtrl.dispose(); _startCtrl.dispose(); _endCtrl.dispose(); _descCtrl.dispose(); super.dispose(); }
-
-  @override
-  Widget build(BuildContext context) {
-    l10n = AppLocalizations.of(context)!;
-    return AlertDialog(
-      title: Row(children: [const Icon(Icons.calendar_today), const SizedBox(width: 8), Text(l10n.sendEvent)]),
-      content: Column(mainAxisSize: MainAxisSize.min, children: [
-        TextField(controller: _titleCtrl, decoration: InputDecoration(labelText: l10n.title)),
-        const SizedBox(height: 8),
-        TextField(controller: _startCtrl, decoration: InputDecoration(labelText: l10n.startDateHint)),
-        const SizedBox(height: 8),
-        TextField(controller: _endCtrl, decoration: InputDecoration(labelText: l10n.endDateHint)),
-        const SizedBox(height: 8),
-        TextField(controller: _descCtrl, decoration: InputDecoration(labelText: l10n.description), maxLines: 2),
-      ]),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
-        FilledButton(onPressed: () {
-          if (_titleCtrl.text.trim().isEmpty) return;
-          Navigator.pop(context, {'title': _titleCtrl.text.trim(), 'start': _startCtrl.text.trim(), 'end': _endCtrl.text.trim(), 'description': _descCtrl.text.trim()});
-        }, child: Text(l10n.send)),
-      ],
-    );
-  }
-}

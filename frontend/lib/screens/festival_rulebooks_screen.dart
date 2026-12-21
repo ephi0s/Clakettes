@@ -84,30 +84,24 @@ class _FestivalRulebooksScreenState extends State<FestivalRulebooksScreen> {
     if (!r.hasDocument) return;
     if (await openUrl(_resolveUrl(r))) return;
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.loadError), behavior: SnackBarBehavior.floating),
-      );
+      showAppSnack(context, l10n.loadError);
     }
   }
 
   Future<void> _downloadDocument(FestivalRulebook r) async {
-    if (r.fileUrl == null) return;
+    if (!mounted || r.fileUrl == null) return;
+    final fileUrl = r.fileUrl!;
     try {
-      final bytes = await api.getBytes(r.fileUrl!);
-      final name = r.fileUrl!.split('/').lastWhere((s) => s.isNotEmpty, orElse: () => 'bases.pdf');
+      final bytes = await api.getBytes(fileUrl);
+      final name = Uri.tryParse(fileUrl)?.pathSegments.lastWhere(
+            (s) => s.isNotEmpty,
+            orElse: () => 'bases.pdf',
+          ) ?? 'bases.pdf';
       await downloadFile(bytes, name);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.exportSuccess), behavior: SnackBarBehavior.floating),
-        );
-      }
+      if (mounted) showAppSnack(context, l10n.exportSuccess);
     } catch (e) {
       debugPrint('Error: $e');
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.exportError), behavior: SnackBarBehavior.floating),
-        );
-      }
+      if (mounted) showAppSnack(context, l10n.errorFor(e));
     }
   }
 
@@ -120,11 +114,16 @@ class _FestivalRulebooksScreenState extends State<FestivalRulebooksScreen> {
     String? pickedPdfName;
     final formKey = GlobalKey<FormState>();
 
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          title: Text(existing == null ? l10n.newRulebook : l10n.editRulebook),
+    bool? saved;
+    String title = '';
+    String description = '';
+    String externalUrl = '';
+    try {
+      saved = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, setDialogState) => AlertDialog(
+            title: Text(existing == null ? l10n.newRulebook : l10n.editRulebook),
           content: SingleChildScrollView(
             child: Form(
               key: formKey,
@@ -194,9 +193,7 @@ class _FestivalRulebooksScreenState extends State<FestivalRulebooksScreen> {
               onPressed: () {
                 if (!(formKey.currentState?.validate() ?? false)) return;
                 if (existing == null && pickedPdf == null && urlCtl.text.trim().isEmpty) {
-                  ScaffoldMessenger.of(ctx).showSnackBar(
-                    SnackBar(content: Text(l10n.rulebookDocumentRequired), behavior: SnackBarBehavior.floating),
-                  );
+                  showAppSnack(ctx, l10n.rulebookDocumentRequired);
                   return;
                 }
                 Navigator.pop(ctx, true);
@@ -206,7 +203,15 @@ class _FestivalRulebooksScreenState extends State<FestivalRulebooksScreen> {
           ],
         ),
       ),
-    );
+      );
+    } finally {
+      title = titleCtl.text.trim();
+      description = descCtl.text.trim();
+      externalUrl = urlCtl.text.trim();
+      titleCtl.dispose();
+      descCtl.dispose();
+      urlCtl.dispose();
+    }
     if (saved != true) return;
     try {
       if (existing == null) {
@@ -214,38 +219,38 @@ class _FestivalRulebooksScreenState extends State<FestivalRulebooksScreen> {
           await api.uploadRulebook(
             widget.festivalId,
             platformFileToXFile(pickedPdf!),
-            title: titleCtl.text.trim(),
-            description: descCtl.text.trim().isEmpty ? null : descCtl.text.trim(),
+            title: title,
+            description: description.isEmpty ? null : description,
             category: category,
-            externalUrl: urlCtl.text.trim().isEmpty ? null : urlCtl.text.trim(),
+            externalUrl: externalUrl.isEmpty ? null : externalUrl,
           );
         } else {
           await api.createRulebook(
             widget.festivalId,
             FestivalRulebook(
               festivalId: widget.festivalId,
-              title: titleCtl.text.trim(),
-              description: descCtl.text.trim().isEmpty ? null : descCtl.text.trim(),
+              title: title,
+              description: description.isEmpty ? null : description,
               category: category,
-              externalUrl: urlCtl.text.trim(),
+              externalUrl: externalUrl,
             ),
           );
         }
       } else {
         await api.updateRulebook(widget.festivalId, existing.id!, {
-          'title': titleCtl.text.trim(),
-          'description': descCtl.text.trim().isEmpty ? null : descCtl.text.trim(),
+          'title': title,
+          'description': description.isEmpty ? null : description,
           'category': category,
-          'external_url': urlCtl.text.trim().isEmpty ? null : urlCtl.text.trim(),
+          'external_url': externalUrl.isEmpty ? null : externalUrl,
         });
         if (pickedPdf != null) {
           await api.uploadRulebook(
             widget.festivalId,
             platformFileToXFile(pickedPdf!),
-            title: titleCtl.text.trim(),
-            description: descCtl.text.trim().isEmpty ? null : descCtl.text.trim(),
+            title: title,
+            description: description.isEmpty ? null : description,
             category: category,
-            externalUrl: urlCtl.text.trim().isEmpty ? null : urlCtl.text.trim(),
+            externalUrl: externalUrl.isEmpty ? null : externalUrl,
           );
           await api.deleteRulebook(widget.festivalId, existing.id!);
         }
@@ -254,9 +259,7 @@ class _FestivalRulebooksScreenState extends State<FestivalRulebooksScreen> {
     } catch (e) {
       debugPrint('Error: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.errorFor(e)), behavior: SnackBarBehavior.floating),
-        );
+        showAppSnack(context, l10n.errorFor(e));
       }
     }
   }
@@ -270,9 +273,7 @@ class _FestivalRulebooksScreenState extends State<FestivalRulebooksScreen> {
         _loadData();
       } catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.errorFor(e)), behavior: SnackBarBehavior.floating),
-          );
+          showAppSnack(context, l10n.errorFor(e));
         }
       }
     }

@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 import jwt
 
-from app.auth import _hash_token
+from app.auth import hash_token
 from app.config import settings
 from app.models.user_session import UserSession
 
@@ -102,7 +102,7 @@ class TestTokenTypeValidation:
         db_session.add(
             UserSession(
                 user_id=user_id,
-                token_hash=_hash_token(token),
+                token_hash=hash_token(token),
                 refresh_token_hash="placeholder",
                 is_active=True,
                 expires_at=datetime.now(timezone.utc) + timedelta(days=30),

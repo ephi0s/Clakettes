@@ -45,14 +45,6 @@ from app.models.role import Role
 from app.models.participant_tag import ParticipantTag
 
 
-def get_role_field_type(section: RegistrationFormSection) -> FormFieldType:
-    return FormFieldType.ROLE_SELECTOR if section.allow_multiple_roles else FormFieldType.ROLE_SELECTOR
-
-
-def get_tag_field_type(section: RegistrationFormSection) -> FormFieldType:
-    return FormFieldType.TAG_SELECTOR
-
-
 def map_status(status_str: str) -> SubmissionStatus:
     mapping = {
         "pending": SubmissionStatus.SUBMITTED,
@@ -141,8 +133,11 @@ def migrate(db: Session, dry_run: bool = False):
                 db.flush()
                 field_sort += 1
 
+                roles_by_id = {
+                    r.id: r for r in db.query(Role).filter(Role.id.in_([ra.role_id for ra in role_assignments])).all()
+                }
                 for ra in role_assignments:
-                    role = db.query(Role).filter(Role.id == ra.role_id).first()
+                    role = roles_by_id.get(ra.role_id)
                     if not role:
                         continue
                     opt = FormFieldOption(
@@ -174,8 +169,14 @@ def migrate(db: Session, dry_run: bool = False):
                 db.flush()
                 field_sort += 1
 
+                tags_by_id = {
+                    t.id: t
+                    for t in db.query(ParticipantTag)
+                    .filter(ParticipantTag.id.in_([ta.tag_id for ta in tag_assignments]))
+                    .all()
+                }
                 for ta in tag_assignments:
-                    tag = db.query(ParticipantTag).filter(ParticipantTag.id == ta.tag_id).first()
+                    tag = tags_by_id.get(ta.tag_id)
                     if not tag:
                         continue
                     opt = FormFieldOption(
@@ -236,13 +237,15 @@ def migrate(db: Session, dry_run: bool = False):
 
     for lr in legacy_registrations:
         new_form_id = form_id_map.get(lr.form_id)
-        link_id_map.get(lr.link_id)
 
         if dry_run:
             print(f"  [DRY-RUN] Would create FormResponse from FestivalRegistration id={lr.id}")
             reg_id_map[lr.id] = None
             continue
 
+        legacy_link = (
+            db.query(RegistrationFormLink).filter(RegistrationFormLink.id == lr.link_id).first() if lr.link_id else None
+        )
         resp = FormResponse(
             id=lr.id,
             form_id=new_form_id or lr.form_id,
@@ -253,9 +256,7 @@ def migrate(db: Session, dry_run: bool = False):
             reviewer_id=lr.approved_by,
             reviewed_at=lr.approved_at,
             review_notes=lr.notes,
-            link_token=db.query(RegistrationFormLink).filter(RegistrationFormLink.id == lr.link_id).first().token
-            if lr.link_id
-            else None,
+            link_token=legacy_link.token if legacy_link else None,
         )
         db.add(resp)
         db.flush()
@@ -267,41 +268,59 @@ def migrate(db: Session, dry_run: bool = False):
             db.query(RegistrationSectionSelection).filter(RegistrationSectionSelection.registration_id == lr.id).all()
         )
 
-        for sel in selections:
-            section = db.query(RegistrationFormSection).filter(RegistrationFormSection.id == sel.section_id).first()
-            if not section:
-                continue
-
-            page = (
-                db.query(FormPage)
+        section_ids = {sel.section_id for sel in selections}
+        sections = (
+            {
+                s.id: s
+                for s in db.query(RegistrationFormSection).filter(RegistrationFormSection.id.in_(section_ids)).all()
+            }
+            if section_ids
+            else {}
+        )
+        pages = (
+            {
+                p.id: p
+                for p in db.query(FormPage)
                 .filter(
-                    FormPage.id == sel.section_id,
+                    FormPage.id.in_(section_ids),
                     FormPage.form_id == (new_form_id or lr.form_id),
                 )
-                .first()
-            )
+                .all()
+            }
+            if section_ids
+            else {}
+        )
+        fields_by_page: dict[int, dict] = {}
+        if pages:
+            for field in (
+                db.query(FormField)
+                .filter(
+                    FormField.page_id.in_(pages.keys()),
+                    FormField.field_type.in_([FormFieldType.ROLE_SELECTOR, FormFieldType.TAG_SELECTOR]),
+                )
+                .all()
+            ):
+                fields_by_page.setdefault(field.page_id, {})[field.field_type] = field
+        role_ids = {sel.role_id for sel in selections if sel.role_id}
+        roles = {r.id: r for r in db.query(Role).filter(Role.id.in_(role_ids)).all()} if role_ids else {}
+        tag_ids = {tag_id for sel in selections for tag_id in (sel.additional_tags or [])}
+        tags = (
+            {t.id: t for t in db.query(ParticipantTag).filter(ParticipantTag.id.in_(tag_ids)).all()} if tag_ids else {}
+        )
+
+        for sel in selections:
+            if sel.section_id not in sections:
+                continue
+            page = pages.get(sel.section_id)
             if not page:
                 continue
 
-            role_field = (
-                db.query(FormField)
-                .filter(
-                    FormField.page_id == page.id,
-                    FormField.field_type == FormFieldType.ROLE_SELECTOR,
-                )
-                .first()
-            )
-            tag_field = (
-                db.query(FormField)
-                .filter(
-                    FormField.page_id == page.id,
-                    FormField.field_type == FormFieldType.TAG_SELECTOR,
-                )
-                .first()
-            )
+            page_fields = fields_by_page.get(page.id, {})
+            role_field = page_fields.get(FormFieldType.ROLE_SELECTOR)
+            tag_field = page_fields.get(FormFieldType.TAG_SELECTOR)
 
             if role_field and sel.role_id:
-                role = db.query(Role).filter(Role.id == sel.role_id).first()
+                role = roles.get(sel.role_id)
                 if role:
                     ffv = FormFieldResponse(
                         response_id=resp.id,
@@ -311,11 +330,11 @@ def migrate(db: Session, dry_run: bool = False):
                     db.add(ffv)
 
             if tag_field and sel.additional_tags:
-                tag_values = []
-                for tag_id in sel.additional_tags or []:
-                    tag = db.query(ParticipantTag).filter(ParticipantTag.id == tag_id).first()
-                    if tag:
-                        tag_values.append(tag.name.lower().replace(" ", "_"))
+                tag_values = [
+                    tags[tag_id].name.lower().replace(" ", "_")
+                    for tag_id in sel.additional_tags or []
+                    if tag_id in tags
+                ]
                 if tag_values:
                     ffv = FormFieldResponse(
                         response_id=resp.id,

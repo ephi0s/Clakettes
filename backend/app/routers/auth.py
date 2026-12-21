@@ -28,7 +28,7 @@ def _check_rate_limit(ip: str):
 
 
 @router.post("/login", response_model=LoginResponse)
-async def login(user_login: UserLogin, request: Request, db: Session = Depends(get_db)):
+def login(user_login: UserLogin, request: Request, db: Session = Depends(get_db)):
     """Authenticate user by username/password and return JWT with refresh token."""
     ip = client_ip(request)
     _check_rate_limit(ip)

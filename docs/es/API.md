@@ -163,6 +163,57 @@ Todas las subidas devuelven una ruta relativa `/uploads/<carpeta>/<archivo>`, nu
 | GET | `/api/users/{user_id}/role-transitions` | sí |
 | GET | `/api/users/{user_id}/role-check` | sí |
 
+## `event_attendance` → `/api`
+
+| Método | Ruta | Auth |
+|---|---|---|
+| GET | `/api/events/{event_id}/reservations` | sí |
+| POST | `/api/events/{event_id}/reservations` | sí |
+| PUT | `/api/reservations/{reservation_id}` | sí |
+| POST | `/api/reservations/{reservation_id}/confirm` | sí |
+| POST | `/api/reservations/{reservation_id}/cancel` | sí |
+| DELETE | `/api/reservations/{reservation_id}` | sí |
+| GET | `/api/events/{event_id}/attendees` | sí |
+| POST | `/api/events/{event_id}/attendees` | sí |
+| GET | `/api/attendees/{attendee_id}` | sí |
+| PUT | `/api/attendees/{attendee_id}` | sí |
+| POST | `/api/attendees/{attendee_id}/check-in` | sí |
+| GET | `/api/events/{event_id}/attendees/counts` | no |
+| GET | `/api/events/{event_id}/attendees/export/csv` | sí |
+| DELETE | `/api/attendees/{attendee_id}` | sí |
+| POST | `/api/events/{event_id}/assign-vip` | sí |
+| GET | `/api/users/me/events` | sí |
+| GET | `/api/users/me/events/{event_id}/reservation` | sí |
+
+## `event_public` → `/api`
+
+| Método | Ruta | Auth |
+|---|---|---|
+| GET | `/api/festivals/{festival_id}/awards` | no |
+| POST | `/api/festivals/{festival_id}/awards` | sí |
+| PUT | `/api/awards/{award_id}` | sí |
+| DELETE | `/api/awards/{award_id}` | sí |
+| PATCH | `/api/awards/{award_id}/recipient-verification` | sí |
+| GET | `/api/users/{user_id}/awards` | no |
+| GET | `/api/public/profile/{token}` | no |
+| GET | `/api/festivals/{festival_id}/users/{user_id}/profile` | no |
+
+## `event_venue` → `/api`
+
+| Método | Ruta | Auth |
+|---|---|---|
+| GET | `/api/events/{event_id}/ticket-types` | no |
+| POST | `/api/events/{event_id}/ticket-types` | sí |
+| PUT | `/api/ticket-types/{tt_id}` | sí |
+| DELETE | `/api/ticket-types/{tt_id}` | sí |
+| GET | `/api/events/{event_id}/seats` | no |
+| POST | `/api/events/{event_id}/seats/bulk` | sí |
+| GET | `/api/events/{event_id}/seats/sections` | no |
+| GET | `/api/events/{event_id}/seats/counts` | no |
+| PUT | `/api/seats/{seat_id}` | sí |
+| POST | `/api/seats/{seat_id}/release` | sí |
+| DELETE | `/api/seats/{seat_id}` | sí |
+
 ## `events` → `/api`
 
 | Método | Ruta | Auth |
@@ -175,48 +226,12 @@ Todas las subidas devuelven una ruta relativa `/uploads/<carpeta>/<archivo>`, nu
 | DELETE | `/api/events/{event_id}` | sí |
 | GET | `/api/festivals/{festival_id}/events/programacion` | no |
 | GET | `/api/festivals/{festival_id}/events/check-conflict` | sí |
-| GET | `/api/events/{event_id}/screenings` | no |
+| GET | `/api/events/{event_id}/screenings` | opcional |
 | PATCH | `/api/events/{event_id}/screenings/{shortfilm_id}` | sí |
 | PUT | `/api/events/{event_id}/screenings/{shortfilm_id}/notes` | sí |
 | PUT | `/api/events/{event_id}/screenings` | sí |
-| GET | `/api/festivals/{festival_id}/screenings` | no |
+| GET | `/api/festivals/{festival_id}/screenings` | opcional |
 | GET | `/api/events/{event_id}/occupancy` | no |
-| GET | `/api/events/{event_id}/ticket-types` | no |
-| POST | `/api/events/{event_id}/ticket-types` | sí |
-| PUT | `/api/ticket-types/{tt_id}` | sí |
-| DELETE | `/api/ticket-types/{tt_id}` | sí |
-| GET | `/api/events/{event_id}/seats` | no |
-| POST | `/api/events/{event_id}/seats/bulk` | sí |
-| GET | `/api/events/{event_id}/seats/sections` | no |
-| GET | `/api/events/{event_id}/seats/counts` | no |
-| PUT | `/api/seats/{seat_id}` | sí |
-| POST | `/api/seats/{seat_id}/release` | sí |
-| DELETE | `/api/seats/{seat_id}` | sí |
-| GET | `/api/events/{event_id}/reservations` | sí |
-| POST | `/api/events/{event_id}/reservations` | sí |
-| PUT | `/api/reservations/{reservation_id}` | sí |
-| POST | `/api/reservations/{reservation_id}/confirm` | sí |
-| POST | `/api/reservations/{reservation_id}/cancel` | sí |
-| DELETE | `/api/reservations/{reservation_id}` | sí |
-| GET | `/api/events/{event_id}/attendees` | sí |
-| POST | `/api/events/{event_id}/attendees` | sí |
-| GET | `/api/attendees/{attendee_id}` | no |
-| PUT | `/api/attendees/{attendee_id}` | sí |
-| POST | `/api/attendees/{attendee_id}/check-in` | sí |
-| GET | `/api/events/{event_id}/attendees/counts` | no |
-| GET | `/api/events/{event_id}/attendees/export/csv` | sí |
-| DELETE | `/api/attendees/{attendee_id}` | sí |
-| POST | `/api/events/{event_id}/assign-vip` | sí |
-| GET | `/api/users/me/events` | sí |
-| GET | `/api/users/me/events/{event_id}/reservation` | sí |
-| GET | `/api/festivals/{festival_id}/awards` | no |
-| POST | `/api/festivals/{festival_id}/awards` | sí |
-| PUT | `/api/awards/{award_id}` | sí |
-| DELETE | `/api/awards/{award_id}` | sí |
-| PATCH | `/api/awards/{award_id}/recipient-verification` | sí |
-| GET | `/api/users/{user_id}/awards` | no |
-| GET | `/api/public/profile/{token}` | no |
-| GET | `/api/festivals/{festival_id}/users/{user_id}/profile` | no |
 
 ## `federation` → `/api/federation`
 
@@ -231,51 +246,18 @@ Todas las subidas devuelven una ruta relativa `/uploads/<carpeta>/<archivo>`, nu
 | GET | `/api/federation/reports` | no |
 | DELETE | `/api/federation/users/{user_ref}` | no |
 | GET | `/api/federation/export/{user_ref}` | no |
-| GET | `/api/federation/health` (obsoleto) | no |
 | POST | `/api/federation/verify` | no |
 | POST | `/api/federation/publish` | JWT de federación |
 | POST | `/api/federation/recover` | no |
 | POST | `/api/federation/bridge` | JWT de federación |
-| GET | `/api/federation/aggregate-nodes` (obsoleto) | no |
-| GET | `/api/federation/keys` (obsoleto) | no |
-| GET | `/api/federation/events` (obsoleto) | no |
-| GET | `/api/federation/capabilities` (obsoleto) | no |
-| GET | `/api/federation/status` (obsoleto) | no |
-| GET | `/api/federation/info` (obsoleto) | no |
-| GET | `/api/federation/ping` (obsoleto) | no |
 | POST | `/api/federation/echo` | no |
 | GET | `/api/federation/time` | no |
-| GET | `/api/federation/version` (obsoleto) | no |
 | POST | `/api/federation/checksum` | no |
-| POST | `/api/federation/notify` (obsoleto) | no |
-| POST | `/api/federation/subscribe` (obsoleto) | no |
-| POST | `/api/federation/unsubscribe` (obsoleto) | no |
-| GET | `/api/federation/discover` (obsoleto) | no |
 | POST | `/api/federation/register` | JWT de federación |
 | POST | `/api/federation/unregister` | no |
 | POST | `/api/federation/sync` | no |
 | POST | `/api/federation/reconcile` | no |
-| GET | `/api/federation/heartbeat` (obsoleto) | no |
 | GET | `/api/federation/whoami` | JWT de federación |
-| GET | `/api/federation/peers` (obsoleto) | no |
-| GET | `/api/federation/links` (obsoleto) | no |
-| GET | `/api/federation/stats` (obsoleto) | no |
-| GET | `/api/federation/config` (obsoleto) | no |
-| GET | `/api/federation/status-check` (obsoleto) | no |
-| GET | `/api/federation/ready` (obsoleto) | no |
-| GET | `/api/federation/live` (obsoleto) | no |
-| GET | `/api/federation/alive` (obsoleto) | no |
-| GET | `/api/federation/down` (obsoleto) | no |
-| GET | `/api/federation/maintenance` (obsoleto) | no |
-| GET | `/api/federation/readyz` (obsoleto) | no |
-| GET | `/api/federation/livez` (obsoleto) | no |
-| GET | `/api/federation/healthz` (obsoleto) | no |
-| GET | `/api/federation/ok` (obsoleto) | no |
-| GET | `/api/federation/yes` (obsoleto) | no |
-| GET | `/api/federation/no` (obsoleto) | no |
-| GET | `/api/federation/maybe` (obsoleto) | no |
-| GET | `/api/federation/always` (obsoleto) | no |
-| GET | `/api/federation/never` (obsoleto) | no |
 | POST | `/api/federation/import` | no |
 | POST | `/api/federation/dedup` | no |
 | POST | `/api/federation/retry` | no |
@@ -294,9 +276,9 @@ Todas las subidas devuelven una ruta relativa `/uploads/<carpeta>/<archivo>`, nu
 | Método | Ruta | Auth |
 |---|---|---|
 | POST | `/api/federation/chat/bridge/inbound` | no |
-| POST | `/api/federation/chat/bridge/outbound` | no |
-| GET | `/api/federation/chat/bridge/config` | no |
-| GET | `/api/federation/chat/messages` | no |
+| POST | `/api/federation/chat/bridge/outbound` | sí (admin) |
+| GET | `/api/federation/chat/bridge/config` | sí (admin) |
+| GET | `/api/federation/chat/messages` | sí (admin) |
 
 ## `federation_events` → `/api/federation/events`
 
@@ -514,6 +496,14 @@ Todas las subidas devuelven una ruta relativa `/uploads/<carpeta>/<archivo>`, nu
 | POST | `/api/registration-forms/{form_id}/links` | sí |
 | DELETE | `/api/registration-form-links/{link_id}` | sí |
 | POST | `/api/registration-form-links/{link_id}/regenerate` | sí |
+| POST | `/api/registration-forms/{form_id}/sections` | sí |
+| PUT | `/api/registration-forms/{form_id}/sections/{section_id}` | sí |
+| DELETE | `/api/registration-forms/{form_id}/sections/{section_id}` | sí |
+
+## `registrations` → `/api`
+
+| Método | Ruta | Auth |
+|---|---|---|
 | GET | `/api/festivals/{festival_id}/registrations` | sí |
 | GET | `/api/festivals/{festival_id}/registrations/export/csv` | sí |
 | GET | `/api/festivals/{festival_id}/registrations/export/pdf` | sí |
@@ -524,9 +514,6 @@ Todas las subidas devuelven una ruta relativa `/uploads/<carpeta>/<archivo>`, nu
 | POST | `/api/registrations/{registration_id}/payment/mark-paid` | sí |
 | POST | `/api/registrations/{registration_id}/payment/mark-refunded` | sí |
 | DELETE | `/api/registrations/{registration_id}` | sí |
-| POST | `/api/registration-forms/{form_id}/sections` | sí |
-| PUT | `/api/registration-forms/{form_id}/sections/{section_id}` | sí |
-| DELETE | `/api/registration-forms/{form_id}/sections/{section_id}` | sí |
 
 ## `role_groups` → `/api`
 

@@ -8,13 +8,22 @@ import 'package:clakettes/services/sync_queue_service.dart';
 class _FakeApi implements ApiService {
   int calls = 0;
   bool throwError = false;
+  ApiException? error;
   Completer<void>? gate;
 
   @override
   Future<dynamic> create(String path, Object body) async {
     calls++;
     if (gate != null) await gate!.future;
+    if (error != null) throw error!;
     if (throwError) throw Exception('boom');
+    return <String, dynamic>{};
+  }
+
+  @override
+  Future<dynamic> request(String method, String path, {Object? body, bool withAuth = true}) async {
+    calls++;
+    if (error != null) throw error!;
     return <String, dynamic>{};
   }
 
@@ -211,6 +220,59 @@ void main() {
       expect(sync.pendingCount, 0);
       expect(sync.hasPending, isFalse);
       expect(sync.pendingCount, 0);
+    });
+
+    test('create conflict (409) is treated as already synced', () async {
+      final fake = _FakeApi()..error = ApiException('exists', statusCode: 409);
+      final sync = SyncQueueService(api: fake);
+      await sync.init();
+      await sync.enqueue(
+        entityType: 'festival',
+        operation: 'create',
+        payload: {'name': 'F1'},
+      );
+
+      final result = await sync.syncAll();
+      expect(result['synced'], 1);
+      expect(sync.pendingCount, 0);
+    });
+
+    test('delete of a missing entity (404) is treated as already synced', () async {
+      final fake = _FakeApi()..error = ApiException('gone', statusCode: 404);
+      final sync = SyncQueueService(api: fake);
+      await sync.init();
+      await sync.enqueue(
+        entityType: 'message',
+        operation: 'delete',
+        entityId: 7,
+        payload: {},
+      );
+
+      final result = await sync.syncAll();
+      expect(result['synced'], 1);
+      expect(sync.pendingCount, 0);
+    });
+
+    test('update conflict (409) fails immediately without retries', () async {
+      final fake = _FakeApi()..error = ApiException('conflict', statusCode: 409);
+      final sync = SyncQueueService(api: fake);
+      await sync.init();
+      await sync.enqueue(
+        entityType: 'shortfilm',
+        operation: 'update',
+        entityId: 3,
+        payload: {'title': 'X'},
+      );
+
+      final result = await sync.syncAll();
+      expect(result['failed'], 1);
+      expect(sync.pendingCount, 0);
+
+      final box = await Hive.openBox('sync_queue');
+      final raw = box.get('operations') as List;
+      final op = SyncOperation.fromJson(Map<String, dynamic>.from(raw[0]));
+      expect(op.status, SyncStatus.failed);
+      expect(op.attempts, SyncQueueService.maxAttempts);
     });
 
     test('enqueue rejects unknown entityType', () async {

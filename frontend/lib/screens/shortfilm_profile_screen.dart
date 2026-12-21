@@ -6,12 +6,11 @@ import '../models/film_location_model.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import '../widgets/reusable_widgets.dart';
+import '../widgets/film_locations_section.dart';
 import '../widgets/confirm_dialog.dart';
-import '../widgets/film_location_card.dart';
 import '../widgets/location_selector.dart';
 import 'login_screen.dart';
 import 'festival_profile_screen.dart';
-import 'location_detail_screen.dart';
 
 /// Muestra el perfil de un cortometraje y permite editarlo.
 ///
@@ -118,7 +117,7 @@ class _ShortFilmProfileScreenState extends State<ShortFilmProfileScreen> {
           }
         } catch (e) {
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${l10n.error}: $e')));
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorFor(e))));
           }
         }
       },
@@ -139,7 +138,7 @@ class _ShortFilmProfileScreenState extends State<ShortFilmProfileScreen> {
       if (mounted) setState(() => _filmLocations.removeWhere((f) => f.id == fl.id));
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${l10n.error}: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorFor(e))));
       }
     }
   }
@@ -172,23 +171,13 @@ class _ShortFilmProfileScreenState extends State<ShortFilmProfileScreen> {
 
       if (mounted) {
         setState(() => _isEditing = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.profileUpdated),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        showAppSnack(context, l10n.profileUpdated);
         Navigator.pop(context, true);
       }
     } catch (e) {
       debugPrint('Error: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.loadError),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        showAppSnack(context, l10n.loadError);
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -210,12 +199,7 @@ class _ShortFilmProfileScreenState extends State<ShortFilmProfileScreen> {
     } catch (e) {
       debugPrint('Error: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.loadError),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        showAppSnack(context, l10n.loadError);
       }
     }
   }
@@ -236,7 +220,7 @@ class _ShortFilmProfileScreenState extends State<ShortFilmProfileScreen> {
     } catch (e) {
       debugPrint('Error: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.error), behavior: SnackBarBehavior.floating));
+        showAppSnack(context, l10n.error);
       }
     }
   }
@@ -501,7 +485,14 @@ class _ShortFilmProfileScreenState extends State<ShortFilmProfileScreen> {
           ),
         ),
         const SizedBox(height: 24),
-        _buildFilmLocationsSection(theme, colorScheme),
+        FilmLocationsSection(
+          filmLocations: _filmLocations,
+          locationCache: _locationCache,
+          isLoggedIn: _isLoggedIn,
+          onAdd: _addFilmLocation,
+          onRemove: _removeFilmLocation,
+          l10n: l10n,
+        ),
       ],
     );
   }
@@ -613,70 +604,4 @@ class _ShortFilmProfileScreenState extends State<ShortFilmProfileScreen> {
     );
   }
 
-  /// Sección con las localizaciones de rodaje del cortometraje.
-  Widget _buildFilmLocationsSection(ThemeData theme, ColorScheme colorScheme) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.place, color: colorScheme.primary, size: 20),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(l10n.filmLocations, style: theme.textTheme.titleSmall?.copyWith(color: colorScheme.primary)),
-                ),
-              ),
-              if (_isLoggedIn)
-                Semantics(
-                  label: l10n.addFilmLocation,
-                  child: Tooltip(
-                    message: l10n.addFilmLocation,
-                    child: IconButton(
-                      icon: Icon(Icons.add_location_alt, size: 20, color: colorScheme.primary),
-                      onPressed: _addFilmLocation,
-                      visualDensity: VisualDensity.compact,
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          if (_filmLocations.isEmpty)
-            Semantics(
-              label: l10n.noLocationsShotHere,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(
-                  l10n.noLocationsShotHere,
-                  style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
-                ),
-              ),
-            )
-          else
-            ..._filmLocations.map((fl) => FilmLocationCard(
-              filmLocation: fl,
-              location: _locationCache[fl.locationId],
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => LocationDetailScreen(locationId: fl.locationId)),
-                );
-              },
-              onRemove: _isLoggedIn ? () => _removeFilmLocation(fl) : null,
-              showActions: _isLoggedIn,
-            )),
-        ],
-      ),
-    );
-  }
 }

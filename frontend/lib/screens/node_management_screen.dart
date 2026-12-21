@@ -5,6 +5,7 @@ import '../services/backend_config.dart';
 import '../services/connectivity_monitor.dart';
 import '../services/node_info_model.dart';
 import '../services/node_service.dart';
+import '../widgets/reusable_widgets.dart';
 
 /// Pantalla para gestionar los nodos federados conocidos por la app.
 ///
@@ -58,56 +59,66 @@ class _NodeManagementScreenState extends State<NodeManagementScreen> {
     final domainCtrl = TextEditingController();
     final urlCtrl = TextEditingController();
     final nameCtrl = TextEditingController();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: Text(l10n.nodeAddFederated),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: domainCtrl,
-              decoration: InputDecoration(labelText: l10n.nodeDomainHint),
-            ),
-            TextField(
-              controller: urlCtrl,
-              decoration: InputDecoration(labelText: l10n.nodeBaseUrlHint),
-            ),
-            TextField(
-              controller: nameCtrl,
-              decoration: InputDecoration(labelText: l10n.nodeDisplayNameOptional),
+    bool? ok;
+    String domain = '';
+    String rawUrl = '';
+    String name = '';
+    try {
+      ok = await showDialog<bool>(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: Text(l10n.nodeAddFederated),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: domainCtrl,
+                decoration: InputDecoration(labelText: l10n.nodeDomainHint),
+              ),
+              TextField(
+                controller: urlCtrl,
+                decoration: InputDecoration(labelText: l10n.nodeBaseUrlHint),
+              ),
+              TextField(
+                controller: nameCtrl,
+                decoration: InputDecoration(labelText: l10n.nodeDisplayNameOptional),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.save),
             ),
           ],
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.save),
-          ),
-        ],
-      ),
-    );
+      );
+    } finally {
+      domain = domainCtrl.text.trim();
+      rawUrl = urlCtrl.text.trim();
+      name = nameCtrl.text.trim();
+      domainCtrl.dispose();
+      urlCtrl.dispose();
+      nameCtrl.dispose();
+    }
     if (ok != true) return;
-    final domain = domainCtrl.text.trim();
-    if (domain.isEmpty || urlCtrl.text.trim().isEmpty) return;
+    if (domain.isEmpty || rawUrl.isEmpty) return;
     try {
-      final url = BackendConfig.validateUrl(urlCtrl.text);
+      final url = BackendConfig.validateUrl(rawUrl);
       await _nodes.upsert(
         NodeInfo(
           id: domain,
           domain: domain,
           baseUrl: url,
-          displayName: nameCtrl.text.trim().isEmpty ? domain : nameCtrl.text.trim(),
+          displayName: name.isEmpty ? domain : name,
           trusted: false,
           enabled: true,
         ),
       );
     } on InvalidBackendUrlException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${l10n.invalidValue}: ${e.message}'), behavior: SnackBarBehavior.floating),
-      );
+      showAppSnack(context, '${l10n.invalidValue}: ${e.message}');
       return;
     }
     await _refresh();

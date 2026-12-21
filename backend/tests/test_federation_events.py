@@ -192,12 +192,12 @@ def _peer_token(domain="peer.example"):
 
 
 def _stub_peer(monkeypatch, domain="peer.example"):
-    from app.routers import federation as federation_router
+    from app.federation import common as federation_common
 
     async def _peer(_request):
         return {"iss": domain, "issuer_node": domain, "sub": "events", "typ": "federation"}
 
-    monkeypatch.setattr(federation_router, "get_current_federation_peer", _peer)
+    monkeypatch.setattr(federation_common, "get_current_federation_peer", _peer)
 
     async def _noop(_domain, _envelope):
         return True

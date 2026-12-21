@@ -34,7 +34,7 @@ def _check_refresh_rate_limit(request: Request) -> None:
 
 
 @router.post("/refresh", response_model=TokenRefreshResponse)
-async def refresh_token(request: Request, body: TokenRefreshRequest, db: Session = Depends(get_db)):
+def refresh_token(request: Request, body: TokenRefreshRequest, db: Session = Depends(get_db)):
     _check_refresh_rate_limit(request)
     refresh_hash = hash_token(body.refresh_token)
     session = auth_session_service.get_by_refresh_token_hash(db, refresh_hash)
@@ -54,7 +54,7 @@ async def refresh_token(request: Request, body: TokenRefreshRequest, db: Session
 
 
 @router.get("/sessions", response_model=UserSessionPage)
-async def list_sessions(
+def list_sessions(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     token: str = Depends(oauth2_scheme),
@@ -76,7 +76,7 @@ async def list_sessions(
 
 
 @router.delete("/sessions/{session_id}", status_code=204)
-async def revoke_user_session(
+def revoke_user_session(
     session_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -88,7 +88,7 @@ async def revoke_user_session(
 
 
 @router.post("/sessions/revoke-all", status_code=204)
-async def revoke_all_sessions(
+def revoke_all_sessions(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):

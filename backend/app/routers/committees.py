@@ -29,7 +29,7 @@ committee_member_service = CommitteeMemberService()
 
 
 @router.get("/festivals/{festival_id}/committees/", response_model=CommitteePage)
-async def list_committees(
+def list_committees(
     festival_id: int,
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
@@ -45,7 +45,7 @@ async def list_committees(
 
 
 @router.post("/festivals/{festival_id}/committees/", response_model=CommitteeResponse, status_code=201)
-async def create_committee(
+def create_committee(
     festival_id: int,
     obj: CommitteeCreate,
     db: Session = Depends(get_db),
@@ -60,7 +60,7 @@ async def create_committee(
 
 
 @router.get("/committees/{committee_id}", response_model=CommitteeResponse)
-async def get_committee(
+def get_committee(
     committee_id: int, db: Session = Depends(get_db), current_user: User | None = Depends(get_current_user_optional)
 ):
     committee = get_or_404(db, Committee, committee_id, "Committee")
@@ -69,7 +69,7 @@ async def get_committee(
 
 
 @router.put("/committees/{committee_id}", response_model=CommitteeResponse)
-async def update_committee(
+def update_committee(
     committee_id: int,
     obj: CommitteeUpdate,
     db: Session = Depends(get_db),
@@ -84,7 +84,7 @@ async def update_committee(
 
 
 @router.delete("/committees/{committee_id}")
-async def delete_committee(
+def delete_committee(
     committee_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -98,7 +98,7 @@ async def delete_committee(
 
 
 @router.get("/committees/{committee_id}/members/", response_model=CommitteeMemberPage)
-async def list_committee_members(
+def list_committee_members(
     committee_id: int,
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
@@ -110,7 +110,7 @@ async def list_committee_members(
 
 
 @router.post("/committees/{committee_id}/members/", response_model=CommitteeMemberResponse, status_code=201)
-async def add_committee_member(
+def add_committee_member(
     committee_id: int,
     obj: CommitteeMemberCreate,
     db: Session = Depends(get_db),
@@ -128,7 +128,7 @@ async def add_committee_member(
 
 
 @router.put("/committee-members/{member_id}", response_model=CommitteeMemberResponse)
-async def update_committee_member(
+def update_committee_member(
     member_id: int,
     obj: CommitteeMemberUpdate,
     db: Session = Depends(get_db),
@@ -144,7 +144,7 @@ async def update_committee_member(
 
 
 @router.delete("/committee-members/{member_id}")
-async def remove_committee_member(
+def remove_committee_member(
     member_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),

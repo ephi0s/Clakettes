@@ -1,6 +1,10 @@
 from datetime import datetime
+from typing import Literal
 from pydantic import BaseModel, ConfigDict
 from .common import PageBase
+from app.enums import PaymentStatus
+
+PaymentStatusValue = Literal[tuple(s.value for s in PaymentStatus)]
 
 
 class PaymentCheckoutRequest(BaseModel):
@@ -17,7 +21,7 @@ class PaymentResponse(BaseModel):
     amount: float
     currency: str
     provider: str
-    status: str
+    status: PaymentStatusValue
     provider_ref: str | None = None
     checkout_url: str | None = None
     created_at: datetime

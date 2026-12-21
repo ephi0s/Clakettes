@@ -101,7 +101,7 @@ class _LocationDetailScreenState extends State<LocationDetailScreen> {
         if (mounted) Navigator.pop(context, true);
       } catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${l10n.error}: $e')));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorFor(e))));
         }
       }
     }
@@ -117,7 +117,7 @@ class _LocationDetailScreenState extends State<LocationDetailScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${l10n.error}: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorFor(e))));
       }
     }
   }
@@ -132,7 +132,7 @@ class _LocationDetailScreenState extends State<LocationDetailScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${l10n.error}: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorFor(e))));
       }
     }
   }

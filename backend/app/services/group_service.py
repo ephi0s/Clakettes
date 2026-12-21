@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import func
-from fastapi import HTTPException
+from app.errors import AppError
 from app.models.group import Group, GroupMember
 from app.models.role_group import RoleGroup, RoleGroupMembership
 from app.models.committee import Committee, CommitteeMember
@@ -24,6 +24,14 @@ from app.schemas.role_transition import RoleTransitionCreate
 from app.enums import DelegationStatus
 from datetime import datetime, timezone
 from .base_service import BaseService
+
+
+VALID_MEMBER_ROLES = ("admin", "moderator", "member")
+
+
+def _validate_member_role(role: str) -> None:
+    if role not in VALID_MEMBER_ROLES:
+        raise AppError(422, "Invalid group member role", code="invalid_role")
 
 
 class GroupService(BaseService[Group, GroupCreate, GroupUpdate]):
@@ -75,9 +83,10 @@ class GroupService(BaseService[Group, GroupCreate, GroupUpdate]):
         )
 
     def add_member(self, db: Session, group_id: int, user_id: int, role: str = "member") -> GroupMember:
+        _validate_member_role(role)
         group = self.get(db, group_id)
         if not group:
-            raise HTTPException(status_code=404, detail="Group not found")
+            raise AppError(404, "Group not found", code="group_not_found")
 
         existing = (
             db.query(GroupMember)
@@ -89,7 +98,7 @@ class GroupService(BaseService[Group, GroupCreate, GroupUpdate]):
         )
         if existing:
             if existing.is_active:
-                raise HTTPException(status_code=400, detail="User is already a member")
+                raise AppError(400, "User is already a member", code="already_member")
             existing.is_active = True
             existing.role = role
             db.commit()
@@ -99,10 +108,7 @@ class GroupService(BaseService[Group, GroupCreate, GroupUpdate]):
         if group.max_members is not None:
             count = self.get_member_count(db, group_id)
             if count >= group.max_members:
-                raise HTTPException(
-                    status_code=400,
-                    detail=f"Group is full (max {group.max_members} members)",
-                )
+                raise AppError(400, f"Group is full (max {group.max_members} members)", code="group_full")
 
         member = GroupMember(
             group_id=group_id,
@@ -125,7 +131,7 @@ class GroupService(BaseService[Group, GroupCreate, GroupUpdate]):
             .first()
         )
         if not member:
-            raise HTTPException(status_code=404, detail="Membership not found")
+            raise AppError(404, "Membership not found", code="membership_not_found")
         member.is_active = False
         db.commit()
 
@@ -161,6 +167,7 @@ class GroupService(BaseService[Group, GroupCreate, GroupUpdate]):
         return member.role if member else None
 
     def update_member_role(self, db: Session, group_id: int, user_id: int, role: str) -> GroupMember:
+        _validate_member_role(role)
         member = (
             db.query(GroupMember)
             .filter(
@@ -171,7 +178,7 @@ class GroupService(BaseService[Group, GroupCreate, GroupUpdate]):
             .first()
         )
         if not member:
-            raise HTTPException(status_code=404, detail="Membership not found")
+            raise AppError(404, "Membership not found", code="membership_not_found")
         member.role = role
         db.commit()
         db.refresh(member)

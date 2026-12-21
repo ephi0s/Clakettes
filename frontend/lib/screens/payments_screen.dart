@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../models/payment_model.dart';
 import '../services/api_service.dart';
+import '../widgets/reusable_widgets.dart';
 
 class PaymentsScreen extends StatefulWidget {
   final int? registrationId;
@@ -19,7 +20,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
   List<Payment> _items = [];
   bool _isLoading = true;
   bool _isPaying = false;
-  String? _error;
+  Object? _error;
 
   @override
   void initState() {
@@ -33,7 +34,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
       final res = await _api.getPayments(size: 50);
       if (mounted) setState(() { _items = res.items; _isLoading = false; });
     } catch (e) {
-      if (mounted) setState(() { _isLoading = false; _error = '$e'; });
+      if (mounted) setState(() { _isLoading = false; _error = e; });
     }
   }
 
@@ -58,7 +59,8 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
       await _load();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${l10n.paymentsMockFailed}: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('${l10n.paymentsMockFailed}: ${l10n.errorFor(e)}')));
       }
     } finally {
       if (mounted) setState(() => _isPaying = false);
@@ -84,7 +86,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                   const SizedBox(height: 8),
                   Text(l10n.paymentsMockHint, style: const TextStyle(fontSize: 12)),
                   const SizedBox(height: 16),
-                  if (_error != null) Text(_error!, style: const TextStyle(color: Colors.red)),
+                  if (_error != null) Text(l10n.errorFor(_error!), style: const TextStyle(color: Colors.red)),
                   for (final p in _items)
                     ListTile(
                       leading: Icon(
@@ -97,8 +99,14 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                               icon: const Icon(Icons.undo_rounded),
                               tooltip: l10n.paymentsRefundMock,
                               onPressed: () async {
-                                await _api.refundPayment(p.id!);
-                                await _load();
+                                final strings = l10n;
+                                try {
+                                  await _api.refundPayment(p.id!);
+                                  await _load();
+                                } catch (e) {
+                                  debugPrint('Error: $e');
+                                  if (context.mounted) showAppSnack(context, strings.errorFor(e));
+                                }
                               },
                             )
                           : null,
