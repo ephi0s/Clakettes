@@ -1,7 +1,6 @@
-"""Clakettes API entry point.
+"""Punto de entrada de la API de Clakettes.
 
-Architecture: FastAPI app with layered structure (Routers → Services → Models).
-Initializes database, middleware, routers, and WebSocket chat backend.
+Inicializa base de datos, middleware, routers y el backend de chat WebSocket.
 """
 
 import logging
@@ -104,17 +103,11 @@ validate_secret_key()
 
 @asynccontextmanager
 async def lifespan(application: FastAPI):
-    """Application lifespan manager.
+    """Ciclo de vida de la aplicación.
 
-    Startup:
-    1. Migrate database to latest Alembic revision (all envs; skippable)
-    2. Create database tables (dev only safety net; prod uses Alembic)
-    3. Create default admin user (dev only)
-    4. Purge revoked/expired login sessions (RGPD art. 5)
-    5. Initialize WebSocket chat backend
-
-    Shutdown:
-    - Stop chat backend gracefully
+    Arranque: migra la BD, crea tablas en dev como red de seguridad, crea admin
+    por defecto (solo dev), purga sesiones caducadas e inicializa el chat.
+    Cierre: detiene el backend de chat.
     """
     _run_migrations()
 
@@ -167,11 +160,7 @@ async def app_error_handler(request: Request, exc: AppError):
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
-    """Global exception handler — catches unhandled exceptions and returns 500.
-
-    Logs full traceback for debugging. Returns generic error message to client
-    to avoid leaking internal details.
-    """
+    """Captura excepciones no controladas: registra el traceback y devuelve 500 genérico."""
     request_id = getattr(request.state, "request_id", "-")
     logger.exception("Unhandled exception [request_id=%s]: %s", request_id, exc)
     return JSONResponse(
@@ -180,14 +169,14 @@ async def global_exception_handler(request: Request, exc: Exception):
     )
 
 
-# --- Middleware (order matters: last added = first executed) ---
-# Execution order (outermost to innermost):
-# 1. GZipMiddleware - compress responses > 1KB
-# 2. SecurityHeadersMiddleware - add security headers
-# 3. RequestSizeLimitMiddleware - reject oversized payloads
-# 4. RateLimitMiddleware - limit requests per IP (100/60s, /dav gets 600/60s)
-# 5. TrustedHostMiddleware - validate Host header (if explicit CORS origins)
-# 6. CORSMiddleware - handle CORS preflight and headers
+# --- Middleware (el último añadido se ejecuta primero) ---
+# Orden de ejecución (de fuera hacia dentro):
+# 1. GZipMiddleware: comprime respuestas > 1 KB.
+# 2. SecurityHeadersMiddleware: cabeceras de seguridad.
+# 3. RequestSizeLimitMiddleware: rechaza payloads sobredimensionados.
+# 4. RateLimitMiddleware: limita por IP (100/60s; /dav 600/60s).
+# 5. TrustedHostMiddleware: valida Host cuando hay orígenes CORS explícitos.
+# 6. CORSMiddleware: preflight y cabeceras CORS.
 # Las defensas transversales viven en app/security.py; aquí solo se registran.
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(SecurityHeadersMiddleware)
@@ -205,13 +194,12 @@ app.add_middleware(MTLSPeerVerificationMiddleware, require_mtls=settings.MTLS_RE
 configure_cors(app)
 
 app.add_middleware(RequestIDMiddleware)
-# Outermost on purpose: it rewrites the ASGI scope after every inner layer has
-# answered, so uvicorn logs a redacted path while routing and auth stay intact.
+# Va el más externo a propósito: reescribe el scope ASGI tras responder las capas
+# internas para que uvicorn registre la ruta DAV sin token y la auth no cambie.
 app.add_middleware(RedactDavTokenMiddleware)
 
 # --- Routers ---
-# Organized by domain. Prefix determines URL path.
-# Tags used for OpenAPI/Swagger grouping.
+# Organizados por dominio; el prefijo define la ruta y el tag agrupa en OpenAPI.
 app.include_router(festivals.router, prefix="/api/festivals", tags=["festivals"])
 app.include_router(
     festival_rulebooks.router,

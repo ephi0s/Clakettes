@@ -273,9 +273,9 @@ class SyncQueueService {
             }
           }
 
-          // Remove only operations actually executed in this pass.
+          // Elimina solo las operaciones ejecutadas en esta pasada.
           queue.removeWhere((op) => syncedIds.contains(op.id));
-          // Keep failed operations for inspection/retry.
+          // Conserva las fallidas para inspección/reintento.
 
           await _saveQueue(queue);
 

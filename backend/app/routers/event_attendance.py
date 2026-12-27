@@ -56,7 +56,7 @@ user_role_service = UserRoleService()
 user_participant_tag_service = UserParticipantTagService()
 award_service = AwardService()
 # ===========================
-# Reservations
+# Reservas
 # ===========================
 
 

@@ -48,7 +48,7 @@ user_role_service = UserRoleService()
 user_participant_tag_service = UserParticipantTagService()
 award_service = AwardService()
 # ===========================
-# Ticket Types
+# Tipos de entrada
 # ===========================
 
 
@@ -107,7 +107,7 @@ def delete_ticket_type(
 
 
 # ===========================
-# Seats
+# Asientos
 # ===========================
 
 

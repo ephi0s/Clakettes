@@ -37,7 +37,7 @@ user_role_service = UserRoleService()
 user_participant_tag_service = UserParticipantTagService()
 award_service = AwardService()
 # ===========================
-# Awards
+# Premios
 # ===========================
 
 
@@ -132,7 +132,7 @@ def list_user_awards(
 
 
 # ===========================
-# Public Profile (by alias token — no auth, no user ID)
+# Perfil público (por token de alias, sin auth ni ID de usuario)
 # ===========================
 
 

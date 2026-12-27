@@ -1,7 +1,6 @@
-"""Database engine, session factory, and base model registry.
+"""Motor de base de datos, fábrica de sesiones y registro de modelos.
 
-Supports both SQLite (development) and MariaDB (production) backends.
-Configures connection pooling appropriate for each backend.
+Soporta SQLite (desarrollo) y MariaDB (producción) con pool según el backend.
 """
 
 from sqlalchemy import create_engine
@@ -21,29 +20,20 @@ if settings.DATABASE_URL.startswith("sqlite"):
     else:
         engine_args["poolclass"] = NullPool
 else:
-    # MariaDB/MySQL: Connection pool for concurrent requests
-    engine_args["pool_size"] = 10  # Persistent connections
-    engine_args["max_overflow"] = 20  # Additional connections under load
-    engine_args["pool_pre_ping"] = True  # Verify connection before use
-    engine_args["pool_recycle"] = 3600  # Recycle connections hourly
+    # MariaDB/MySQL: pool para peticiones concurrentes.
+    engine_args["pool_size"] = 10
+    engine_args["max_overflow"] = 20
+    engine_args["pool_pre_ping"] = True  # Descarta conexiones caídas antes de usarlas.
+    engine_args["pool_recycle"] = 3600  # Recicla conexiones para evitar timeouts del servidor.
 
 engine = create_engine(settings.DATABASE_URL, **engine_args)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
 def get_db():
-    """FastAPI dependency that yields a database session.
+    """Dependencia FastAPI que proporciona una sesión de BD por petición.
 
-    Usage:
-        @app.get("/items/")
-        async def read_items(db: Session = Depends(get_db)):
-            return db.query(Item).all()
-
-    Behavior:
-    - Creates new session per request
-    - Rolls back on exception
-    - Always closes session in finally block
-    - Works with both sync and async endpoints (SQLAlchemy 2.0)
+    Hace rollback si la petición falla y cierra la sesión siempre.
     """
     db = SessionLocal()
     try:

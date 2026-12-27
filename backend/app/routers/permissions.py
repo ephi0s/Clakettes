@@ -30,7 +30,7 @@ from app.services.access_control import (  # noqa: F401  (reexportados)
 )
 
 # ---------------------------------------------------------------------------
-# Granular role helpers (UserRole + Role tables)
+# Helpers de roles granulares (tablas UserRole + Role)
 # ---------------------------------------------------------------------------
 
 
@@ -40,19 +40,19 @@ def _has_active_role(
     role_name: str,
     festival_id: int | None = None,
 ) -> bool:
-    """Return True if *user_id* has an active/approved *role_name*."""
+    """Indica si *user_id* tiene *role_name* activo/aprobado."""
     from app.services.role_access import has_active_role
 
     return has_active_role(db, user_id, role_name, festival_id)
 
 
 # ---------------------------------------------------------------------------
-# Public API
+# API pública
 # ---------------------------------------------------------------------------
 
 
 def can_edit_user(db: Session, editor: User, target_user: User) -> bool:
-    """Return True if *editor* is allowed to modify *target_user*'s profile."""
+    """Indica si *editor* puede modificar el perfil de *target_user*."""
     if _is_admin(db, editor):
         return True
     if editor.id == target_user.id:

@@ -37,14 +37,14 @@ class UserService(BaseService[User, UserCreate, UserUpdate]):
         return self.paginate_filtered(db, page, size, *filters)
 
     def get_public_users(self, db: Session, page: int = 1, size: int = 50) -> dict:
-        """Return a page of users with only their publicly visible fields."""
+        """Devuelve una página de usuarios con solo sus campos públicos visibles."""
         query = db.query(User).filter(User.is_public).order_by(User.id.asc())
         result = self.paginate(query, page, size)
         result["items"] = [self.to_public_response(u) for u in result["items"]]
         return result
 
     def to_public_response(self, user: User) -> dict:
-        """Build a public-safe dict from a User model, respecting per-field privacy."""
+        """Construye un dict público desde un User, respetando la privacidad por campo."""
         data = {
             "id": user.id,
             "username": user.username,

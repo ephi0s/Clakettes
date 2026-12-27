@@ -7,7 +7,7 @@ from .base_service import BaseService
 
 
 class ChannelService(BaseService[Channel, ChannelCreate, ChannelUpdate]):
-    """CRUD + membership management for chat channels and private rooms."""
+    """CRUD y gestión de membresías de canales y salas privadas."""
 
     def __init__(self):
         super().__init__(Channel)

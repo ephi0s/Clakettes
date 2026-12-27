@@ -1,4 +1,4 @@
-"""Convenience imports for all service classes."""
+"""Reexporta las clases de servicio para imports convenientes."""
 
 from app.services.festival_service import FestivalService
 from app.services.user_service import UserService

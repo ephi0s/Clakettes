@@ -15,12 +15,9 @@ logger = logging.getLogger(__name__)
 
 
 def get_db_revision() -> str | None:
-    """Return the Alembic revision stamped in the database, if any.
+    """Devuelve la revisión de Alembic sellada en la BD, o None si no existe.
 
-    This is the internal marker the backend uses to know whether the schema
-    is up to date: the ``alembic_version`` table holds a single
-    ``version_num`` row. ``None`` means the database has never been migrated.
-    Best-effort — never raises.
+    Lee la tabla interna ``alembic_version``. Es best-effort y nunca lanza.
     """
     try:
         from sqlalchemy import text
@@ -33,12 +30,10 @@ def get_db_revision() -> str | None:
 
 
 def _warn_about_dav_transport():
-    """Warn when a production deployment may expose DAV tokens over plain HTTP.
+    """Avisa en producción si no se puede verificar que DAV viaja por HTTPS.
 
-    The DAV token is a long-lived bearer credential that clients are expected to
-    put in the URL. Over HTTP it leaks to proxies and to anyone reading the
-    network, so a production run without a trusted proxy in front cannot be
-    verified as TLS-terminated.
+    El token DAV es una credencial bearer en la URL: sin TLS se filtra a proxies
+    y a la red. La redacción en logs no evita la exposición en el transporte.
     """
     if not settings.is_production:
         return
@@ -56,12 +51,10 @@ def _warn_about_dav_transport():
 
 
 def _alembic_api():
-    """Import alembic's command/Config bypassing local shadowing.
+    """Importa la API de Alembic evitando que la carpeta local ``alembic/`` la tape.
 
-    Running from ``backend/`` puts that directory first on ``sys.path``, so
-    plain ``from alembic import ...`` resolves to our local ``alembic/``
-    migrations folder instead of the installed package. Temporarily drop the
-    entries that cause the collision.
+    Al ejecutar desde ``backend/``, ``alembic/`` local colisiona con el paquete
+    instalado; se retira temporalmente del ``sys.path`` para importar el real.
     """
     backend_dir = Path(__file__).resolve().parent.parent
     saved = list(sys.path)
@@ -85,7 +78,7 @@ def _alembic_api():
 
 
 def _run_alembic(args: list[str]) -> None:
-    """Run an Alembic command via subprocess to avoid local ``alembic/`` shadowing."""
+    """Ejecuta Alembic en subproceso para evitar el sombreado de ``alembic/`` local."""
     backend_dir = Path(__file__).resolve().parent.parent
     exe = "alembic.exe" if os.name == "nt" else "alembic"
     candidate = Path(sys.executable).parent / exe
@@ -102,14 +95,11 @@ def _run_alembic(args: list[str]) -> None:
 
 
 def _run_migrations() -> None:
-    """Bring the database to the latest Alembic revision on every boot.
+    """Lleva la BD a la última revisión de Alembic en cada arranque.
 
-    Hot-update safe: pulling code with new models never requires a manual
-    database reconfiguration — the app converges the schema itself before
-    serving. A failed upgrade aborts startup instead of serving a stale schema.
-    Set ``SKIP_AUTO_MIGRATE=1`` to opt out (e.g. externally managed
-    production databases). Always skipped under ``TESTING=true``, where the
-    suite owns the schema via ``create_all``.
+    Si falla, aborta el arranque para no servir con esquema desfasado.
+    ``SKIP_AUTO_MIGRATE=1`` omite la migración; en tests (``TESTING``) la suite
+    gestiona el esquema con ``create_all``.
     """
     if is_testing():
         return
@@ -121,14 +111,13 @@ def _run_migrations() -> None:
 
 
 def _ensure_version_stamp() -> None:
-    """Stamp a version-less database with the current Alembic head.
+    """Sella con la revisión actual una BD sin versión de Alembic.
 
-    Databases born from ``create_all`` (dev/test) have no ``alembic_version``
-    row, so a later ``upgrade head`` would replay every migration from the
-    base and collide with existing tables. Stamping them at creation records
-    which code version produced the schema, keeping future upgrades
-    incremental. Only runs outside production: in prod an unknown version
-    means something actually failed and must be investigated, not masked.
+    Las BD creadas con ``create_all`` (dev/test) no tienen fila en
+    ``alembic_version``; un ``upgrade head`` posterior reejecutaría migraciones
+    ya reflejadas en el esquema. Sellar registra qué versión de código creó la
+    BD. Solo fuera de producción: en prod una versión desconocida requiere
+    revisión manual.
     """
     if settings.is_production:
         if get_db_revision() is None:
@@ -144,11 +133,10 @@ def _ensure_version_stamp() -> None:
 
 
 def _init_admin_user():
-    """Create the default admin user on first startup (development only).
+    """Crea el usuario admin por defecto en el primer arranque (solo desarrollo).
 
-    Only runs in non-production environments. Creates user 'admin' with
-    password 'setup' — MUST be changed on first login.
-    Skipped if admin user already exists.
+    Crea `admin` con contraseña `setup` si no existe; debe cambiarse en el
+    primer inicio de sesión. No se ejecuta en producción.
     """
     if settings.is_production:
         return
@@ -174,7 +162,7 @@ def _init_admin_user():
 
 
 def _purge_expired_sessions() -> None:
-    """Delete revoked/expired login sessions (RGPD art. 5 — limitación del plazo)."""
+    """Elimina sesiones de login revocadas o caducadas (RGPD art. 5, limitación del plazo)."""
     try:
         from app.services.auth_session_service import AuthSessionService
 
@@ -190,7 +178,7 @@ def _purge_expired_sessions() -> None:
 
 
 def _expire_roles() -> None:
-    """Mark time-limited roles whose deadline has passed as expired on boot."""
+    """Marca como expirados en el arranque los roles temporales vencidos."""
     try:
         from app.services.role_service import RoleService
 

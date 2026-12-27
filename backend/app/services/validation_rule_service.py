@@ -1,4 +1,4 @@
-"""Services for ValidationRule and ValidationRuleGroup."""
+"""Servicios para ValidationRule y ValidationRuleGroup."""
 
 from sqlalchemy.orm import Session
 from app.models.validation_rule import ValidationRule, ValidationRuleGroup, validation_rule_group_rules

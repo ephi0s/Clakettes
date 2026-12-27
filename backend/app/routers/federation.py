@@ -764,7 +764,7 @@ def resolve_user(ref: str, request: Request, db: Session = Depends(get_db)):
 @router.get("/.well-known/webfinger")
 def webfinger(resource: str, request: Request, db: Session = Depends(get_db)):
     _require_peer(request)
-    # resource like acct:user@domain
+    # Recurso esperado: acct:user@domain.
     handle = resource.split("acct:")[-1]
     user = db.query(User).filter((User.handle == handle) | (User.username == handle.split("@")[0])).first()
     if not user:
