@@ -254,6 +254,19 @@ class ApiService {
     return Uri(queryParameters: params).query;
   }
 
+  /// Extrae `detail` y `code` de un cuerpo JSON de error del backend.
+  ({String? detail, String? code}) _extractErrorInfo(String body) {
+    try {
+      final decoded = json.decode(body);
+      if (decoded is Map) {
+        final detail = decoded['detail']?.toString();
+        final code = decoded['code']?.toString();
+        return (detail: detail, code: code);
+      }
+    } catch (_) {}
+    return (detail: null, code: null);
+  }
+
   /// GET [path] (relativo a [baseUrl]) con [params] de consulta opcionales.
   Future<dynamic> _get(String path, [Map<String, String>? params]) {
     final query = _buildQuery(params);
@@ -305,7 +318,8 @@ class ApiService {
           final streamed = await client.send(request).timeout(const Duration(seconds: 30));
           response = await http.Response.fromStream(streamed);
         } on TimeoutException {
-          throw ApiException('Upload timed out', timedOut: true);
+          lastError = ApiException('Upload timed out', timedOut: true);
+          break;
         } catch (e) {
           lastError = ApiException('Network error (upload): $e');
           break;
@@ -321,15 +335,12 @@ class ApiService {
           return response.body.isEmpty ? null : json.decode(response.body);
         }
 
-        String? detail;
-        try {
-          final body = json.decode(response.body);
-          if (body is Map && body['detail'] != null) detail = body['detail'].toString();
-        } catch (_) {}
+        final errorInfo = _extractErrorInfo(response.body);
         final error = ApiException(
           '${errorLabel ?? 'Upload'} failed (${response.statusCode})',
           statusCode: response.statusCode,
-          detail: detail,
+          detail: errorInfo.detail,
+          code: errorInfo.code,
         );
         if (response.statusCode >= 500 || response.statusCode == 429) {
           lastError = error;
@@ -436,12 +447,20 @@ class ApiService {
         try {
           return json.decode(response.body);
         } on FormatException catch (e) {
-          throw ApiException('Invalid JSON from $method $path: ${e.message}', statusCode: response.statusCode);
+          throw ApiException(
+            'Invalid JSON from $method $path: ${e.message}',
+            statusCode: response.statusCode,
+          );
         }
       }
 
-      throw ApiException('$method $path failed (${response.statusCode})',
-          statusCode: response.statusCode);
+      final errorInfo = _extractErrorInfo(response.body);
+      throw ApiException(
+        '$method $path failed (${response.statusCode})',
+        statusCode: response.statusCode,
+        detail: errorInfo.detail,
+        code: errorInfo.code,
+      );
     }
 
     throw ApiException('$method $path failed (unexpected)');
@@ -452,20 +471,52 @@ class ApiService {
   /// [path] puede ser una URL absoluta, una ruta de medios (`/uploads/...`),
   /// una ruta de API (`/api/...`) o relativa a [baseUrl]. Acepta [params] de
   /// consulta. Devuelve los bytes crudos. Ante un 401 refresca el token una vez.
+  /// Para rutas del backend aplica fallback entre nodos (como [request]).
   Future<Uint8List> getBytes(String path, [Map<String, String>? params]) async {
     final query = _buildQuery(params);
+    final isAbsolute = path.startsWith('http://') || path.startsWith('https://');
+
+    if (isAbsolute) {
+      return _getBytesSingle(_buildBytesUri(path, query, rootUrl: rootUrl), path);
+    }
+
+    final candidates = _nodes.fallbackOrder();
+    final roots = candidates.isEmpty
+        ? [rootUrl]
+        : candidates.map((node) => node.effectiveUrl).toList();
+
+    ApiException? lastError;
+    for (final root in roots) {
+      try {
+        return await _getBytesSingle(_buildBytesUri(path, query, rootUrl: root), path);
+      } on ApiException catch (e) {
+        lastError = e;
+        final sc = e.statusCode;
+        if (sc == null || sc >= 500 || sc == 429) continue;
+        rethrow;
+      }
+    }
+    throw lastError ?? ApiException('GET $path failed (todos los nodos no respondieron)');
+  }
+
+  Uri _buildBytesUri(String path, String query, {required String rootUrl}) {
     late Uri uri;
     if (path.startsWith('http://') || path.startsWith('https://')) {
       uri = Uri.parse(path);
     } else if (path.startsWith('/uploads/') || path.startsWith('/api/')) {
       uri = Uri.parse('$rootUrl$path');
     } else {
-      uri = Uri.parse('$baseUrl$path');
+      uri = Uri.parse('$rootUrl/api$path');
     }
     if (query.isNotEmpty) {
-      uri = uri.replace(queryParameters: {...uri.queryParameters, ...Uri.splitQueryString(query)});
+      uri = uri.replace(
+        queryParameters: {...uri.queryParameters, ...Uri.splitQueryString(query)},
+      );
     }
+    return uri;
+  }
 
+  Future<Uint8List> _getBytesSingle(Uri uri, String path) async {
     for (int attempt = 0; attempt < 2; attempt++) {
       final token = await _auth.getToken();
       final headers = token != null ? {'Authorization': 'Bearer $token'} : null;
@@ -492,8 +543,13 @@ class ApiService {
         return response.bodyBytes;
       }
 
-      throw ApiException('GET $path failed (${response.statusCode})',
-          statusCode: response.statusCode);
+      final errorInfo = _extractErrorInfo(response.body);
+      throw ApiException(
+        'GET $path failed (${response.statusCode})',
+        statusCode: response.statusCode,
+        detail: errorInfo.detail,
+        code: errorInfo.code,
+      );
     }
 
     throw ApiException('GET $path failed (unexpected)');

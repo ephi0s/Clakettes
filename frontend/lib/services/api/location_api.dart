@@ -171,13 +171,20 @@ class UnauthorizedException implements Exception {
   String toString() => 'Session expired. Please log in again.';
 }
 
-/// Error genérico de la API, con código HTTP cuando lo hay.
+/// Error genérico de la API, con código HTTP y código de error estable cuando los hay.
 class ApiException implements Exception {
   final String message;
   final int? statusCode;
   final bool timedOut;
   final String? detail;
-  ApiException(this.message, {this.statusCode, this.timedOut = false, this.detail});
+  final String? code;
+  ApiException(
+    this.message, {
+    this.statusCode,
+    this.timedOut = false,
+    this.detail,
+    this.code,
+  });
   @override
   String toString() => message;
 }

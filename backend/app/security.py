@@ -8,6 +8,7 @@ para que ``main.py`` solo se ocupe de componer la aplicación.
 import logging
 import os
 import re
+import uuid
 
 from fastapi import Request, Response
 from fastapi.concurrency import run_in_threadpool
@@ -115,6 +116,22 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
         if settings.is_production:
             response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains"
+        return response
+
+
+class RequestIDMiddleware(BaseHTTPMiddleware):
+    """Asigna un ID de petición para correlación en logs y respuestas."""
+
+    header_name = "X-Request-ID"
+    _max_length = 128
+
+    async def dispatch(self, request: Request, call_next):
+        request_id = request.headers.get(self.header_name) or uuid.uuid4().hex
+        if len(request_id) > self._max_length or not re.fullmatch(r"[A-Za-z0-9._:-]+", request_id):
+            request_id = uuid.uuid4().hex
+        request.state.request_id = request_id
+        response: Response = await call_next(request)
+        response.headers[self.header_name] = request_id
         return response
 
 

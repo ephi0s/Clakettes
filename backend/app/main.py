@@ -17,6 +17,7 @@ from app.security import (  # noqa: F401  (re-exportados para tests existentes)
     MAX_BODY_SIZE,
     RateLimitMiddleware,
     RedactDavTokenMiddleware,
+    RequestIDMiddleware,
     RequestSizeLimitMiddleware,
     SecurityHeadersMiddleware,
     configure_cors,
@@ -87,6 +88,8 @@ from app.bootstrap import (  # noqa: F401  (re-exportados para tests existentes)
 from app.chat_backend import WebSocketChatBackend, chat_backend_registry
 from app.chat_backend.durable_queue_backend import DurableQueueBackend
 from app.services.message_queue_service import ChatBackendTransport, MessageQueueService
+from sqlalchemy import text
+
 from app.database import engine
 from app.models.base import Base
 from app.config import settings
@@ -169,8 +172,12 @@ async def global_exception_handler(request: Request, exc: Exception):
     Logs full traceback for debugging. Returns generic error message to client
     to avoid leaking internal details.
     """
-    logger.exception("Unhandled exception: %s", exc)
-    return JSONResponse(status_code=500, content={"detail": "Internal server error"})
+    request_id = getattr(request.state, "request_id", "-")
+    logger.exception("Unhandled exception [request_id=%s]: %s", request_id, exc)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal server error", "code": "internal_error", "request_id": request_id},
+    )
 
 
 # --- Middleware (order matters: last added = first executed) ---
@@ -197,6 +204,7 @@ configure_trusted_hosts(app)
 app.add_middleware(MTLSPeerVerificationMiddleware, require_mtls=settings.MTLS_REQUIRED)
 configure_cors(app)
 
+app.add_middleware(RequestIDMiddleware)
 # Outermost on purpose: it rewrites the ASGI scope after every inner layer has
 # answered, so uvicorn logs a redacted path while routing and auth stay intact.
 app.add_middleware(RedactDavTokenMiddleware)
@@ -278,3 +286,22 @@ async def root():
 @app.get("/health")
 async def health_check():
     return {"status": "healthy", "db_revision": get_db_revision()}
+
+
+@app.get("/health/ready")
+async def readiness_check():
+    db_ok = True
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+    except Exception:
+        logger.exception("Readiness check database probe failed")
+        db_ok = False
+
+    payload = {
+        "status": "ready" if db_ok else "degraded",
+        "db_ok": db_ok,
+        "db_revision": get_db_revision(),
+    }
+    status_code = 200 if db_ok else 503
+    return JSONResponse(status_code=status_code, content=payload)
