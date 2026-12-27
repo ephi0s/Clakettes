@@ -1,7 +1,7 @@
 import base64
 from typing import Any
 
-import httpx
+import httpx2 as httpx
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding
 from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicNumbers

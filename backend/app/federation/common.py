@@ -9,7 +9,7 @@ import json
 import os
 from datetime import datetime, timezone
 
-import httpx
+import httpx2 as httpx
 import jwt
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicNumbers

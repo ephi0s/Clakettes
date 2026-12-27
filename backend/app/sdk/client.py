@@ -8,7 +8,7 @@ RS256 obtenido vía JWKS del nodo emisor).
 from __future__ import annotations
 
 from typing import Any
-import httpx
+import httpx2 as httpx
 
 from app.sdk.models import (
     User,

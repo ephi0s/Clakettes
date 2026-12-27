@@ -1,6 +1,6 @@
 """Ayudante JWKS para validar tokens de nodos pares (Fase 3)."""
 
-import httpx
+import httpx2 as httpx
 
 
 class JwksService:

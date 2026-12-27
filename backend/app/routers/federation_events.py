@@ -4,7 +4,7 @@ import hmac
 import json
 from datetime import datetime, timezone
 
-import httpx
+import httpx2 as httpx
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import StreamingResponse
