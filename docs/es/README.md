@@ -11,7 +11,7 @@ Los documentos comunes existen en todas las lenguas de la plataforma; en `docs/e
 
 - **Quiero usar la app** → [USO.md](USO.md) + [FUNCIONAL.md](FUNCIONAL.md)
 - **Administro un despliegue** → [ADMINISTRACION.md](ADMINISTRACION.md) + [INFRAESTRUCTURA.md](INFRAESTRUCTURA.md) + [SEGURIDAD.md](SEGURIDAD.md)
-- **Desarrollo** → [ARQUITECTURA.md](ARQUITECTURA.md) + [DESARROLLO.md](DESARROLLO.md) + [API.md](API.md) + [DATABASE.md](DATABASE.md) + [BACKEND.md](BACKEND.md) + [FEDERATION_PROTOCOL.md](FEDERATION_PROTOCOL.md)
+- **Desarrollo** → [ARQUITECTURA.md](ARQUITECTURA.md) + [DESARROLLO.md](DESARROLLO.md) + [COMENTARIOS.md](COMENTARIOS.md) + [API.md](API.md) + [DATABASE.md](DATABASE.md) + [BACKEND.md](BACKEND.md) + [FEDERATION_PROTOCOL.md](FEDERATION_PROTOCOL.md)
 - **Referencia para agentes** → los comandos y convenciones de desarrollo están en [../AGENTS.md](../../AGENTS.md)
 
 ## Principios de la documentación
@@ -33,6 +33,7 @@ Los documentos comunes existen en todas las lenguas de la plataforma; en `docs/e
 | [ARQUITECTURA.md](ARQUITECTURA.md) | Mapa sistema + reglas backend/frontend + flujos clave | dev |
 | [API.md](API.md) | Referencia de endpoints | dev |
 | [DESARROLLO.md](DESARROLLO.md) | Convención para añadir endpoint/pantalla + puertas CI | dev |
+| [COMENTARIOS.md](COMENTARIOS.md) | Norma de comentarios de código (cuándo, idioma, estilo) | dev |
 | [HERRAMIENTAS.md](HERRAMIENTAS.md) | Scripts `start.*`, builds distribuibles, Docker, fixes CI | dev |
 | [PUSH.md](PUSH.md) | Decisión de notificaciones sin Firebase | dev |
 | [DATABASE.md](DATABASE.md) | Esquema dual SQLite/MariaDB, fichas por modelo, ER | dev |
@@ -65,12 +66,13 @@ Los documentos comunes existen en todas las lenguas de la plataforma; en `docs/e
 1. [../AGENTS.md](../../AGENTS.md)
 2. [ARQUITECTURA.md](ARQUITECTURA.md)
 3. [DESARROLLO.md](DESARROLLO.md)
-4. [API.md](API.md)
-5. [DATABASE.md](DATABASE.md)
-6. [BACKEND.md](BACKEND.md)
-7. [FEDERATION_PROTOCOL.md](FEDERATION_PROTOCOL.md)
-8. [FEDERATION_SECURITY.md](FEDERATION_SECURITY.md)
-9. [FEDERATION_CHAT_BROKER.md](FEDERATION_CHAT_BROKER.md)
+4. [COMENTARIOS.md](COMENTARIOS.md)
+5. [API.md](API.md)
+6. [DATABASE.md](DATABASE.md)
+7. [BACKEND.md](BACKEND.md)
+8. [FEDERATION_PROTOCOL.md](FEDERATION_PROTOCOL.md)
+9. [FEDERATION_SECURITY.md](FEDERATION_SECURITY.md)
+10. [FEDERATION_CHAT_BROKER.md](FEDERATION_CHAT_BROKER.md)
 
 ## Convenciones para mantener la documentación
 

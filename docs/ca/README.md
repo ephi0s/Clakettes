@@ -11,7 +11,7 @@ Els documents comuns existeixen en totes les llengües de la plataforma; a `docs
 
 - **Vull utilitzar l'app** → [USO.md](USO.md) + [FUNCIONAL.md](FUNCIONAL.md)
 - **Administre un desplegament** → [ADMINISTRACION.md](ADMINISTRACION.md) + [INFRAESTRUCTURA.md](INFRAESTRUCTURA.md) + [SEGURIDAD.md](SEGURIDAD.md)
-- **Desenvolupament** → [ARQUITECTURA.md](ARQUITECTURA.md) + [DESARROLLO.md](DESARROLLO.md) + [API.md](API.md) + [DATABASE.md](DATABASE.md) + [BACKEND.md](BACKEND.md) + [FEDERATION_PROTOCOL.md](FEDERATION_PROTOCOL.md)
+- **Desenvolupament** → [ARQUITECTURA.md](ARQUITECTURA.md) + [DESARROLLO.md](DESARROLLO.md) + [COMENTARIOS.md](COMENTARIOS.md) + [API.md](API.md) + [DATABASE.md](DATABASE.md) + [BACKEND.md](BACKEND.md) + [FEDERATION_PROTOCOL.md](FEDERATION_PROTOCOL.md)
 - **Referència per a agents** → les ordres i convencions de desenvolupament estan a [../AGENTS.md](../../AGENTS.md)
 
 ## Principis de la documentació
@@ -33,6 +33,7 @@ Els documents comuns existeixen en totes les llengües de la plataforma; a `docs
 | [ARQUITECTURA.md](ARQUITECTURA.md) | Mapa del sistema + regles backend/frontend + fluxos clau | dev |
 | [API.md](API.md) | Referència d'endpoints | dev |
 | [DESARROLLO.md](DESARROLLO.md) | Convenció per afegir endpoint/pantalla + portes CI | dev |
+| [COMENTARIOS.md](COMENTARIOS.md) | Norma de comentaris de codi (quan, idioma, estil) | dev |
 | [HERRAMIENTAS.md](HERRAMIENTAS.md) | Scripts `start.*`, builds distribuïbles, Docker, correccions CI | dev |
 | [PUSH.md](PUSH.md) | Decisió de notificacions sense Firebase | dev |
 | [DATABASE.md](DATABASE.md) | Esquema dual SQLite/MariaDB, fitxes per model, ER | dev |
@@ -65,12 +66,13 @@ Els documents comuns existeixen en totes les llengües de la plataforma; a `docs
 1. [../AGENTS.md](../../AGENTS.md)
 2. [ARQUITECTURA.md](ARQUITECTURA.md)
 3. [DESARROLLO.md](DESARROLLO.md)
-4. [API.md](API.md)
-5. [DATABASE.md](DATABASE.md)
-6. [BACKEND.md](BACKEND.md)
-7. [FEDERATION_PROTOCOL.md](FEDERATION_PROTOCOL.md)
-8. [FEDERATION_SECURITY.md](FEDERATION_SECURITY.md)
-9. [FEDERATION_CHAT_BROKER.md](FEDERATION_CHAT_BROKER.md)
+4. [COMENTARIOS.md](COMENTARIOS.md)
+5. [API.md](API.md)
+6. [DATABASE.md](DATABASE.md)
+7. [BACKEND.md](BACKEND.md)
+8. [FEDERATION_PROTOCOL.md](FEDERATION_PROTOCOL.md)
+9. [FEDERATION_SECURITY.md](FEDERATION_SECURITY.md)
+10. [FEDERATION_CHAT_BROKER.md](FEDERATION_CHAT_BROKER.md)
 
 ## Convencions per mantenir la documentació
 

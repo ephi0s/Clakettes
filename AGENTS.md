@@ -91,4 +91,4 @@ flutter pub run build_runner build --delete-conflicting-outputs
 - No escribas tokens, correos ni identificadores de cuenta en el repositorio
 - Skills en `.agents/skills/`: carga solo el que pida la tarea; su descripción indica cuándo aplica
 - Verificación: `/check` antes de terminar. Durante el desarrollo basta `ruff check` / `flutter analyze` y tests puntuales; la completa, al cerrar un área
-- Respuesta breve por defecto, con detalle cuando la tarea lo pida. Sin emojis. Código en herramientas (`write`/`edit`), no en el texto. Sin comentarios en código salvo petición
+- Respuesta breve por defecto, con detalle cuando la tarea lo pida. Sin emojis. Código en herramientas (`write`/`edit`), no en el texto de la respuesta. Los comentarios en el código son para mantenimiento: úsalos solo cuando aporten (intención, contratos o invariantes no obvios), en español.
