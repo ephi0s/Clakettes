@@ -96,3 +96,5 @@ Los documents comuns existisson dins totas las lengas de la plataforma; dins `do
 - [ADMINISTRACION.md](ADMINISTRACION.md): domeni de desplegament e administracion
 - [ARQUITECTURA.md](ARQUITECTURA.md): mapa tecnic del sistèma
 - [API.md](API.md): referéncia dels endpoints
+- [../../TASKS.md](../../TASKS.md): plan de trabalh pendent (vidèo)
+- [../../FUTURE_VIDEO_STREAMING.md](../../FUTURE_VIDEO_STREAMING.md): registre d'idèias futuras (streaming)

@@ -51,4 +51,4 @@ Auditoria-script-ek 1 itzultzen du konpon daitezkeen ohartarazpenak badaude (`--
 
 1. ~~**`ruff format --check` atea CI-n**~~: GitHub eta GitLab-en jada aplikatuta, ~249 E501/W292 urratze historiko zuzendu ondoren.
 2. **`.ps1`/`.sh` bateratu**: ataka/prozesu logika bikoizten dute. Bide errealista ports/process matrica `tools/ports.*`-era ateratzea edo SO bakoitzeko sarrera-puntu bakarra dokumentatzea da, biak aldi berean biridatzi beharrean.
-3. **CI-n estaldura** (`pytest --cov`, `flutter test --coverage` + lcov): erabilgarria `syncAll` eta estali gabeko router-en testak zabaltzen direnean (ikusi roadmap-a [../README.eu.md](../../README.eu.md) fitxategian).
+3. **CI-n estaldura** (`pytest --cov`, `flutter test --coverage` + lcov): erabilgarria `syncAll` eta estali gabeko router-en testak zabaltzen direnean.

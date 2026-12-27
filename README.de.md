@@ -116,6 +116,8 @@ Außerdem ist der Startpunkt für Entwicklung und Projektkonvention [AGENTS.md](
 - [docs/de/README.md](docs/de/README.md): allgemeiner Index nach Zielgruppe
 - [docs/de/HERRAMIENTAS.md](docs/de/HERRAMIENTAS.md): Build-, Test- und Startbefehle
 - [docs/de/FUNCIONAL.md](docs/de/FUNCIONAL.md): realer Produktnutzen pro Rolle
+- [TASKS.md](TASKS.md): ausstehender Arbeitsplan (Video)
+- [FUTURE_VIDEO_STREAMING.md](FUTURE_VIDEO_STREAMING.md): Vormerkung zukünftiger Ideen (Streaming)
 
 ### Kurzes FAQ
 

@@ -96,3 +96,5 @@ Die gemeinsamen Dokumente existieren in allen Sprachen der Plattform; in `docs/e
 - [ADMINISTRACION.md](ADMINISTRACION.md): Deployment- und Administrationsbereich
 - [ARQUITECTURA.md](ARQUITECTURA.md): technische Systemkarte
 - [API.md](API.md): Endpoint-Referenz
+- [../../TASKS.md](../../TASKS.md): ausstehender Arbeitsplan (Video)
+- [../../FUTURE_VIDEO_STREAMING.md](../../FUTURE_VIDEO_STREAMING.md): Vormerkung zukünftiger Ideen (Streaming)

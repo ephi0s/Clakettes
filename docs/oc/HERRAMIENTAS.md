@@ -51,4 +51,4 @@ L'Script d'auditoria torna 1 se i a d'avis corregibles (`--fail-on fixable`); un
 
 1. ~~**Pòrta `ruff format --check` en CI**~~: ja aplicada en GitHub e GitLab après aver corregit ~249 violacions E501/W292 istoricas.
 2. **Unificar `.ps1`/`.sh`**: duplican la logica de pòrts/proceses. La via realista es de tirar la matritz dels pòrts a `tools/ports.*` o documentar un sol entrypoint per SO, non pas reescriure ambedos a l'encòp.
-3. **Cobertura en CI** (`pytest --cov`, `flutter test --coverage` + lcov): utila quand se espandisson los tèsts de `syncAll` e los routers non cobèrts (vejatz roadmap dins [../README.oc.md](../../README.oc.md)).
+3. **Cobertura en CI** (`pytest --cov`, `flutter test --coverage` + lcov): utila quand se espandisson los tèsts de `syncAll` e los routers non cobèrts.

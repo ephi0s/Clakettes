@@ -116,6 +116,8 @@ Ademais, o punto de partida para desenvolvemento e convención de proxecto é [A
 - [docs/gl/README.md](docs/gl/README.md): índice xeral por audiencia
 - [docs/gl/HERRAMIENTAS.md](docs/gl/HERRAMIENTAS.md): comandos de build, test e arranque
 - [docs/gl/FUNCIONAL.md](docs/gl/FUNCIONAL.md): uso real do produto por rol
+- [TASKS.md](TASKS.md): plan de traballo pendente (vídeo)
+- [FUTURE_VIDEO_STREAMING.md](FUTURE_VIDEO_STREAMING.md): rexistro de ideas futuras (streaming)
 
 ### FAQ rápida
 

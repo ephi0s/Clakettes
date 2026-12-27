@@ -118,6 +118,8 @@ Además, el punto de partida para desarrollo y convención de proyecto es [AGENT
 - [docs/es/README.md](docs/es/README.md): índice general por audiencia
 - [docs/es/HERRAMIENTAS.md](docs/es/HERRAMIENTAS.md): comandos de build, test y arranque
 - [docs/es/FUNCIONAL.md](docs/es/FUNCIONAL.md): uso real del producto por rol
+- [TASKS.md](TASKS.md): plan de trabajo pendiente (vídeo)
+- [FUTURE_VIDEO_STREAMING.md](FUTURE_VIDEO_STREAMING.md): registro de ideas futuras (streaming)
 
 ### FAQ rápida
 

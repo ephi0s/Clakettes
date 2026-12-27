@@ -96,3 +96,5 @@ I documenti comuni esistono in tutte le lingue della piattaforma; in `docs/es/` 
 - [ADMINISTRACION.md](ADMINISTRACION.md): ambito di deployment e amministrazione
 - [ARQUITECTURA.md](ARQUITECTURA.md): mappa tecnica del sistema
 - [API.md](API.md): riferimento degli endpoint
+- [../../TASKS.md](../../TASKS.md): piano di lavoro in sospeso (video)
+- [../../FUTURE_VIDEO_STREAMING.md](../../FUTURE_VIDEO_STREAMING.md): registro di idee future (streaming)

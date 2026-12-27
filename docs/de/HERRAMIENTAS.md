@@ -51,4 +51,4 @@ Das Audit-Script gibt 1 zurück, wenn behebbare Hinweise vorliegen (`--fail-on f
 
 1. ~~**`ruff format --check`-Gate in CI**~~: nach Korrektur von ~249 historischen E501/W292-Verstößen in GitHub und GitLab angewendet.
 2. **`.ps1`/`.sh` vereinheitlichen**: sie verdoppeln die Port-/Prozess-Logik. Der realistische Weg ist, die Port-Matrix nach `tools/ports.*` auszulagern oder einen einzigen Entry Point pro OS zu dokumentieren, nicht beide gleichzeitig neu zu schreiben.
-3. **Coverage in CI** (`pytest --cov`, `flutter test --coverage` + lcov): nützlich, wenn die Tests für `syncAll` und ungetestete Router erweitert werden (siehe Roadmap in [../README.md](../../README.md)).
+3. **Coverage in CI** (`pytest --cov`, `flutter test --coverage` + lcov): nützlich, wenn die Tests für `syncAll` und ungetestete Router erweitert werden.

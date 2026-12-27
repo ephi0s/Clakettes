@@ -96,3 +96,5 @@ The common documents exist in all the languages of the platform; `docs/es/` also
 - [ADMINISTRACION.md](ADMINISTRACION.md): deployment and administration scope
 - [ARQUITECTURA.md](ARQUITECTURA.md): technical system map
 - [API.md](API.md): endpoint reference
+- [../../TASKS.md](../../TASKS.md): pending work plan (video)
+- [../../FUTURE_VIDEO_STREAMING.md](../../FUTURE_VIDEO_STREAMING.md): future ideas record (streaming)

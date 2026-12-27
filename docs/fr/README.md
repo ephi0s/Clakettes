@@ -96,3 +96,5 @@ Les documents communs existent dans toutes les langues de la plateforme ; `docs/
 - [ADMINISTRACION.md](ADMINISTRACION.md) : périmètre de déploiement et administration
 - [ARQUITECTURA.md](ARQUITECTURA.md) : carte technique du système
 - [API.md](API.md) : référence des endpoints
+- [../../TASKS.md](../../TASKS.md) : plan de travail en attente (vidéo)
+- [../../FUTURE_VIDEO_STREAMING.md](../../FUTURE_VIDEO_STREAMING.md) : registre d'idées futures (streaming)

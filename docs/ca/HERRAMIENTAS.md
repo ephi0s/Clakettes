@@ -51,4 +51,4 @@ L'script d'auditoria retorna 1 si hi ha avisos corregibles (`--fail-on fixable`)
 
 1. ~~**Gate `ruff format --check` a CI**~~: ja aplicat a GitHub i GitLab després de corregir ~249 violacions E501/W292 històriques.
 2. **Unificar `.ps1`/`.sh`**: dupliquen la lògica de ports/processos. La via realista és extreure la matriu de ports a `tools/ports.*` o documentar un únic entrypoint per SO, no reescriure tots dos alhora.
-3. **Cobertura a CI** (`pytest --cov`, `flutter test --coverage` + lcov): útil quan s'ampliïn els tests de `syncAll` i routers sense cobrir (vegeu roadmap a [../README.ca.md](../../README.ca.md)).
+3. **Cobertura a CI** (`pytest --cov`, `flutter test --coverage` + lcov): útil quan s'ampliïn els tests de `syncAll` i routers sense cobrir.

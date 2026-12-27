@@ -116,6 +116,8 @@ Gainera, garapenerako eta proiektu-konbentziorako abiapuntua [AGENTS.md](AGENTS.
 - [docs/eu/README.md](docs/eu/README.md): audientziako indize orokorra
 - [docs/eu/HERRAMIENTAS.md](docs/eu/HERRAMIENTAS.md): build, test eta abiarazte komandoak
 - [docs/eu/FUNCIONAL.md](docs/eu/FUNCIONAL.md): produktuaren benetako erabilera rolez
+- [TASKS.md](TASKS.md): zain dagoen lan-plana (bideoa)
+- [FUTURE_VIDEO_STREAMING.md](FUTURE_VIDEO_STREAMING.md): etorkizuneko ideien erregistroa (streaming)
 
 ### FAQ azkarra
 

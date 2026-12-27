@@ -69,7 +69,11 @@ Initial-Admin (nur Non-Prod): `admin` / `setup` — bei der ersten Anmeldung än
 - **Soziale Profile**: Veröffentlichungswände (Microblogging mit Markdown und Video-/Podcast-Einbettungen) auf Nutzer- und Festival-Profilen, mit optionalen Antwort-Threads pro Veröffentlichung und Moderation nach Rollen (Administratoren, Festival-Leitung, Moderatoren). Derzeit keine Reaktionen, Sticker oder GIFs.
 - **Profil-Anpassung**: Titelbild, Tagline und soziale Links bei Nutzern und Festivals.
 - **Abzeichen**: standardmäßig deaktiviert; nur das Admin-Team kann sie aktivieren (`PUT /api/badges/settings`). Plattform-Abzeichen werden von Administratoren vergeben; Festival-Verdienstabzeichen (Veteran, beliebt, Rolle, Sonderpreis), deren Verwaltung. Jedes Abzeichen hat ein Bild (SVG bevorzugt).
-- **Jury-Abstimmung**: bereits einsatzfähig (Bewertung pro Werk, Aggregation und optionale Anonymität); nur Kurzfilme des zugewiesenen Festivals zulässig.
+- **Kurzfilm-Video**: Upload, Speicherung und Wiedergabe von Videos sind noch nicht implementiert; der Arbeitsplan steht in [`TASKS.md`](../../TASKS.md) und die zukünftige Streaming-Ausrichtung in [`FUTURE_VIDEO_STREAMING.md`](../../FUTURE_VIDEO_STREAMING.md).
+
+## Operative Hinweise
+
+- **Jury-Abstimmung**: einsatzfähig (Bewertung pro Werk, Aggregation und optionale Anonymität); nur Kurzfilme des zugewiesenen Festivals zulässig.
 
 ## Siehe auch
 

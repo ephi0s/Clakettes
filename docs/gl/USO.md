@@ -69,7 +69,11 @@ Admin inicial (só non-prod): `admin` / `setup` — cambiar ao entrar.
 - **Perfis sociais**: muros de publicacións (microblogging con Markdown e incrustacións de vídeo e podcast) en perfís de usuario e festival, con fíos de respostas opcionais por publicación e moderación por roles (administradores, xestión do festival, moderadores). Sen reaccións, pegatinas nin GIF por agora.
 - **Personalización de perfís**: portada, tagline e ligazóns sociais en usuarios e festivais.
 - **Insignias**: desactivadas por defecto; só o equipo administrativo pode activalas (`PUT /api/badges/settings`). As insignias de plataforma outorgánas os administradores; as de mérito de festival (veterano, popular, rol, premio especial), a súa xestión. Cada insignia leva unha imaxe (SVG preferido).
-- **Votación do xurado**: xa operativa (puntuación por obra, agregación e anonimato opcional); só admite curtos do festival asignado.
+- **Vídeo de curtametraxes**: a subida, o almacenamento e a reprodución de vídeo aínda non están implementados; o plan de traballo está en [`TASKS.md`](../../TASKS.md) e a evolución futura de streaming en [`FUTURE_VIDEO_STREAMING.md`](../../FUTURE_VIDEO_STREAMING.md).
+
+## Notas operativas
+
+- **Votación do xurado**: operativa (puntuación por obra, agregación e anonimato opcional); só admite curtos do festival asignado.
 
 ## Ver tamén
 

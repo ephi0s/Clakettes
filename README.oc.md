@@ -116,6 +116,8 @@ En mai, lo punt de partença per desvolopament e convencion de projècte es [AGE
 - [docs/oc/README.md](docs/oc/README.md): indici generau per audiéncia
 - [docs/oc/HERRAMIENTAS.md](docs/oc/HERRAMIENTAS.md): comandas de build, tèst e aviada
 - [docs/oc/FUNCIONAL.md](docs/oc/FUNCIONAL.md): usatge reau del produch per ròtle
+- [TASKS.md](TASKS.md): plan de trabalh pendent (vidèo)
+- [FUTURE_VIDEO_STREAMING.md](FUTURE_VIDEO_STREAMING.md): registre d'idèias futuras (streaming)
 
 ### FAQ rapida
 

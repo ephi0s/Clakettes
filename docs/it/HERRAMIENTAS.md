@@ -51,4 +51,4 @@ Lo script di audit restituisce 1 se ci sono avvisi correggibili (`--fail-on fixa
 
 1. ~~**Gate `ruff format --check` in CI**~~: già applicato in GitHub e GitLab dopo la correzione di ~249 violazioni E501/W292 storiche.
 2. **Unificare `.ps1`/`.sh`**: duplicano la logica porte/processi. La via realistica è estrarre la matrice delle porte in `tools/ports.*` o documentare un unico entrypoint per SO, non riscrivere entrambi insieme.
-3. **Copertura in CI** (`pytest --cov`, `flutter test --coverage` + lcov): utile quando si amplieranno i test di `syncAll` e dei router non coperti (vedi roadmap in [../README.md](../../README.md)).
+3. **Copertura in CI** (`pytest --cov`, `flutter test --coverage` + lcov): utile quando si amplieranno i test di `syncAll` e dei router non coperti.

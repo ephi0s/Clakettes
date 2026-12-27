@@ -69,7 +69,11 @@ Admin initial (non-prod seulement) : `admin` / `setup` — à changer à la prem
 - **Profils sociaux** : murs de publications (microblogging avec Markdown et intégrations vidéo/podcast) sur les profils utilisateur et festival, avec fils de réponses optionnels par publication et modération par rôles (administrateurs, gestion du festival, modérateurs). Pas de réactions, stickers ni GIF pour l'instant.
 - **Personnalisation des profils** : couverture, tagline et liens sociaux sur les utilisateurs et festivals.
 - **Badges** : désactivés par défaut ; seule l'équipe administrative peut les activer (`PUT /api/badges/settings`). Les badges de plateforme sont attribués par les administrateurs ; les badges de mérite de festival (vétéran, populaire, rôle, prix spécial), leur gestion. Chaque badge porte une image (SVG préféré).
-- **Vote du jury** : déjà opérationnel (notation par œuvre, agrégation et anonymat optionnel) ; n'accepte que les courts du festival assigné.
+- **Vidéo des courts métrages** : le téléversement, le stockage et la lecture vidéo ne sont pas encore implémentés ; le plan de travail est dans [`TASKS.md`](../../TASKS.md) et l'évolution future du streaming dans [`FUTURE_VIDEO_STREAMING.md`](../../FUTURE_VIDEO_STREAMING.md).
+
+## Notes opérationnelles
+
+- **Vote du jury** : opérationnel (notation par œuvre, agrégation et anonymat optionnel) ; n'accepte que les courts du festival assigné.
 
 ## Voir aussi
 

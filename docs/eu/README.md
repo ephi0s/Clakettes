@@ -96,3 +96,5 @@ Dokumentu komunak plataformaren hizkuntza guztietan daude; `docs/es/`-n bi azter
 - [ADMINISTRACION.md](ADMINISTRACION.md): inplementazioaren eta administrazioaren esparrua
 - [ARQUITECTURA.md](ARQUITECTURA.md): sistemaren mapa teknikoa
 - [API.md](API.md): endpoint-en erreferentzia
+- [../../TASKS.md](../../TASKS.md): zain dagoen lan-plana (bideoa)
+- [../../FUTURE_VIDEO_STREAMING.md](../../FUTURE_VIDEO_STREAMING.md): etorkizuneko ideien erregistroa (streaming)

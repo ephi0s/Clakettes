@@ -116,6 +116,8 @@ Inoltre, il punto di partenza per sviluppo e convenzione di progetto è [AGENTS.
 - [docs/it/README.md](docs/it/README.md): indice generale per pubblico
 - [docs/it/HERRAMIENTAS.md](docs/it/HERRAMIENTAS.md): comandi di build, test e avvio
 - [docs/it/FUNCIONAL.md](docs/it/FUNCIONAL.md): uso reale del prodotto per ruolo
+- [TASKS.md](TASKS.md): piano di lavoro in sospeso (video)
+- [FUTURE_VIDEO_STREAMING.md](FUTURE_VIDEO_STREAMING.md): registro di idee future (streaming)
 
 ### FAQ rapida
 

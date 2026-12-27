@@ -116,6 +116,8 @@ En outre, le point de départ pour développement et convention de projet est [A
 - [docs/fr/README.md](docs/fr/README.md) : index général par audience
 - [docs/fr/HERRAMIENTAS.md](docs/fr/HERRAMIENTAS.md) : commandes de build, test et démarrage
 - [docs/fr/FUNCIONAL.md](docs/fr/FUNCIONAL.md) : usage réel du produit par rôle
+- [TASKS.md](TASKS.md) : plan de travail en attente (vidéo)
+- [FUTURE_VIDEO_STREAMING.md](FUTURE_VIDEO_STREAMING.md) : registre d'idées futures (streaming)
 
 ### FAQ rapide
 

@@ -69,7 +69,11 @@ Hasierako admin-a (soilik ekoizpenean ez): `admin` / `setup` — sartzean aldatu
 - **Profil sozialak**: argitalpen-hormak (Markdown-ekin eta bideo eta podcast txertaketekin mikroblogintza) erabiltzaile eta jaialdien profilaketan, argitalpen bakoitzeko aukerako erantzun-hariak eta rolekiko moderazioarekin (administratzaileak, jaialdiaren kudeaketa, moderatzaileak). Oraindik ez dago erreakziorik, pegatinarik edo GIF-ik.
 - **Profilen pertsonalizazioa**: azala, leloa eta gizarte-loturak erabiltzaile eta jaialdietan.
 - **Intsigniak**: lehenespenez desaktibatuta; soilik administrazio-taldeak aktiba ditzake (`PUT /api/badges/settings`). Plataformako intsigniak administratzaileek ematen dituzte; jaialdiaren merituzkoak (beteranoa, ezaguna, rola, sari berezia), haren kudeaketak. Intsignia bakoitzak irudi bat du (SVG hobetsia).
-- **Epaimahaiaren botoa**: jada martxan (lan bakoitzeko puntuazioa, agregazioa eta anonimotasun aukerakoa); esleitutako jaialdiko laburrak soilik onartzen ditu.
+- **Film laburren bideoa**: bideoa igotzea, biltegiratzea eta erreproduzitzea ez daude oraindik inplementatuta; lan-plana [`TASKS.md`](../../TASKS.md) fitxategian dago eta etorkizuneko streaming-ibilbidea [`FUTURE_VIDEO_STREAMING.md`](../../FUTURE_VIDEO_STREAMING.md) fitxategian.
+
+## Ohar operatiboak
+
+- **Epaimahaiaren botoa**: martxan (lan bakoitzeko puntuazioa, agregazioa eta anonimotasun aukerakoa); esleitutako jaialdiko laburrak soilik onartzen ditu.
 
 ## Ikus ere
 

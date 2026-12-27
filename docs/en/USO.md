@@ -69,7 +69,11 @@ Initial admin (non-prod only): `admin` / `setup` — change on first login.
 - **Social profiles**: publication walls (microblogging with Markdown and video/podcast embeds) on user and festival profiles, with optional reply threads per publication and moderation by roles (administrators, festival management, moderators). No reactions, stickers or GIFs for now.
 - **Profile customization**: cover, tagline and social links on users and festivals.
 - **Badges**: deactivated by default; only the admin team can activate them (`PUT /api/badges/settings`). Platform badges are granted by administrators; festival merit badges (veteran, popular, role, special award), their management. Each badge carries an image (SVG preferred).
-- **Jury voting**: already operational (scoring per work, aggregation and optional anonymity); only accepts shorts from the assigned festival.
+- **Short film video**: video upload, storage and playback are not implemented yet; the work plan is in [`TASKS.md`](../../TASKS.md) and the future streaming direction in [`FUTURE_VIDEO_STREAMING.md`](../../FUTURE_VIDEO_STREAMING.md).
+
+## Operational notes
+
+- **Jury voting**: operational (scoring per work, aggregation and optional anonymity); only accepts shorts from the assigned festival.
 
 ## See also
 

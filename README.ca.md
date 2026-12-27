@@ -116,6 +116,8 @@ A més, el punt de partida per a desenvolupament i convenció de projecte és [A
 - [docs/ca/README.md](docs/ca/README.md): índex general per audiència
 - [docs/ca/HERRAMIENTAS.md](docs/ca/HERRAMIENTAS.md): ordres de build, test i arrencada
 - [docs/ca/FUNCIONAL.md](docs/ca/FUNCIONAL.md): ús real del producte per rol
+- [TASKS.md](TASKS.md): pla de treball pendent (vídeo)
+- [FUTURE_VIDEO_STREAMING.md](FUTURE_VIDEO_STREAMING.md): registre d'idees futures (streaming)
 
 ### FAQ ràpida
 

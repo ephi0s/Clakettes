@@ -69,7 +69,11 @@ Admin inicial (només no-prod): `admin` / `setup` — canviar en entrar.
 - **Perfils socials**: murs de publicacions (microblogging amb Markdown i incrustacions de vídeo i pòdcast) en perfils d'usuari i festival, amb fils de respostes opcionals per publicació i moderació per rols (administradors, gestió del festival, moderadors). Sense reaccions, stickers ni GIF per ara.
 - **Personalització de perfils**: portada, tagline i enllaços socials en usuaris i festivals.
 - **Insígnies**: desactivades per defecte; només l'equip administratiu pot activar-les (`PUT /api/badges/settings`). Les insígnies de plataforma les atorguen els administradors; les de mèrit de festival (veterà, popular, rol, premi especial), la seva gestió. Cada insígnia porta una imatge (SVG preferit).
-- **Votació del jurat**: ja operativa (puntuació per obra, agregació i anonimat opcional); només admet curts del festival assignat.
+- **Vídeo de curtmetratges**: la pujada, l'emmagatzematge i la reproducció de vídeo encara no estan implementats; el pla de treball és a [`TASKS.md`](../../TASKS.md) i l'evolució futura de streaming a [`FUTURE_VIDEO_STREAMING.md`](../../FUTURE_VIDEO_STREAMING.md).
+
+## Notes operatives
+
+- **Votació del jurat**: operativa (puntuació per obra, agregació i anonimat opcional); només admet curts del festival assignat.
 
 ## Vegeu també
 

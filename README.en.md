@@ -116,6 +116,8 @@ Also, the starting point for development and project convention is [AGENTS.md](A
 - [docs/en/README.md](docs/en/README.md): general index by audience
 - [docs/en/HERRAMIENTAS.md](docs/en/HERRAMIENTAS.md): build, test and startup commands
 - [docs/en/FUNCIONAL.md](docs/en/FUNCIONAL.md): real product usage by role
+- [TASKS.md](TASKS.md): pending work plan (video)
+- [FUTURE_VIDEO_STREAMING.md](FUTURE_VIDEO_STREAMING.md): future ideas record (streaming)
 
 ### Quick FAQ
 
