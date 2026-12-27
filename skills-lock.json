@@ -11,7 +11,7 @@
       "source": "flutter/skills",
       "sourceType": "github",
       "skillPath": ".agents/skills/flutter-add-widget-preview/SKILL.md",
-      "computedHash": "de23899cc16cbb147167c3d220a2d565191cc75ee7452f78ba8c9f87a5319052"
+      "computedHash": "29a49b6344e4e4f3431ce1aacb2c63f7b2babee3f867bf4e3c93a7a74e891eb0"
     },
     "flutter-add-widget-test": {
       "source": "flutter/skills",
@@ -29,13 +29,13 @@
       "source": "flutter/skills",
       "sourceType": "github",
       "skillPath": ".agents/skills/flutter-build-responsive-layout/SKILL.md",
-      "computedHash": "21843217ecb268b82ca0638211197e939d72986b66bde5e094791b7118028cde"
+      "computedHash": "9fa4f4abd8726266eb68501db07c5cf651cc3b316aeb5ba2c901858afaf575b0"
     },
     "flutter-fix-layout-issues": {
       "source": "flutter/skills",
       "sourceType": "github",
       "skillPath": ".agents/skills/flutter-fix-layout-issues/SKILL.md",
-      "computedHash": "71dc939fb6656783c63f637f1312b25142f79841f56acd82f4898017a6060da7"
+      "computedHash": "3d7e40ede14dd69833a17f8b60ce78ca1a1e55fcaa550c4d7b701b58c2353ee1"
     },
     "flutter-implement-json-serialization": {
       "source": "flutter/skills",
