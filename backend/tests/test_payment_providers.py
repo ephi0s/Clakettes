@@ -17,7 +17,7 @@ class TestFactory:
         assert isinstance(get_provider(), MockPaymentProvider)
 
     def test_unknown_name_rejected(self):
-        with pytest.raises(ValueError, match="Unknown PAYMENTS_PROVIDER"):
+        with pytest.raises(ValueError, match="PAYMENTS_PROVIDER desconocido"):
             get_provider("paypal")
 
     def test_mock_flow(self, db_session):

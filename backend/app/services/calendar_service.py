@@ -245,7 +245,7 @@ class CalendarService:
                 db,
                 "calendar.enabled",
                 calendar_enabled,
-                description="Show the shared agenda across all festivals",
+                description="Mostrar la agenda compartida de todos los festivales",
             )
         if festival_ids is not None:
             wanted = set(festival_ids)

@@ -63,9 +63,9 @@ class StripePaymentProvider(PaymentProvider):
         try:
             import stripe
         except ImportError:
-            raise ProviderNotConfigured("Stripe selected but the 'stripe' package is not installed")
+            raise ProviderNotConfigured("Stripe seleccionado pero el paquete 'stripe' no está instalado")
         if not settings.STRIPE_SECRET_KEY:
-            raise ProviderNotConfigured("Stripe selected but STRIPE_SECRET_KEY is not set")
+            raise ProviderNotConfigured("Stripe seleccionado pero falta STRIPE_SECRET_KEY")
         stripe.api_key = settings.STRIPE_SECRET_KEY
         return stripe
 
@@ -78,7 +78,7 @@ class StripePaymentProvider(PaymentProvider):
                 {
                     "price_data": {
                         "currency": currency.lower(),
-                        "product_data": {"name": "Clakettes payment"},
+                        "product_data": {"name": "Pago Clakettes"},
                         "unit_amount": int(round(amount * 100)),
                     },
                     "quantity": 1,
@@ -119,7 +119,7 @@ class RedsysPaymentProvider(PaymentProvider):
 
     def _config(self) -> None:
         if not settings.REDSYS_MERCHANT_CODE or not settings.REDSYS_SECRET_KEY:
-            raise ProviderNotConfigured("Redsys selected but REDSYS_MERCHANT_CODE / REDSYS_SECRET_KEY are not set")
+            raise ProviderNotConfigured("Redsys seleccionado pero faltan REDSYS_MERCHANT_CODE / REDSYS_SECRET_KEY")
 
     @staticmethod
     def _derive_key(secret_b64: str, order: str) -> bytes:
@@ -194,10 +194,10 @@ class RedsysPaymentProvider(PaymentProvider):
         signature_version = str(response.get("Ds_SignatureVersion") or response.get("ds_signature_version") or "")
         payload = self.verify_response(params_b64, signature_b64, signature_version)
         if payload is None:
-            raise PaymentConfirmationError("Invalid Redsys response signature")
+            raise PaymentConfirmationError("Firma de respuesta de Redsys inválida")
         order = str(payload.get("Ds_Order", payload.get("DS_MERCHANT_ORDER", "")))
         if payment.provider_ref and order != payment.provider_ref:
-            raise PaymentConfirmationError("Redsys response order does not match the payment")
+            raise PaymentConfirmationError("El pedido de la respuesta de Redsys no coincide con el pago")
         return "paid" if self.is_paid(payload) else "pending"
 
     def verify_response(self, params_b64: str, signature_b64: str, signature_version: str) -> dict | None:
@@ -240,8 +240,8 @@ def get_provider(name: str | None = None) -> PaymentProvider:
     """Instancia el proveedor configurado; ValueError si el nombre es desconocido."""
     selected = (name or settings.PAYMENTS_PROVIDER or "mock").lower()
     if selected == "mock" and settings.is_production:
-        raise ProviderNotConfigured("Mock payments are not allowed in production")
+        raise ProviderNotConfigured("Los pagos mock no están permitidos en producción")
     cls = _PROVIDERS.get(selected)
     if cls is None:
-        raise ValueError(f"Unknown PAYMENTS_PROVIDER '{selected}' (mock|stripe|redsys)")
+        raise ValueError(f"PAYMENTS_PROVIDER desconocido '{selected}' (mock|stripe|redsys)")
     return cls()
