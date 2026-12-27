@@ -4,7 +4,7 @@ description: Usa LayoutBuilder, MediaQuery o Expanded/Flexible para crear un lay
 ---
 # Layouts adaptativos en Clakettes
 
-Flutter 3.50.1 / Dart 3.14. UI desde `package:material_ui/material_ui.dart` y `package:cupertino_ui/cupertino_ui.dart`.
+Flutter 3.50.4 / Dart 3.14.4. UI desde `package:material_ui/material_ui.dart` y `package:cupertino_ui/cupertino_ui.dart`.
 
 ## Decisión: medir el espacio disponible
 

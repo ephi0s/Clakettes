@@ -4,7 +4,7 @@ description: Añade previews interactivas de widgets al proyecto usando el siste
 ---
 # Widget previews — Clakettes (`frontend/`)
 
-Flutter 3.50.1 / Dart 3.14. El repo usa el sistema de previews de Flutter
+Flutter 3.50.4 / Dart 3.14.4. El repo usa el sistema de previews de Flutter
 (`package:flutter/widget_previews.dart`) y se arranca con `flutter widget-preview start`
 desde `frontend/`. Las imports de UI son `package:material_ui/material_ui.dart` y
 `package:cupertino_ui/cupertino_ui.dart` (no `package:flutter/material.dart`).

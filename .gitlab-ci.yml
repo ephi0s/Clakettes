@@ -26,7 +26,7 @@ backend-lint:
     - cd backend && ruff check . && ruff format --check .
 
 frontend-lint:
-  image: ghcr.io/cirruslabs/flutter:3.50.1
+  image: ghcr.io/cirruslabs/flutter:3.50.4
   stage: lint
   script:
     - cd frontend && flutter pub get && flutter analyze
@@ -94,7 +94,7 @@ backend-migration:
     - DATABASE_URL=mariadb+pymysql://clakettes_user:clakettes_password@mariadb:3306/clakettes_test alembic upgrade head
 
 frontend-test:
-  image: ghcr.io/cirruslabs/flutter:3.50.1
+  image: ghcr.io/cirruslabs/flutter:3.50.4
   stage: test
   script:
     - cd frontend && flutter pub get && dart run build_runner build --delete-conflicting-outputs && flutter test

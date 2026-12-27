@@ -39,7 +39,7 @@ Auditoria-script-ek 1 itzultzen du konpon daitezkeen ohartarazpenak badaude (`--
 1. **`.dockerignore` build-testuinguruetan** (`backend/`, `frontend/`). Lehen `backend/docker/` eta `frontend/docker/`-en soilik zeuden, eta horiek ez dira `docker-compose.yml`-en testuingurua (`./backend`, `./frontend`). `docker compose build` bakoitzak `.venv/` (ehunka MB), `.dart_tool/`, `build/`, `*.db` eta `*.hive` bidaltzen zizkion daemon-ari. Orain testuingurua gutxienekoa da. Salbuespena: `!pubspec.lock` gordetzen da build errepikagarrietarako.
 2. **pytest konfigurazio bateratua**: `backend/pytest.ini` ezabatu zen (`pyproject.toml` bikoiztu eta eklipsatzen zuen); konfigurazio osoa `[tool.pytest.ini_options]`-en dago (testpaths, patroiak, marker-ak).
 3. **CI koherentea**:
-   - GitHub: Flutter `3.50.1`-n finkatuta (Dockerfile-eko bera); `flutter pub run` (zaharkitua) → `dart run build_runner`.
+   - GitHub: Flutter `3.50.4`-n finkatuta (Dockerfile-eko bera); `flutter pub run` (zaharkitua) → `dart run build_runner`.
    - GitHub eta GitLab `backend-test`: `TESTING=true` eta `SECRET_KEY=test-secret-key-for-ci-only-32bytes!` (36 byte, `InsecureKeyLengthWarning` saihesten du; lehen rate limiter-a testetan aktibo zegoen → noizbehinkako 429).
    - GitLab `frontend-test`: Hive egokitzaileen sorrera gehitu zen `flutter test` baino lehen (GitHub-ekiko paritatea).
    - `pip install ruff` → `pip install "ruff==0.17.6"` GitHub Actions-en eta GitLab-en; `requirements-dev.txt`-ek `ruff==0.17.6` finkatzen du tokiko garapenerako ere.

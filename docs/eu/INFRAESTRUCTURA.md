@@ -28,7 +28,7 @@ Bolumenak: `./backend:/app` + `backend-data:/app/data`, `./frontend:/app`, `db-d
 ## Irudiak
 
 - Backend `python:3.12-alpine`, EXPOSE 8000; dev `uvicorn --reload`-ekin, prod `appuser` erabiltzaile ez-root gisa.
-- Frontend build `ubuntu:24.04 + Flutter 3.50.1` (ARG `BACKEND_URL`); dev `flutter run -d web-server` 3000-n; prod `nginx:alpine` 80-n `try_files $uri $uri/ /index.html` (SPA) erabiliz.
+- Frontend build `ubuntu:24.04 + Flutter 3.50.4` (ARG `BACKEND_URL`); dev `flutter run -d web-server` 3000-n; prod `nginx:alpine` 80-n `try_files $uri $uri/ /index.html` (SPA) erabiliz.
 
 ## Ingurunea (`backend/.env`, ikusi `.env.example`)
 

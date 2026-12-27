@@ -28,7 +28,7 @@ Volumes: `./backend:/app` + `backend-data:/app/data`, `./frontend:/app`, `db-dat
 ## Images
 
 - Backend `python:3.12-alpine`, EXPOSE 8000; dev mit `uvicorn --reload`, prod als Non-Root-Benutzer `appuser`.
-- Frontend-Build `ubuntu:24.04 + Flutter 3.50.1` (ARG `BACKEND_URL`); dev `flutter run -d web-server` auf 3000; prod `nginx:alpine` auf 80 mit `try_files $uri $uri/ /index.html` (SPA).
+- Frontend-Build `ubuntu:24.04 + Flutter 3.50.4` (ARG `BACKEND_URL`); dev `flutter run -d web-server` auf 3000; prod `nginx:alpine` auf 80 mit `try_files $uri $uri/ /index.html` (SPA).
 
 ## Umgebung (`backend/.env`, siehe `.env.example`)
 

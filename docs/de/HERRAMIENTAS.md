@@ -39,7 +39,7 @@ Das Audit-Script gibt 1 zurück, wenn behebbare Hinweise vorliegen (`--fail-on f
 1. **`.dockerignore` in Build-Kontexten** (`backend/`, `frontend/`). Zuvor existierten sie nur in `backend/docker/` und `frontend/docker/`, die NICHT der Kontext von `docker-compose.yml` sind (`./backend`, `./frontend`). Jedes `docker compose build` sandte `.venv/` (Hunderte MB), `.dart_tool/`, `build/`, `*.db` und `*.hive` an den Daemon. Jetzt ist der Kontext minimal. Ausnahme: `!pubspec.lock` wird für reproduzierbare Builds behalten.
 2. **Vereinheitlichte pytest-Konfiguration**: `backend/pytest.ini` entfernt (duplizierte und überschattete `pyproject.toml`); die gesamte Konfiguration liegt in `[tool.pytest.ini_options]` (testpaths, Muster, Marker).
 3. **Kohärente CI**:
-   - GitHub: Flutter festgelegt auf `3.50.1` (wie im Dockerfile); `flutter pub run` (veraltet) → `dart run build_runner`.
+   - GitHub: Flutter festgelegt auf `3.50.4` (wie im Dockerfile); `flutter pub run` (veraltet) → `dart run build_runner`.
    - GitHub und GitLab `backend-test`: `TESTING=true` und `SECRET_KEY=test-secret-key-for-ci-only-32bytes!` (36 Bytes, vermeidet `InsecureKeyLengthWarning`; zuvor blieb der Rate-Limiter in Tests aktiv → sporadische 429er).
    - GitLab `frontend-test`: Hive-Adapter-Generierung vor `flutter test` ergänzt (Parität mit GitHub).
    - `pip install ruff` → `pip install "ruff==0.17.6"` in GitHub Actions und GitLab; `requirements-dev.txt` fixiert `ruff==0.17.6` auch für die lokale Entwicklung.
