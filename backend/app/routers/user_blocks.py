@@ -1,4 +1,4 @@
-"""Router for user blocking (RGPD / safety)."""
+"""Router de bloqueos de usuario (RGPD / seguridad)."""
 
 from fastapi import APIRouter, Query, Depends, HTTPException
 from sqlalchemy.orm import Session

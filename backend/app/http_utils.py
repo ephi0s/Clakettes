@@ -21,11 +21,10 @@ def _trusted_networks() -> list[ipaddress._BaseNetwork]:
 
 
 def client_ip(request: Request) -> str:
-    """Return the real client address.
+    """Devuelve la IP real del cliente.
 
-    ``X-Forwarded-For`` is only honoured when the immediate peer is a configured
-    trusted proxy, so clients cannot spoof their IP by sending the header
-    directly.
+    Solo se respeta ``X-Forwarded-For`` si el peer inmediato es un proxy de
+    confianza configurado, para evitar suplantación de IP por cabecera.
     """
     peer = request.client.host if request.client else ""
     forwarded = request.headers.get("x-forwarded-for", "")

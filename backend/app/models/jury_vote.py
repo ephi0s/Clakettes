@@ -1,4 +1,4 @@
-"""JuryVote model — scoring by jury (Fase 5)."""
+"""Modelo JuryVote — puntuación del jurado (Fase 5)."""
 
 from sqlalchemy import Column, Integer, Float, String, Boolean, ForeignKey
 from app.models.base import BaseModel

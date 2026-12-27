@@ -1,4 +1,4 @@
-"""ParticipantTag model — tags for participant roles/skills (director, actor, sound, etc.)."""
+"""Modelo ParticipantTag — etiquetas de rol/oficio del participante (dirección, interpretación, sonido, etc.)."""
 
 from sqlalchemy import Column, Integer, String, Text, Boolean, ForeignKey
 from sqlalchemy.orm import relationship
@@ -7,7 +7,7 @@ from app.enums import ParticipantTagCategory
 
 
 class ParticipantTag(BaseModel):
-    """Tag representing a participant's role/skill in film production."""
+    """Etiqueta que representa el rol u oficio de un participante en la producción."""
 
     __tablename__ = "participant_tags"
 
@@ -27,7 +27,7 @@ class ParticipantTag(BaseModel):
 
 
 class FestivalParticipantTag(BaseModel):
-    """Festival-specific participant tag configuration with restrictions."""
+    """Configuración de una etiqueta de participante específica de un festival, con restricciones."""
 
     __tablename__ = "festival_participant_tags"
 

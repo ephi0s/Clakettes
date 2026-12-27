@@ -1,4 +1,4 @@
-"""Message model — P2P and group chat messages with rich content support."""
+"""Modelo Message — mensajes de chat P2P y de grupo con contenido enriquecido."""
 
 from sqlalchemy import Column, Integer, String, Text, Boolean, ForeignKey, Float
 from sqlalchemy.orm import relationship
@@ -6,18 +6,18 @@ from app.models.base import BaseModel
 
 
 class Message(BaseModel):
-    """A chat message between users, supporting both P2P and group conversations.
+    """Mensaje de chat entre usuarios, con soporte P2P y de grupo.
 
-    Message types (``message_type``):
-        - ``text``: plain text content
-        - ``image``: image sent via media_url
-        - ``location``: geographic coordinates (latitude / longitude)
-        - ``vcard``: contact card data (JSON in vcard_data)
-        - ``ical``: calendar event data (JSON in ical_data)
+    Tipos de mensaje (``message_type``):
+        - ``text``: contenido de texto plano
+        - ``image``: imagen enviada vía media_url
+        - ``location``: coordenadas geográficas (latitude / longitude)
+        - ``vcard``: datos de tarjeta de contacto (JSON en vcard_data)
+        - ``ical``: datos de evento de calendario (JSON en ical_data)
 
-    Relationships:
-        sender: The user who sent the message.
-        receiver: The P2P recipient (None for group messages).
+    Relaciones:
+        sender: Usuario que envió el mensaje.
+        receiver: Destinatario P2P (None en mensajes de grupo).
     """
 
     __tablename__ = "messages"
@@ -29,7 +29,7 @@ class Message(BaseModel):
     channel_id = Column(Integer, ForeignKey("channels.id"), nullable=True, index=True)
     is_read = Column(Boolean, default=False)
 
-    # Rich content fields
+    # Campos de contenido enriquecido
     message_type = Column(String(20), nullable=False, default="text")
     media_url = Column(Text, nullable=True)
     latitude = Column(Float, nullable=True)

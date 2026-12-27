@@ -1,4 +1,4 @@
-"""Abstract base model providing id, created_at, and updated_at fields."""
+"""Modelo base abstracto con los campos id, created_at y updated_at."""
 
 from datetime import datetime, timezone
 from sqlalchemy import Column, Integer, DateTime
@@ -10,12 +10,12 @@ class Base(DeclarativeBase):
 
 
 class BaseModel(Base):
-    """Abstract base for all domain models.
+    """Base abstracta para todos los modelos de dominio.
 
-    Every table inheriting from this will include:
-        id: Auto-increment integer primary key.
-        created_at: Timestamp set on creation.
-        updated_at: Timestamp refreshed on every update.
+    Toda tabla que herede de esta incluye:
+        id: Clave primaria entera autoincremental.
+        created_at: Marca de tiempo fijada al crear.
+        updated_at: Marca de tiempo actualizada en cada modificación.
     """
 
     __abstract__ = True

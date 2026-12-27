@@ -1,4 +1,4 @@
-"""Services for ParticipantTag, FestivalParticipantTag, and UserParticipantTag."""
+"""Servicios para ParticipantTag, FestivalParticipantTag y UserParticipantTag."""
 
 from sqlalchemy.orm import Session, joinedload
 from app.models.participant_tag import ParticipantTag, FestivalParticipantTag

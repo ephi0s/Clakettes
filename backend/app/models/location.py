@@ -1,4 +1,4 @@
-"""Location model — named geographic places with metadata, images, and film associations."""
+"""Modelo Location — lugares geográficos con nombre, metadatos, imágenes y asociaciones a películas."""
 
 from sqlalchemy import Column, String, Text, Float, Boolean, JSON, Integer, ForeignKey
 from sqlalchemy.orm import relationship
@@ -6,14 +6,14 @@ from app.models.base import BaseModel
 
 
 class Location(BaseModel):
-    """A named geographic place that can be used as a filming location.
+    """Lugar geográfico con nombre que puede usarse como localización de rodaje.
 
-    Relationships:
-        added_by_user: The user who created this location.
-        location_tags: Moderable tags proposed by users.
-        film_locations: Short films shot at this location.
-        location_images: Gallery images (uploaded or linked).
-        related_from / related_to: Links to other locations.
+    Relaciones:
+        added_by_user: Usuario que creó la localización.
+        location_tags: Etiquetas moderables propuestas por usuarios.
+        film_locations: Cortometrajes rodados en esta localización.
+        location_images: Imágenes de galería (subidas o enlazadas).
+        related_from / related_to: Vínculos con otras localizaciones.
     """
 
     __tablename__ = "locations"

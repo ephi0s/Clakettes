@@ -1,4 +1,4 @@
-"""Router for user role and user participant tag management."""
+"""Router de gestión de roles de usuario y etiquetas de participante."""
 
 from fastapi import APIRouter, Query, Depends, HTTPException, Request
 from sqlalchemy.orm import Session

@@ -1,8 +1,8 @@
-"""Key/value store for runtime settings toggled from the admin panel.
+"""Almacén clave/valor para ajustes de ejecución gestionados desde el panel admin.
 
-Settings are stored in the database (not in the environment) so a global admin
-can change them at runtime through the API. Well-known keys are listed in
-``app.services.app_setting_service``.
+Los ajustes se guardan en la base de datos (no en el entorno) para que una
+persona admin global pueda cambiarlos en caliente por la API. Las claves
+conocidas se listan en ``app.services.app_setting_service``.
 """
 
 from sqlalchemy import Column, String, JSON
@@ -10,13 +10,13 @@ from app.models.base import BaseModel
 
 
 class AppSetting(BaseModel):
-    """A single runtime setting.
+    """Un ajuste de ejecución.
 
-    Attributes:
-        key: Unique dotted identifier, e.g. ``calendar.enabled``.
-        value: JSON-serialisable payload (bool, str, int, list...).
-        value_type: Declared type used to coerce values read back.
-        description: Human-readable explanation shown in the admin panel.
+    Atributos:
+        key: Identificador único con puntos, p. ej. ``calendar.enabled``.
+        value: Valor serializable en JSON (bool, str, int, list...).
+        value_type: Tipo declarado usado para convertir el valor al leerlo.
+        description: Explicación legible que se muestra en el panel admin.
     """
 
     __tablename__ = "app_settings"

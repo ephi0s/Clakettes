@@ -23,7 +23,7 @@ class MessageService(BaseService[Message, MessageCreate, MessageUpdate]):
     ):
         filters = []
         if user_id is not None and group_id is None and channel_id is None:
-            # DM scope: restrict to conversations where the caller is a participant
+            # Ámbito de MD: restringe a conversaciones donde el llamador participa
             filters.append(or_(Message.sender_id == user_id, Message.receiver_id == user_id))
         if sender_id:
             filters.append(Message.sender_id == sender_id)

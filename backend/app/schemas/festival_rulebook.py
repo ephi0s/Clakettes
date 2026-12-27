@@ -1,4 +1,4 @@
-"""Schemas for FestivalRulebook — bases of a festival."""
+"""Esquemas de FestivalRulebook — bases de un festival."""
 
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, field_validator

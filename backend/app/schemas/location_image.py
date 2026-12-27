@@ -1,4 +1,4 @@
-"""Schemas for LocationImage — gallery images for locations."""
+"""Esquemas de LocationImage — imágenes de galería para localizaciones."""
 
 from pydantic import BaseModel, ConfigDict
 from datetime import datetime

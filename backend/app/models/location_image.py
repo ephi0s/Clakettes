@@ -1,4 +1,4 @@
-"""LocationImage model — images attached to locations."""
+"""Modelo LocationImage — imágenes asociadas a localizaciones."""
 
 from sqlalchemy import Column, Integer, String, ForeignKey
 from sqlalchemy.orm import relationship
@@ -6,7 +6,7 @@ from app.models.base import BaseModel
 
 
 class LocationImage(BaseModel):
-    """An image (uploaded or linked) for a specific location."""
+    """Imagen (subida o enlazada) de una localización concreta."""
 
     __tablename__ = "location_images"
 

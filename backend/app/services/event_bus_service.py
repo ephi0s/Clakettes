@@ -1,4 +1,4 @@
-"""Process-local in-memory event bus; state is not shared across workers."""
+"""Bus de eventos en memoria local al proceso; el estado no se comparte entre workers."""
 
 import asyncio
 import threading

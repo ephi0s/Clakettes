@@ -15,7 +15,7 @@ class ChannelService(BaseService[Channel, ChannelCreate, ChannelUpdate]):
     # -- Channel CRUD -----------------------------------------------------------
 
     def create_channel(self, db: Session, obj_in: ChannelCreate, created_by: int) -> Channel:
-        """Create a channel and auto-add the creator as admin."""
+        """Crea un canal y añade automáticamente al creador como admin."""
         channel = Channel(
             name=obj_in.name,
             description=obj_in.description,
@@ -28,7 +28,7 @@ class ChannelService(BaseService[Channel, ChannelCreate, ChannelUpdate]):
         db.add(channel)
         db.flush()
 
-        # Creator is automatically admin
+        # El creador queda automáticamente como admin
         member = ChannelMember(
             channel_id=channel.id,
             user_id=created_by,
@@ -40,7 +40,7 @@ class ChannelService(BaseService[Channel, ChannelCreate, ChannelUpdate]):
         return channel
 
     def get_channels_for_user(self, db: Session, user_id: int, page: int = 1, size: int = 20):
-        """List channels the user is a member of."""
+        """Lista los canales de los que el usuario es miembro."""
         query = (
             db.query(Channel)
             .join(ChannelMember)
@@ -54,7 +54,7 @@ class ChannelService(BaseService[Channel, ChannelCreate, ChannelUpdate]):
         return self.paginate(query, page, size)
 
     def get_public_channels(self, db: Session, page: int = 1, size: int = 20):
-        """List all active community channels."""
+        """Lista todos los canales comunitarios activos."""
         query = (
             db.query(Channel)
             .filter(
@@ -66,7 +66,7 @@ class ChannelService(BaseService[Channel, ChannelCreate, ChannelUpdate]):
         return self.paginate(query, page, size)
 
     def get_member_count(self, db: Session, channel_id: int) -> int:
-        """Return the number of active members in a channel."""
+        """Devuelve el número de miembros activos en un canal."""
         return (
             db.query(func.count(ChannelMember.id))
             .filter(
@@ -80,12 +80,12 @@ class ChannelService(BaseService[Channel, ChannelCreate, ChannelUpdate]):
     # -- Membership -------------------------------------------------------------
 
     def add_member(self, db: Session, channel_id: int, user_id: int, role: str = "member") -> ChannelMember:
-        """Add a user to a channel. Raises 400 if channel is full (private rooms)."""
+        """Añade un usuario a un canal. Lanza 400 si el canal está lleno (salas privadas)."""
         channel = self.get(db, channel_id)
         if not channel:
             raise AppError(404, "Channel not found", code="channel_not_found")
 
-        # Check if already a member
+        # Comprueba si ya es miembro
         existing = (
             db.query(ChannelMember)
             .filter(
@@ -103,7 +103,7 @@ class ChannelService(BaseService[Channel, ChannelCreate, ChannelUpdate]):
             db.refresh(existing)
             return existing
 
-        # Enforce max_members for private rooms
+        # Aplica max_members en salas privadas
         if channel.max_members is not None:
             count = self.get_member_count(db, channel_id)
             if count >= channel.max_members:
@@ -120,7 +120,7 @@ class ChannelService(BaseService[Channel, ChannelCreate, ChannelUpdate]):
         return member
 
     def remove_member(self, db: Session, channel_id: int, user_id: int) -> None:
-        """Soft-delete a channel membership."""
+        """Borrado lógico de una membresía de canal."""
         member = (
             db.query(ChannelMember)
             .filter(
@@ -136,7 +136,7 @@ class ChannelService(BaseService[Channel, ChannelCreate, ChannelUpdate]):
         db.commit()
 
     def get_members(self, db: Session, channel_id: int) -> list[ChannelMember]:
-        """List active members of a channel."""
+        """Lista los miembros activos de un canal."""
         return (
             db.query(ChannelMember)
             .filter(
@@ -157,7 +157,7 @@ class ChannelService(BaseService[Channel, ChannelCreate, ChannelUpdate]):
         return channel
 
     def get_member_role(self, db: Session, channel_id: int, user_id: int) -> str | None:
-        """Return the role of a user in a channel, or None if not a member."""
+        """Devuelve el rol de un usuario en un canal, o None si no es miembro."""
         member = (
             db.query(ChannelMember)
             .filter(
@@ -170,7 +170,7 @@ class ChannelService(BaseService[Channel, ChannelCreate, ChannelUpdate]):
         return member.role if member else None
 
     def update_member_role(self, db: Session, channel_id: int, user_id: int, role: str) -> ChannelMember:
-        """Change a member's role."""
+        """Cambia el rol de un miembro."""
         member = (
             db.query(ChannelMember)
             .filter(

@@ -1,4 +1,4 @@
-"""Schemas for the shared agenda across festivals and its visibility settings."""
+"""Esquemas de la agenda compartida entre festivales y su configuración de visibilidad."""
 
 from datetime import datetime
 
@@ -6,11 +6,11 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class AgendaEventResponse(BaseModel):
-    """A single event on the shared agenda, enriched with its festival.
+    """Evento de la agenda compartida, enriquecido con su festival.
 
-    ``is_private`` tells the client the event is only visible to a restricted
-    audience, so it can be styled differently. Restricted events are only ever
-    returned to users that pass the visibility check.
+    ``is_private`` indica al cliente que el evento solo es visible para un
+    público restringido, para poder mostrarlo con estilo distinto. Los eventos
+    restringidos solo se devuelven a usuarios que pasan la comprobación de visibilidad.
     """
 
     id: int
@@ -36,7 +36,7 @@ class AgendaEventResponse(BaseModel):
 
 
 class AgendaResponse(BaseModel):
-    """The agenda payload consumed by the dashboard and the calendar screen."""
+    """Carga útil de la agenda consumida por el panel y la pantalla de calendario."""
 
     enabled: bool = True
     festivals: list["AgendaFestivalResponse"] = []
@@ -47,7 +47,7 @@ class AgendaResponse(BaseModel):
 
 
 class AgendaFestivalResponse(BaseModel):
-    """A festival that contributes events to the agenda."""
+    """Festival que aporta eventos a la agenda."""
 
     id: int
     name: str
@@ -60,7 +60,7 @@ AgendaResponse.model_rebuild()
 
 
 class CalendarFestivalVisibility(BaseModel):
-    """Per-festival inclusion flag shown in the admin settings screen."""
+    """Indicador de inclusión por festival mostrado en la pantalla de ajustes de admin."""
 
     id: int
     name: str
@@ -74,22 +74,22 @@ class CalendarFestivalVisibility(BaseModel):
 
 
 class CalendarSettingsResponse(BaseModel):
-    """Full calendar configuration. Admin-only."""
+    """Configuración completa del calendario. Solo administración."""
 
     calendar_enabled: bool = True
     festivals: list[CalendarFestivalVisibility] = []
 
 
 class CalendarSettingsPublic(BaseModel):
-    """Minimal payload for anonymous visitors — only whether to render the agenda."""
+    """Carga mínima para visitantes anónimos: solo si se muestra la agenda."""
 
     calendar_enabled: bool = True
 
 
 class CalendarSettingsUpdate(BaseModel):
-    """Admin payload to toggle the agenda and per-festival inclusion.
+    """Carga de admin para activar/desactivar la agenda y la inclusión por festival.
 
-    Omitted fields are left untouched.
+    Los campos omitidos no se modifican.
     """
 
     calendar_enabled: bool | None = None
@@ -100,7 +100,7 @@ class CalendarSettingsUpdate(BaseModel):
 
 
 class DavCollectionResponse(BaseModel):
-    """One CalDAV collection the signed-in user can subscribe to."""
+    """Colección CalDAV a la que puede suscribirse la persona autenticada."""
 
     name: str
     display_name: str
@@ -108,7 +108,7 @@ class DavCollectionResponse(BaseModel):
 
 
 class DavTokenResponse(BaseModel):
-    """Issued by token creation. `token` is returned exactly once."""
+    """Emitido al crear el token. `token` se devuelve una sola vez."""
 
     token: str
     expires_at: datetime | None = None
@@ -116,7 +116,7 @@ class DavTokenResponse(BaseModel):
 
 
 class DavTokenStatusResponse(BaseModel):
-    """Never contains the token itself."""
+    """Nunca contiene el token en sí."""
 
     has_token: bool
     expires_at: datetime | None = None

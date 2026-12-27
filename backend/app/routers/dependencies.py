@@ -1,4 +1,4 @@
-"""Shared router helpers and dependencies."""
+"""Helpers y dependencias compartidas de los routers."""
 
 from typing import Type
 
@@ -15,7 +15,7 @@ oauth2_scheme_optional = OAuth2PasswordBearer(tokenUrl="/api/users/login", auto_
 
 
 def get_or_404(db: Session, model: Type, id: int, label: str = "Resource"):
-    """Fetch ``model`` by id or raise 404. Replaces ~100 inline HTTPException blocks."""
+    """Obtiene ``model`` por id o lanza 404. Sustituye bloques HTTPException repetidos."""
     obj = db.query(model).filter(model.id == id).first()
     if obj is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"{label} not found")
@@ -26,9 +26,9 @@ async def get_current_user_optional(
     token: str | None = Depends(oauth2_scheme_optional),
     db: Session = Depends(get_db),
 ) -> User | None:
-    """Return the current user, or None when the token is missing or invalid (no 401).
+    """Devuelve el usuario actual, o None si falta el token o no es válido (sin 401).
 
-    Reuses app.auth.validate_access_token so JWT/session rules live in one place.
+    Reutiliza app.auth.validate_access_token para centralizar las reglas de JWT/sesión.
     """
     if not token:
         return None

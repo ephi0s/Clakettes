@@ -1,9 +1,9 @@
-"""Strip identifying metadata from uploaded audiovisual files (RGPD art. 5/25).
+"""Elimina metadatos identificativos de archivos audiovisuales subidos (RGPD art. 5/25).
 
-Covered: images (EXIF/XMP, incl. GPS), MP4/MOV tags, WebM tags, PDF document
-info. Videos prefer ``ffmpeg -map_metadata -1 -c copy`` when available and
-fall back to mutagen for MP4/MOV; WebM without ffmpeg is rejected (fail
-closed) instead of storing tagged files.
+Cubre: imágenes (EXIF/XMP, incl. GPS), etiquetas MP4/MOV, etiquetas WebM e info de
+documento PDF. Los vídeos prefieren ``ffmpeg -map_metadata -1 -c copy`` cuando está
+disponible y recurren a mutagen para MP4/MOV; WebM sin ffmpeg se rechaza (fail
+closed) en lugar de almacenar archivos con etiquetas.
 """
 
 import io
@@ -111,7 +111,7 @@ def _strip_pdf(path: Path) -> None:
 
 
 def sanitize_file(path: Path, content_type: str) -> None:
-    """Remove identifying metadata from a stored upload, in place."""
+    """Elimina metadatos identificativos de una subida almacenada, in situ."""
     if content_type in IMAGE_TYPES:
         _strip_image(path)
     elif content_type in VIDEO_TYPES:

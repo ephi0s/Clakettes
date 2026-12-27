@@ -1,4 +1,4 @@
-"""Channel CRUD and membership router for community rooms and private groups."""
+"""Router CRUD de canales y membresía para salas comunitarias y grupos privados."""
 
 from fastapi import APIRouter, Query, Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -90,7 +90,7 @@ def delete_channel(
     return {"message": "Channel deactivated"}
 
 
-# -- Membership ----------------------------------------------------------------
+# -- Membresía ------------------------------------------------------------------
 
 
 @router.post("/{channel_id}/members", response_model=ChannelMemberResponse, status_code=201)

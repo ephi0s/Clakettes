@@ -1,4 +1,4 @@
-"""Service for jury voting (Fase 5).
+"""Servicio de votación del jurado (Fase 5).
 
 Valida que el votante tenga rol de jurado, impide votos duplicados
 (un jurado vota una vez por cortometraje) y soporta votos anónimos.

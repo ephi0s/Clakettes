@@ -54,7 +54,7 @@ async def list_audit_log(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Append-only record of sensitive actions (RGPD art. 5.2). Admin only."""
+    """Registro solo de anexión de acciones sensibles (RGPD art. 5.2). Solo admin."""
     require_admin(current_user, db)
     return audit_service.list_paginated(db, page=page, size=size, action=action, actor_user_id=actor_user_id)
 

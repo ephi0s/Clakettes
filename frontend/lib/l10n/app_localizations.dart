@@ -63,7 +63,7 @@ class AppLocalizations {
     return value;
   }
 
-  // Common translations
+  // Traducciones comunes
   String get appTitle => translate('appTitle');
   String get welcome => translate('welcome');
   String get subtitle => translate('subtitle');
@@ -483,7 +483,7 @@ class AppLocalizations {
   String deleteRoleGroupMessage(String name) =>
       translate('deleteRoleGroupMessage', args: {'name': name});
 
-  // Registration form editor
+  // Editor de formularios de inscripción
   String get editForm => translate('editForm');
   String get details => translate('details');
   String get seats => translate('seats');
@@ -544,7 +544,7 @@ class AppLocalizations {
   String get registrationFeeHint => translate('registrationFeeHint');
   String get transactionId => translate('transactionId');
 
-  // Exports
+  // Exportaciones
   String get exportLabel => translate('export');
   String get exportCsv => translate('exportCsv');
   String get exportPdf => translate('exportPdf');
@@ -555,14 +555,14 @@ class AppLocalizations {
   String get exportError => translate('exportError');
   String get exportFailed => translate('exportFailed');
 
-  // Shared agenda
+  // Agenda compartida
   String get agenda => translate('agenda');
   String get allFestivals => translate('allFestivals');
   String get restrictedVisibility => translate('restrictedVisibility');
   String get screenings => translate('screenings');
   String get byVenue => translate('byVenue');
 
-  // Agenda settings (global admin)
+  // Ajustes de agenda (admin global)
   String get calendarSettings => translate('calendarSettings');
   String get calendarSettingsDescription =>
       translate('calendarSettingsDescription');
@@ -573,7 +573,7 @@ class AppLocalizations {
   String get hideFromAgenda => translate('hideFromAgenda');
   String get settingsSaved => translate('settingsSaved');
 
-  // CalDAV subscription
+  // Suscripción CalDAV
   String get davSubscriptionTitle => translate('davSubscriptionTitle');
   String get davSubscriptionIntro => translate('davSubscriptionIntro');
   String get davTokenActive => translate('davTokenActive');
@@ -592,7 +592,7 @@ class AppLocalizations {
   String get davTokenRevoked => translate('davTokenRevoked');
   String get davTokenGenerated => translate('davTokenGenerated');
 
-  // Event visibility
+  // Visibilidad de eventos
   String get visibility => translate('visibility');
   String get visibilityDescription => translate('visibilityDescription');
   String get visibilityPublic => translate('visibilityPublic');
@@ -604,7 +604,7 @@ class AppLocalizations {
   String get noRolesSelected => translate('noRolesSelected');
   String get restrictedEvent => translate('restrictedEvent');
 
-  // Form editor
+  // Editor de formularios
   String get forms => translate('forms');
   String get formDefinitions => translate('formDefinitions');
   String get formType => translate('formType');

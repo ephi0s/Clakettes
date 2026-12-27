@@ -1,4 +1,4 @@
-"""Event services split by aggregate; re-exported from app.services.event_service."""
+"""Servicios de eventos divididos por agregado; reexportados desde app.services.event_service."""
 
 from app.services.event.attendee import EventAttendeeService
 from app.services.event.event import EventService

@@ -1,4 +1,4 @@
-"""Festival model — stores film festival information."""
+"""Modelo Festival — información de un festival de cine."""
 
 from sqlalchemy import Column, String, Text, Float, Boolean, JSON
 from sqlalchemy.orm import relationship
@@ -6,15 +6,15 @@ from app.models.base import BaseModel
 
 
 class Festival(BaseModel):
-    """A film festival with geolocation, website, and active status.
+    """Festival de cine con geolocalización, web y estado activo.
 
-    Relationships:
-        shortfilms: Short films submitted to this festival.
-        users: Users associated via the many-to-many ``user_festival`` table.
-        festival_roles: Festival-specific role configurations.
-        festival_participant_tags: Festival-specific participant tag configurations.
-        user_roles: User-role assignments scoped to this festival.
-        user_participant_tags: User-tag assignments scoped to this festival.
+    Relaciones:
+        shortfilms: Cortometrajes enviados a este festival.
+        users: Usuarios asociados mediante la tabla many-to-many ``user_festival``.
+        festival_roles: Configuraciones de roles específicas del festival.
+        festival_participant_tags: Configuraciones de etiquetas de participante del festival.
+        user_roles: Asignaciones de rol de usuario acotadas a este festival.
+        user_participant_tags: Asignaciones de etiqueta de usuario acotadas a este festival.
     """
 
     __tablename__ = "festivals"
@@ -30,9 +30,9 @@ class Festival(BaseModel):
     banner_url = Column(String(500), nullable=True)
     tagline = Column(String(200), nullable=True)
     social_links = Column(JSON, nullable=True)
-    allow_alias_display = Column(Boolean, default=False)  # Users may show alias instead of real name
-    show_in_calendar = Column(Boolean, default=True)  # Global admin controls agenda inclusion
-    images = Column(JSON, nullable=True)  # List of image URLs
+    allow_alias_display = Column(Boolean, default=False)  # El usuario puede mostrar alias en lugar del nombre real
+    show_in_calendar = Column(Boolean, default=True)  # La administración global controla la inclusión en la agenda
+    images = Column(JSON, nullable=True)  # Lista de URLs de imágenes
 
     shortfilms = relationship("ShortFilm", back_populates="festival")
     users = relationship("User", secondary="user_festival", back_populates="festivals")

@@ -1,4 +1,4 @@
-"""FestivalRulebook model — bases of a festival (official section, contests, activities)."""
+"""Modelo FestivalRulebook — bases de un festival (sección oficial, certámenes, actividades)."""
 
 from sqlalchemy import Boolean, Column, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import relationship
@@ -7,13 +7,13 @@ from app.models.base import BaseModel
 
 
 class FestivalRulebook(BaseModel):
-    """Bases/conditions published by a festival.
+    """Bases publicadas por un festival.
 
-    Each rulebook belongs to a festival and optionally to one of its
-    events (contest or activity). The document itself is offered either
-    as an uploaded file (usually PDF, stored in ``file_url``) or as an
-    external URL (``external_url``). At least one of the two should be
-    set, but both may coexist (external mirror of the uploaded file).
+    Cada documento pertenece a un festival y, opcionalmente, a uno de sus
+    eventos (certamen o actividad). El documento se ofrece como archivo subido
+    (normalmente PDF, en ``file_url``) o como URL externa (``external_url``).
+    Debe existir al menos uno de los dos, aunque pueden coexistir (espejo externo
+    del archivo subido).
     """
 
     __tablename__ = "festival_rulebooks"

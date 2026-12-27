@@ -12,21 +12,21 @@ from app.services.role_access import has_active_role, role_in_window
 
 
 def role_status_value(status) -> str:
-    """Return the stored value of a role status, whether it is an enum or a string."""
+    """Devuelve el valor almacenado de un estado de rol, sea enum o cadena."""
     return getattr(status, "value", status)
 
 
 def has_legacy_role(user: User, role_name: str) -> bool:
-    """Check the legacy ``user.role`` column."""
+    """Comprueba la columna legacy ``user.role``."""
     return (user.role or "").lower() == role_name.lower()
 
 
 def is_admin(user: User, db: Session | None = None) -> bool:
-    """Return True if *user* is an admin (granular UserRole + legacy fallback).
+    """Devuelve True si *user* es admin (UserRole granular + fallback legacy).
 
-    With *db*, the granular check is done in the database, so it also works when
-    ``user.user_roles`` was not eager-loaded. Without *db*, the already-loaded
-    relationship is used (no extra query).
+    Con *db*, la comprobación granular se hace en base de datos, así que funciona
+    también cuando ``user.user_roles`` no se cargó con eager loading. Sin *db*, se
+    usa la relación ya cargada (sin consulta extra).
     """
     if has_legacy_role(user, "admin"):
         return True
@@ -49,12 +49,12 @@ def is_admin(user: User, db: Session | None = None) -> bool:
 
 
 def _is_admin(db: Session, user: User) -> bool:
-    """Return True if *user* has admin-level permissions."""
+    """Devuelve True si *user* tiene permisos de nivel admin."""
     return has_active_role(db, user.id, "admin") or has_legacy_role(user, "admin")
 
 
 def _is_organizer(db: Session, user: User) -> bool:
-    """Return True if *user* has organizer-level permissions."""
+    """Devuelve True si *user* tiene permisos de nivel organizador."""
     return has_active_role(db, user.id, "organizer") or has_legacy_role(user, "organizer")
 
 
@@ -63,7 +63,7 @@ def _is_organizer_of_festival(
     user_id: int,
     festival_id: int,
 ) -> bool:
-    """Check the legacy ``user_festival`` table."""
+    """Comprueba la tabla legacy ``user_festival``."""
     row = db.execute(
         select(user_festival).where(
             user_festival.c.user_id == user_id,
@@ -73,7 +73,7 @@ def _is_organizer_of_festival(
     ).first()
     if row:
         return True
-    # Also check the granular system
+    # También comprueba el sistema granular
     return has_active_role(db, user_id, "organizer", festival_id=festival_id)
 
 
@@ -82,7 +82,7 @@ def _is_user_in_organizer_festivals(
     organizer_id: int,
     target_user_id: int,
 ) -> bool:
-    """Check if *target_user* belongs to any festival where *organizer* has rights."""
+    """Comprueba si *target_user* pertenece a algún festival donde *organizer* tiene permisos."""
     org_festivals = (
         db.execute(
             select(user_festival.c.festival_id).where(
@@ -94,7 +94,7 @@ def _is_user_in_organizer_festivals(
         .all()
     )
     if not org_festivals:
-        # Also check granular system for any festival roles
+        # También comprueba el sistema granular para cualquier rol de festival
         uroles = (
             db.query(UserRole)
             .join(Role, UserRole.role_id == Role.id)

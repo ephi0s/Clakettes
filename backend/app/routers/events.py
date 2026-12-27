@@ -1,4 +1,4 @@
-"""Router for event/gala management — tickets, seats, reservations, attendees."""
+"""Router de gestión de eventos/galas: entradas, asientos, reservas y asistentes."""
 
 from datetime import datetime, timezone
 
@@ -64,7 +64,7 @@ award_service = AwardService()
 
 
 def _to_naive_utc(value: datetime | None) -> datetime | None:
-    """Convert an aware datetime to naive UTC to match the stored format."""
+    """Convierte un datetime con zona horaria a UTC naive para coincidir con el formato almacenado."""
     if value is None:
         return None
     if value.tzinfo is not None:
@@ -76,7 +76,7 @@ _VALID_VISIBILITY_SCOPES = {scope.value for scope in EventVisibilityScope}
 
 
 def _validate_visibility_scope(value: str | None) -> str | None:
-    """Reject unknown visibility scopes early with a clear 422."""
+    """Rechaza ámbitos de visibilidad desconocidos pronto con un 422 claro."""
     if value is None:
         return None
     if value not in _VALID_VISIBILITY_SCOPES:

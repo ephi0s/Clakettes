@@ -1,4 +1,4 @@
-"""Audit trail for portability migrations between federated nodes."""
+"""Trazabilidad de auditoría de migraciones de portabilidad entre nodos federados."""
 
 from sqlalchemy import Column, DateTime, Integer, String, Text
 from datetime import datetime, timezone

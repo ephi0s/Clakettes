@@ -1,18 +1,11 @@
-"""JWT authentication utilities with refresh token and session support.
+"""Utilidades de autenticación JWT con soporte de refresh token y sesiones.
 
-Provides access/refresh token creation, decoding, session management,
-and a FastAPI dependency that resolves the current authenticated user
-from the request ``Authorization`` header.
+Crea y valida access/refresh tokens, gestiona sesiones y expone una dependencia
+FastAPI que resuelve el usuario autenticado desde la cabecera Authorization.
 
-Token Design:
-- Access Token: JWT (HS256), 30 min TTL, contains user_id + type="access"
-- Refresh Token: Opaque random string (48 bytes hex), 30 day TTL, stored as SHA-256 hash
-- Session: UserSession model tracks device info, IP, user agent, expiry, revocation
-
-Security:
-- Tokens validated against DB session (not just JWT signature)
-- Refresh token rotation on use (old tokens invalidated)
-- last_used_at updated lazily (every 5 min) to reduce DB writes
+- Access token: JWT HS256, TTL corto, con ``type=access``.
+- Refresh token: cadena opaca aleatoria, TTL largo, almacenada como hash SHA-256.
+- La sesión en BD permite revocación y rotación; los tokens se validan contra sesión.
 """
 
 import hashlib
@@ -29,10 +22,9 @@ from app.models.user_role import UserRole
 from app.models.user_session import UserSession
 from app.services.auth_session_service import touch_session
 
-# OAuth2 scheme for Bearer token extraction from Authorization header
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/users/login")
 
-# Token expiration settings (from config)
+# Configuración de expiración de tokens.
 ACCESS_TOKEN_EXPIRE_MINUTES = settings.ACCESS_TOKEN_EXPIRE_MINUTES
 REFRESH_TOKEN_EXPIRE_DAYS = 30
 
@@ -40,15 +32,12 @@ JWT_ALGORITHM = "HS256"
 
 
 def hash_token(token: str) -> str:
-    """SHA-256 hash of a token for secure storage.
-
-    Never store raw tokens in database. Hash with SHA-256 before saving.
-    """
+    """Devuelve el hash SHA-256 del token para almacenarlo sin exponer el valor real."""
     return hashlib.sha256(token.encode()).hexdigest()
 
 
 def is_expired(expires_at: datetime | None) -> bool:
-    """Return True when *expires_at* is in the past (naive values are treated as UTC)."""
+    """Indica si *expires_at* ya pasó (valores naive se interpretan como UTC)."""
     if expires_at is None:
         return False
     if expires_at.tzinfo is None:
@@ -57,7 +46,7 @@ def is_expired(expires_at: datetime | None) -> bool:
 
 
 def get_user_with_roles(db: Session, user_id: int) -> User | None:
-    """Load a user with roles eager-loaded for permission checks."""
+    """Carga un usuario con sus roles precargados para comprobaciones de permisos."""
     return (
         db.query(User)
         .options(selectinload(User.user_roles).selectinload(UserRole.role))
@@ -67,20 +56,12 @@ def get_user_with_roles(db: Session, user_id: int) -> User | None:
 
 
 def _generate_token() -> str:
-    """Cryptographically secure random token string (48 bytes = 96 hex chars)."""
+    """Genera una cadena aleatoria criptográficamente segura (48 bytes = 96 hex)."""
     return secrets.token_hex(48)
 
 
 def create_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
-    """Create a signed JWT with the given payload and optional expiration.
-
-    Args:
-        data: Payload dict (must include user_id)
-        expires_delta: Optional custom expiration; defaults to ACCESS_TOKEN_EXPIRE_MINUTES
-
-    Returns:
-        Signed JWT string with 'exp' and 'type=access' claims
-    """
+    """Crea un JWT firmado con la carga dada y expiración opcional."""
     to_encode = data.copy()
     if expires_delta:
         expire = datetime.now(timezone.utc) + expires_delta
@@ -99,10 +80,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None) -> s
 
 
 def create_refresh_token() -> str:
-    """Generate a cryptographically secure refresh token (opaque, not a JWT).
-
-    Refresh tokens are random strings, not JWTs. They're hashed before storage.
-    """
+    """Genera un refresh token opaco (no JWT); se guarda solo su hash."""
     return _generate_token()
 
 
@@ -113,18 +91,7 @@ def create_session(
     ip_address: str = "",
     user_agent: str = "",
 ) -> tuple[UserSession, str, str]:
-    """Create a new user session with access and refresh tokens.
-
-    Args:
-        db: Database session
-        user_id: User ID to create session for
-        device_name: Optional device identifier
-        ip_address: Client IP address
-        user_agent: Client user agent string
-
-    Returns:
-        Tuple of (UserSession, access_token, refresh_token)
-    """
+    """Crea una sesión de usuario y devuelve ``(sesión, access_token, refresh_token)``."""
     access_token = create_access_token(data={"sub": str(user_id), "user_id": user_id})
     refresh_token = create_refresh_token()
 
@@ -144,10 +111,7 @@ def create_session(
 
 
 def rotate_refresh_token(db: Session, session: UserSession) -> tuple[str, str]:
-    """Rotate tokens within an existing session. Returns (new_access, new_refresh).
-
-    Called on refresh token exchange. Invalidates old tokens by updating hashes.
-    """
+    """Rota los tokens de una sesión existente y devuelve ``(access, refresh)``."""
     new_access = create_access_token(data={"sub": str(session.user_id), "user_id": session.user_id})
     new_refresh = create_refresh_token()
     session.token_hash = hash_token(new_access)
@@ -159,24 +123,17 @@ def rotate_refresh_token(db: Session, session: UserSession) -> tuple[str, str]:
 
 
 def revoke_session(db: Session, session: UserSession):
-    """Mark a session as revoked (logout)."""
+    """Marca la sesión como revocada (logout)."""
     session.revoked_at = datetime.now(timezone.utc)
     session.is_active = False
     db.commit()
 
 
 def validate_access_token(db: Session, token: str) -> tuple[int, UserSession] | None:
-    """Decode a JWT and return ``(user_id, session)`` only if it is a valid access token.
+    """Valida un JWT de acceso contra la sesión en BD y devuelve ``(user_id, sesión)``.
 
-    Validation steps:
-    1. Decode JWT and verify signature
-    2. Check token type == "access" (reject refresh/typeless tokens)
-    3. Look up session by token hash in DB
-    4. Verify session is active, not revoked, not expired
-
-    Rejects tokens that are not signed as ``type == "access"`` (refresh or
-    typeless tokens) and sessions that are inactive, revoked, or missing.
-    Returns ``None`` when validation fails.
+    Rechaza tokens no firmados como ``type=access`` y sesiones inactivas,
+    revocadas o caducadas. Devuelve ``None`` si la validación falla.
     """
     try:
         payload = jwt.decode(
@@ -193,7 +150,7 @@ def validate_access_token(db: Session, token: str) -> tuple[int, UserSession] | 
     except jwt.PyJWTError:
         return None
 
-    # Verify session is active in database
+    # Verifica que la sesión siga activa en base de datos.
     token_hash = hash_token(token)
     session = (
         db.query(UserSession)
@@ -215,17 +172,7 @@ async def get_current_user(
     token: str = Depends(oauth2_scheme),
     db: Session = Depends(get_db),
 ):
-    """FastAPI dependency: decode JWT, verify session, return User or raise 401.
-
-    Flow:
-    1. Extract Bearer token from Authorization header
-    2. Validate access token via validate_access_token()
-    3. Lazily update session.last_used_at (only if >5 min old)
-    4. Load User with eager-loaded user_roles + role relationships
-    5. Return User or raise 401
-
-    The lazy last_used_at update reduces DB commits on high-traffic endpoints.
-    """
+    """Dependencia FastAPI: valida el bearer token y devuelve el usuario o 401."""
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",

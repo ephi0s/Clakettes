@@ -1,4 +1,4 @@
-"""Role service — business logic for roles, dependencies, conflicts, and festival roles."""
+"""Servicio de roles: lógica de negocio de roles, dependencias, conflictos y roles de festival."""
 
 from datetime import datetime, timezone
 
@@ -15,7 +15,7 @@ class RoleService(BaseService[Role, RoleCreate, RoleUpdate]):
         super().__init__(Role)
 
     def expire_time_limited_roles(self, db: Session) -> int:
-        """Mark active assignments whose ``expires_at`` has passed as expired."""
+        """Marca como expiradas las asignaciones activas cuyo ``expires_at`` ya pasó."""
         now = datetime.now(timezone.utc).replace(tzinfo=None)
         rows = (
             db.query(UserRole)
@@ -42,7 +42,7 @@ class RoleService(BaseService[Role, RoleCreate, RoleUpdate]):
         return db.query(FestivalRole).filter(FestivalRole.festival_id == festival_id, FestivalRole.is_active).all()
 
     def get_role_hierarchy(self, db: Session) -> list[Role]:
-        """Get all roles organized as a tree (parents first)."""
+        """Devuelve todos los roles organizados como árbol (padres primero)."""
         return db.query(Role).filter(Role.parent_role_id.is_(None)).order_by(Role.hierarchy_level.desc()).all()
 
     def get_all(self, db: Session, scope: str | None = None) -> list:
@@ -61,25 +61,25 @@ class RoleService(BaseService[Role, RoleCreate, RoleUpdate]):
         return db.query(Role).order_by(Role.hierarchy_level.desc()).all()
 
     def can_assign_role(self, db: Session, assigner_user_id: int, role_id: int, festival_id: int | None = None) -> bool:
-        """Check if a user can assign a specific role."""
+        """Comprueba si un usuario puede asignar un rol concreto."""
         role = self.get(db, role_id)
         if not role:
             return False
 
-        # Admin can assign any role marked as assignable_by_admin
-        # In practice, check if user has admin role
-        # For now, return based on role config
+        # Un admin puede asignar cualquier rol marcado como asignable por admin.
+        # En la práctica se comprueba si el usuario tiene rol admin; por ahora se
+        # devuelve según la configuración del rol.
         return role.is_assignable_by_admin
 
     def create_festival_role(self, db: Session, obj_in: FestivalRoleCreate) -> FestivalRole:
-        # Check if role already exists for this festival
+        # Comprueba si el rol ya existe para este festival
         existing = (
             db.query(FestivalRole)
             .filter(FestivalRole.festival_id == obj_in.festival_id, FestivalRole.role_id == obj_in.role_id)
             .first()
         )
         if existing:
-            # Update existing
+            # Actualiza el existente
             for field, value in obj_in.model_dump().items():
                 setattr(existing, field, value)
             db.commit()
@@ -114,7 +114,7 @@ class FestivalRoleService(BaseService[FestivalRole, FestivalRoleCreate, Festival
         return self.paginate(query.options(joinedload(FestivalRole.role)), page, size)
 
     def initialize_default_festival_roles(self, db: Session, festival_id: int) -> list[FestivalRole]:
-        """Create default festival-scoped roles for a new festival."""
+        """Crea los roles de ámbito festival por defecto para un festival nuevo."""
         role_service = RoleService()
         default_roles = [
             {"name": "organizer", "display_name": "Organizador", "hierarchy_level": 100, "scope": RoleScope.FESTIVAL},
@@ -192,7 +192,7 @@ class FestivalRoleService(BaseService[FestivalRole, FestivalRoleCreate, Festival
         return db.query(RoleDependency).filter(RoleDependency.role_id == role_id).order_by(RoleDependency.id).all()
 
     def get_dependents(self, db: Session, role_id: int) -> list[RoleDependency]:
-        """Roles that depend on this role."""
+        """Roles que dependen de este rol."""
         return db.query(RoleDependency).filter(RoleDependency.depends_on_role_id == role_id).all()
 
     def add_dependency(
@@ -235,7 +235,7 @@ class FestivalRoleService(BaseService[FestivalRole, FestivalRoleCreate, Festival
         return False
 
     def check_fulfilled_dependencies(self, db: Session, user_id: int, role_id: int) -> list[dict]:
-        """Check if a user fulfills all dependencies for a role."""
+        """Comprueba si un usuario cumple todas las dependencias de un rol."""
         from app.models.user_role import UserRole
 
         deps = self.get_dependencies(db, role_id)
@@ -270,7 +270,7 @@ class FestivalRoleService(BaseService[FestivalRole, FestivalRoleCreate, Festival
         return db.query(RoleConflict).filter(RoleConflict.role_id == role_id).all()
 
     def get_conflicting_roles(self, db: Session, role_id: int) -> list[RoleConflict]:
-        """Roles that conflict with this role (either direction)."""
+        """Roles que entran en conflicto con este rol (en cualquiera de las dos direcciones)."""
         return (
             db.query(RoleConflict)
             .filter(
@@ -320,7 +320,7 @@ class FestivalRoleService(BaseService[FestivalRole, FestivalRoleCreate, Festival
         return False
 
     def check_role_conflicts(self, db: Session, user_id: int, role_id: int) -> list[dict]:
-        """Check if assigning this role would cause conflicts with existing user roles."""
+        """Comprueba si asignar este rol causaría conflictos con los roles actuales del usuario."""
         from app.models.user_role import UserRole
 
         conflicts = self.get_conflicting_roles(db, role_id)

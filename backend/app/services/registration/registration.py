@@ -1,4 +1,4 @@
-"""Registration service — business logic for registration forms, links, and festival registrations."""
+"""Servicio de inscripciones: lógica de negocio de formularios, enlaces e inscripciones a festivales."""
 
 from sqlalchemy.orm import Session
 from sqlalchemy import or_
@@ -32,7 +32,7 @@ class FestivalRegistrationService(
     def register_user(
         self, db: Session, user_id: int, obj_in: FestivalRegistrationCreate
     ) -> FestivalRegistration | None:
-        """Register a user through a form link."""
+        """Inscribe a un usuario mediante un enlace de formulario."""
         link = (
             db.query(RegistrationFormLink)
             .filter(
@@ -57,11 +57,11 @@ class FestivalRegistrationService(
         if not form:
             return None
 
-        # For unique links, check user matches
+        # En enlaces únicos, comprueba que el usuario coincide
         if link.is_unique and link.assigned_user_id and link.assigned_user_id != user_id:
             return None
 
-        # Check max registrations
+        # Comprueba el máximo de inscripciones
         if form.max_registrations:
             count = (
                 db.query(FestivalRegistration)
@@ -76,7 +76,7 @@ class FestivalRegistrationService(
             if count >= form.max_registrations:
                 return None
 
-        # Create registration
+        # Crea la inscripción
         reg = FestivalRegistration(
             user_id=user_id,
             festival_id=form.festival_id,
@@ -88,7 +88,7 @@ class FestivalRegistrationService(
         db.add(reg)
         db.flush()
 
-        # Process section selections with batched validation queries
+        # Procesa selecciones de sección con consultas de validación en lote
         requested_section_ids = {sel.section_id for sel in obj_in.sections}
         section_ids = (
             {
@@ -153,8 +153,8 @@ class FestivalRegistrationService(
 
         db.flush()
 
-        # Increment link usage atomically: a concurrent request fails the
-        # conditional UPDATE instead of overwriting max_uses.
+        # Incrementa el uso del enlace de forma atómica: una petición concurrente falla
+        # el UPDATE condicional en lugar de sobreescribir max_uses.
         updated = (
             db.query(RegistrationFormLink)
             .filter(
@@ -240,7 +240,7 @@ class FestivalRegistrationService(
         reg.approved_at = datetime.now(timezone.utc)
         db.flush()
 
-        # Auto-create UserRole and UserParticipantTag based on selections
+        # Crea automáticamente UserRole y UserParticipantTag según las selecciones
         for sel in reg.selections:
             if sel.role_id:
                 from app.models.user_role import UserRole, UserRoleStatus
@@ -316,7 +316,7 @@ class FestivalRegistrationService(
         method: str | None = None,
         transaction_id: str | None = None,
     ) -> FestivalRegistration | None:
-        """Mark a registration as paid (manual/offline payment recorded by an admin)."""
+        """Marca una inscripción como pagada (pago manual/offline registrado por un admin)."""
         if not registration:
             return None
         registration.payment_status = PaymentStatus.PAID.value
@@ -330,7 +330,7 @@ class FestivalRegistrationService(
         return registration
 
     def mark_refunded(self, db: Session, registration: FestivalRegistration) -> FestivalRegistration | None:
-        """Mark a registration's payment as refunded."""
+        """Marca el pago de una inscripción como reembolsado."""
         if not registration:
             return None
         registration.payment_status = PaymentStatus.REFUNDED.value
@@ -341,7 +341,7 @@ class FestivalRegistrationService(
     def modify_registration(
         self, db: Session, registration_id: int, obj_in: FestivalRegistrationUpdate, modified_by: int
     ) -> FestivalRegistration | None:
-        """Allow upper hierarchy to modify any registration they manage."""
+        """Permite a la jerarquía superior modificar cualquier inscripción que gestione."""
         reg = self.get(db, registration_id)
         if not reg:
             return None
@@ -356,7 +356,7 @@ class FestivalRegistrationService(
     def get_user_registrations_in_festival(
         self, db: Session, user_id: int, festival_id: int
     ) -> list[FestivalRegistration]:
-        """Get all registrations for a user in a specific festival."""
+        """Obtiene todas las inscripciones de un usuario en un festival concreto."""
         return (
             db.query(FestivalRegistration)
             .filter(

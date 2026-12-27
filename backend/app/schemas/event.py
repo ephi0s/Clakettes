@@ -317,7 +317,7 @@ class EventScreeningsResponse(BaseModel):
     counts_by_status: dict[str, int] = {}
 
 
-# Forward references
+# Referencias adelantadas
 from .user import UserResponse  # noqa: E402
 
 EventResponse.model_rebuild()

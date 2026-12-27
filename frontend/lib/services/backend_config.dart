@@ -35,7 +35,7 @@ class BackendConfig {
   /// URL por defecto en el emulador de Android.
   static const String androidEmulatorUrl = 'http://10.0.2.2:8000';
 
-  /// Default según plataforma cuando no hay override ni valor guardado.
+  /// Valor por defecto según plataforma cuando no hay override ni valor guardado.
   static String get platformDefaultUrl {
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       return androidEmulatorUrl;
@@ -69,7 +69,7 @@ class BackendConfig {
     return normalized;
   }
 
-  /// URL efectiva: guardada > compilación > default por plataforma.
+  /// URL efectiva: guardada > compilación > valor por defecto de la plataforma.
   static Future<String> getUrl() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString(_key);

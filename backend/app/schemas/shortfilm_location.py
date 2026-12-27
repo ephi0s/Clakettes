@@ -1,4 +1,4 @@
-"""Schemas for ShortFilmLocation — film-location associations with temporal metadata."""
+"""Esquemas de ShortFilmLocation — asociaciones película-localización con metadatos temporales."""
 
 from pydantic import BaseModel, ConfigDict
 from datetime import datetime

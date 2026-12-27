@@ -1,4 +1,4 @@
-"""Convenience imports for all Pydantic schemas."""
+"""Importaciones de conveniencia para todos los esquemas Pydantic."""
 
 from app.schemas.festival import FestivalBase, FestivalCreate, FestivalUpdate, FestivalResponse
 from app.schemas.user import (

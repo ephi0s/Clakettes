@@ -1,4 +1,4 @@
-"""Federation endpoints (node policies: allowlist/blocklist)."""
+"""Endpoints de federación (políticas de nodo: lista de permitidos/bloqueados)."""
 
 import base64
 import hashlib

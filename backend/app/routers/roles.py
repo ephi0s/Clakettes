@@ -49,7 +49,7 @@ def create_role(role: RoleCreate, db: Session = Depends(get_db), current_user: U
 
 @router.get("/roles/hierarchy/", response_model=list[RoleResponse])
 def get_role_hierarchy(db: Session = Depends(get_db), current_user: User | None = Depends(get_current_user_optional)):
-    """Returns roles in hierarchy order (highest level first)."""
+    """Devuelve roles en orden jerárquico (mayor nivel primero)."""
     return role_service.get_all_ordered_by_hierarchy(db)
 
 
@@ -233,7 +233,7 @@ def check_role_conflicts(
     db: Session = Depends(get_db),
     current_user: User | None = Depends(get_current_user_optional),
 ):
-    """Check if assigning this role to a user would cause conflicts."""
+    """Comprueba si asignar este rol a un usuario causaría conflictos."""
     get_or_404(db, Role, role_id, "Role")
     get_or_404(db, User, user_id, "User")
     return {

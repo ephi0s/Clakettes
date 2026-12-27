@@ -1,4 +1,4 @@
-"""Pydantic schemas for user session management and refresh tokens."""
+"""Esquemas Pydantic para la gestión de sesiones de usuario y refresh tokens."""
 
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict
@@ -60,7 +60,7 @@ class RevokeSessionRequest(BaseModel):
     reason: str | None = None
 
 
-# Avoid circular imports
+# Evita importaciones circulares
 from app.schemas.user import UserResponse  # noqa: E402
 
 LoginResponse.model_rebuild()

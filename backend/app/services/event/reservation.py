@@ -1,4 +1,4 @@
-"""Event service — business logic for events, tickets, seats, and attendee management."""
+"""Servicio de eventos: lógica de negocio de eventos, entradas, butacas y gestión de asistentes."""
 
 from datetime import datetime, timezone
 

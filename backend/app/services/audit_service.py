@@ -1,4 +1,4 @@
-"""Audit log service — append-only record of sensitive actions (RGPD art. 5.2)."""
+"""Servicio de auditoría: registro de solo anexado para acciones sensibles (RGPD art. 5.2)."""
 
 import json
 
@@ -27,11 +27,11 @@ class AuditService(BaseService[AuditLog, AuditLogCreate, AuditLogUpdate]):
         detail: dict | None = None,
         ip_address: str | None = None,
     ) -> AuditLog:
-        """Append an audit entry.
+        """Añade una entrada de auditoría.
 
-        Standalone writes are committed for durability. Inside a caller's open
-        transaction the entry is only flushed, so the audit never commits
-        unrelated pending work.
+        Las escrituras independientes se confirman (commit) para garantizar durabilidad.
+        Dentro de una transacción abierta del llamador la entrada solo se hace flush, para
+        que la auditoría nunca confirme trabajo ajeno pendiente.
         """
         has_pending = bool(db.new or db.dirty or db.deleted)
         entry = AuditLog(

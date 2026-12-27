@@ -1,4 +1,4 @@
-"""Badge models — merit insignias granted to user and festival profiles."""
+"""Modelos de insignias de mérito para perfiles de usuario y festival."""
 
 from sqlalchemy import Boolean, Column, ForeignKey, Integer, JSON, String, Text
 from sqlalchemy.orm import relationship
@@ -6,14 +6,15 @@ from app.models.base import BaseModel
 
 
 class Badge(BaseModel):
-    """A badge definition created by the platform admin team.
+    """Definición de insignia creada por el equipo de administración.
 
-    ``scope`` is ``platform`` (granted by central admins) or ``festival``
-    (granted by the festival in ``festival_id``, e.g. veteran participant,
-    popular member, organizer role, or special prize). ``conditions`` holds a
-    JSON descriptor such as ``{"type": "veteran", "min_festivals": 3}`` that is
-    evaluated on assignment unless ``require_conditions`` is False.
-    ``image_url`` points at the uploaded badge artwork (SVG preferred).
+    ``scope`` es ``platform`` (concedida por la administración central) o
+    ``festival`` (concedida por el festival indicado en ``festival_id``, p. ej.
+    veterano, miembro popular, rol de organización o premio especial).
+    ``conditions`` guarda un descriptor JSON como
+    ``{"type": "veteran", "min_festivals": 3}`` que se evalúa al asignar salvo
+    que ``require_conditions`` sea False. ``image_url`` apunta a la imagen de la
+    insignia (se prefiere SVG).
     """
 
     __tablename__ = "badges"
@@ -34,7 +35,7 @@ class Badge(BaseModel):
 
 
 class BadgeAssignment(BaseModel):
-    """A badge granted to a user profile or a festival profile."""
+    """Insignia concedida a un perfil de usuario o de festival."""
 
     __tablename__ = "badge_assignments"
 

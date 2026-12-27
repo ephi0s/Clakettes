@@ -1,4 +1,4 @@
-"""Service for UserAlias."""
+"""Servicio para UserAlias."""
 
 from sqlalchemy.orm import Session, joinedload
 from app.models.user_alias import UserAlias

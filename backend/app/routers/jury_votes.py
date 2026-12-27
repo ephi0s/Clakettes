@@ -1,4 +1,4 @@
-"""Jury voting endpoints (Fase 5)."""
+"""Endpoints de votación del jurado (Fase 5)."""
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session

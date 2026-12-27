@@ -1,4 +1,4 @@
-"""UserFollow model — tracks which users follow other users."""
+"""Modelo UserFollow — relación de seguimiento entre usuarios."""
 
 from sqlalchemy import Column, Integer, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import relationship

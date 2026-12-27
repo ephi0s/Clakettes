@@ -90,7 +90,7 @@ class _CreateUserScreenState extends State<CreateUserScreen> {
   Future<void> _submit() async {
     if (_isLoading) return;
     if (!_formKey.currentState!.validate()) {
-      // Don't show a SnackBar; individual fields display validation errors.
+      // No mostrar un SnackBar; cada campo ya muestra sus errores de validación.
       return;
     }
 

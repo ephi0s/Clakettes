@@ -1,7 +1,7 @@
-"""Generic CRUD base service with type-safe operations.
+"""Servicio base CRUD genérico con operaciones tipadas.
 
-All entity services inherit from this base to get consistent CRUD + pagination.
-Uses SQLAlchemy 2.0 style with Pydantic v2 model_dump().
+Todos los servicios de entidad heredan de esta base para obtener CRUD + paginación
+consistentes. Usa estilo SQLAlchemy 2.0 con ``model_dump()`` de Pydantic v2.
 """
 
 from sqlalchemy.orm import Query, Session
@@ -12,19 +12,19 @@ from pydantic.networks import AnyUrl
 
 from app.errors import AppError
 
-# Type variables for generic CRUD
+# Variables de tipo para el CRUD genérico
 ModelType = TypeVar("ModelType")
 CreateSchemaType = TypeVar("CreateSchemaType", bound=BaseModel)
 UpdateSchemaType = TypeVar("UpdateSchemaType", bound=BaseModel)
 
 
 class BaseService(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
-    """Generic CRUD service parameterised by the model and its schemas.
+    """Servicio CRUD genérico parametrizado por el modelo y sus esquemas.
 
-    Provides ``get``, ``create``, ``update`` (partial), ``delete``,
-    and ``paginate`` for building paginated responses.
+    Proporciona ``get``, ``create``, ``update`` (parcial), ``delete`` y ``paginate``
+    para construir respuestas paginadas.
 
-    Usage:
+    Uso:
         class UserService(BaseService[User, UserCreate, UserUpdate]):
             pass
 
@@ -35,7 +35,7 @@ class BaseService(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         self.model = model
 
     def get(self, db: Session, id: int) -> Optional[ModelType]:
-        """Fetch single record by primary key."""
+        """Obtiene un único registro por clave primaria."""
         return db.query(self.model).filter(self.model.id == id).first()
 
     @staticmethod
@@ -47,10 +47,10 @@ class BaseService(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         return data
 
     def create(self, db: Session, obj_in: CreateSchemaType) -> ModelType:
-        """Create new record from Pydantic schema.
+        """Crea un nuevo registro a partir de un esquema Pydantic.
 
-        Uses model_dump() to convert schema to dict, then instantiates model.
-        Commits and refreshes to get DB-generated fields (id, timestamps).
+        Usa ``model_dump()`` para convertir el esquema a dict y luego instancia el
+        modelo. Hace commit y refresh para obtener campos generados por la BD (id, marcas de tiempo).
         """
         obj_data = self._dump(obj_in)
         db_obj = self.model(**obj_data)
@@ -64,10 +64,10 @@ class BaseService(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         return db_obj
 
     def update(self, db: Session, id: int, obj_in: UpdateSchemaType) -> Optional[ModelType]:
-        """Partial update — only fields provided in schema are modified.
+        """Actualización parcial: solo se modifican los campos proporcionados en el esquema.
 
-        Uses exclude_unset=True to ignore fields not sent in request.
-        Returns None if record not found.
+        Usa ``exclude_unset=True`` para ignorar campos no enviados en la petición.
+        Devuelve None si no se encuentra el registro.
         """
         db_obj = self.get(db, id)
         if not db_obj:
@@ -84,7 +84,7 @@ class BaseService(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         return db_obj
 
     def delete(self, db: Session, id: int) -> Optional[ModelType]:
-        """Delete record by ID. Returns deleted object or None if not found."""
+        """Elimina un registro por ID. Devuelve el objeto eliminado o None si no existe."""
         db_obj = self.get(db, id)
         if not db_obj:
             return None
@@ -95,15 +95,15 @@ class BaseService(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
     MAX_PAGE_SIZE = 100
 
     def paginate(self, query: Query, page: int, size: int) -> dict:
-        """Apply pagination to a query and return standard envelope.
+        """Aplica paginación a una consulta y devuelve el sobre estándar.
 
         Args:
-            query: SQLAlchemy query (already filtered/ordered)
-            page: 1-based page number (clamped to >= 1)
-            size: Page size, clamped to [1, MAX_PAGE_SIZE] to bound memory/latency
+            query: Consulta SQLAlchemy (ya filtrada/ordenada).
+            page: Número de página (base 1, acotado a >= 1).
+            size: Tamaño de página, acotado a [1, MAX_PAGE_SIZE] para limitar memoria/latencia.
 
         Returns:
-            Dict with items, total, page, size, pages — matches API response format
+            Dict con items, total, page, size, pages; coincide con el formato de respuesta de la API.
         """
         page = max(1, page)
         size = min(max(1, size), self.MAX_PAGE_SIZE)
@@ -118,11 +118,11 @@ class BaseService(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         }
 
     def paginate_filtered(self, db: Session, page: int, size: int, *filters, order_by=None) -> dict:
-        """Paginate ``self.model`` with SQL-side filters (avoids in-memory pagination).
+        """Pagina ``self.model`` con filtros en SQL (evita paginación en memoria).
 
-        Replaces the per-service ``get_all_paginated`` clones: filters run in SQL
-        so only the requested page is fetched. Use for simple equality filters;
-        build a custom query + paginate() for joins/eager loading.
+        Sustituye a los clones ``get_all_paginated`` por servicio: los filtros se ejecutan
+        en SQL, así que solo se trae la página solicitada. Úsalo para filtros de igualdad
+        simples; para joins/eager loading construye una consulta propia + paginate().
         """
         query = db.query(self.model)
         for criterion in filters:

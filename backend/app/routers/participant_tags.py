@@ -1,4 +1,4 @@
-"""Router for participant tag management."""
+"""Router de gestión de etiquetas de participante."""
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session

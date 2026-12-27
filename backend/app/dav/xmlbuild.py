@@ -1,4 +1,4 @@
-"""Utilities for building and parsing WebDAV multistatus XML."""
+"""Utilidades para construir y parsear XML multistatus de WebDAV."""
 
 from collections.abc import Iterable, Mapping
 import xml.etree.ElementTree as ET
@@ -10,7 +10,7 @@ from app.dav import constants
 
 
 def q(prefix: str, local: str) -> str:
-    """Expand a namespace prefix to '{uri}local'."""
+    """Expande un prefijo de espacio de nombres a ``{uri}local``."""
     if prefix == "D":
         return f"{{{constants.DAV_NS}}}{local}"
     if prefix == "C":
@@ -23,7 +23,7 @@ def q(prefix: str, local: str) -> str:
 
 
 def register_namespaces() -> None:
-    """Call ElementTree.register_namespace for every entry in constants.NSMAP."""
+    """Registra en ElementTree todos los espacios de nombres de ``constants.NSMAP``."""
     for prefix, uri in constants.NSMAP.items():
         ET.register_namespace(prefix, uri)
 
@@ -44,7 +44,7 @@ def child(parent: Element, qname: str, text: str | None = None, **attrs: str) ->
 
 
 def sub_xml(parent: Element, qname: str, inner_xml: str) -> None:
-    """Append a raw XML fragment string as the children of `qname`."""
+    """Inserta un fragmento XML crudo como hijo de ``qname``."""
     root = ET.Element("root")
     for prefix, uri in constants.NSMAP.items():
         root.set(f"xmlns:{prefix}", uri)
@@ -59,14 +59,14 @@ def sub_xml(parent: Element, qname: str, inner_xml: str) -> None:
 
 
 def document(root: Element) -> bytes:
-    """Serialize with an XML declaration, UTF-8, no pretty printing."""
+    """Serializa con declaración XML en UTF-8 (sin formato bonito)."""
     register_namespaces()
     data = ET.tostring(root, encoding="utf-8", xml_declaration=True)
     return data
 
 
 def multistatus(responses: Iterable[Element]) -> bytes:
-    """Build the <D:multistatus> root, append each response child, return bytes."""
+    """Construye la raíz ``<D:multistatus>`` con cada respuesta y la devuelve en bytes."""
     ms = el(q("D", "multistatus"))
     for response_el in responses:
         ms.append(response_el)
@@ -74,7 +74,7 @@ def multistatus(responses: Iterable[Element]) -> bytes:
 
 
 def response(href: str, found: Mapping[str, str], missing: Iterable[str] = ()) -> Element:
-    """Build a <D:response> for one href."""
+    """Construye un ``<D:response>`` para un href."""
     resp = el(q("D", "response"))
     child(resp, q("D", "href"), text=href)
     if found:
@@ -97,7 +97,7 @@ def response(href: str, found: Mapping[str, str], missing: Iterable[str] = ()) -
 
 
 def parse_body(body: bytes | None) -> Element | None:
-    """Parse a request body into a root Element."""
+    """Parsea el cuerpo de la petición y devuelve el elemento raíz."""
     if not body:
         return None
     data = body.lstrip()
@@ -111,7 +111,7 @@ def parse_body(body: bytes | None) -> Element | None:
 
 
 def find_text(root: Element, qname: str) -> str | None:
-    """Text of the first direct-or-nested descendant with that expanded name."""
+    """Texto del primer descendiente (directo o anidado) con ese nombre expandido."""
     for elem in root.iter():
         if elem.tag == qname:
             text = elem.text
@@ -135,7 +135,7 @@ def findall_text(root: Element, qname: str) -> list[str]:
 
 
 def request_depth(request: Request) -> int:
-    """Read the 'Depth' header."""
+    """Lee y valida la cabecera ``Depth``."""
     depth = request.headers.get("depth")
     if depth is None:
         return 1

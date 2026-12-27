@@ -1,4 +1,4 @@
-"""Committee model — sub-groups within festivals (Selection Committee, Technical Committee, Press Team, etc.)."""
+"""Modelo Committee — subgrupos dentro de festivales (comité de selección, comité técnico, prensa, etc.)."""
 
 from sqlalchemy import Column, Integer, String, Text, Boolean, ForeignKey, DateTime, func
 from sqlalchemy.orm import relationship
@@ -6,7 +6,7 @@ from app.models.base import BaseModel
 
 
 class Committee(BaseModel):
-    """A sub-group or committee within a festival (e.g., Selection Committee, Technical Committee)."""
+    """Subgrupo o comité dentro de un festival (p. ej. comité de selección o comité técnico)."""
 
     __tablename__ = "committees"
 
@@ -27,7 +27,7 @@ class Committee(BaseModel):
 
 
 class CommitteeMember(BaseModel):
-    """A user's membership in a committee with their specific role."""
+    """Pertenencia de un usuario a un comité con su rol específico."""
 
     __tablename__ = "committee_members"
 

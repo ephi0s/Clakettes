@@ -1,4 +1,4 @@
-"""ModerationReport model — propagated reports between federated nodes."""
+"""Modelo ModerationReport — reportes propagados entre nodos federados."""
 
 from sqlalchemy import Column, String, Text
 from app.models.base import BaseModel

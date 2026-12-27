@@ -1,16 +1,16 @@
-"""Role-based permission helpers for the Clakettes API.
+"""Helpers de permisos basados en rol para la API de Clakettes.
 
-Permission rules (checked in order):
-1. Granular UserRole/Role tables (primary)
-2. Legacy ``user.role`` field fallback
+Reglas de permiso (en orden):
+1. Tablas granulares UserRole/Role (principal)
+2. Fallback al campo legado ``user.role``
 
-Permission levels by role name:
-- admin:      can edit/delete any entity
-- organizer:  can edit own profile + festivals they organize + users in their festivals
-- user:       can edit own profile + own short films
-- jury:       can edit own profile only
+Niveles por nombre de rol:
+- admin:      puede editar/borrar cualquier entidad
+- organizer:  puede editar su perfil + festivales que organiza + usuarios de sus festivales
+- user:       puede editar su perfil + sus propios cortometrajes
+- jury:       solo puede editar su perfil
 
-Deletion: only admin and organizer can delete user profiles.
+Borrado: solo admin y organizer pueden borrar perfiles de usuario.
 """
 
 from fastapi import HTTPException, status
@@ -63,7 +63,7 @@ def can_edit_user(db: Session, editor: User, target_user: User) -> bool:
 
 
 def can_delete_user(db: Session, deleter: User, target_user: User) -> bool:
-    """Return True if *deleter* can delete *target_user*."""
+    """Devuelve True si *deleter* puede borrar *target_user*."""
     if _is_admin(db, deleter):
         return True
     if _is_organizer(db, deleter):
@@ -72,21 +72,21 @@ def can_delete_user(db: Session, deleter: User, target_user: User) -> bool:
 
 
 def can_edit_festival(db: Session, editor: User, festival: Festival) -> bool:
-    """Return True if *editor* can modify *festival*."""
+    """Devuelve True si *editor* puede modificar *festival*."""
     if _is_admin(db, editor):
         return True
     return _is_organizer_of_festival(db, editor.id, festival.id)
 
 
 def can_delete_festival(db: Session, deleter: User, festival: Festival) -> bool:
-    """Return True if *deleter* can delete *festival*."""
+    """Devuelve True si *deleter* puede borrar *festival*."""
     if _is_admin(db, deleter):
         return True
     return _is_organizer_of_festival(db, deleter.id, festival.id)
 
 
 def can_edit_shortfilm(db: Session, editor: User, shortfilm: ShortFilm) -> bool:
-    """Return True if *editor* can modify *shortfilm*."""
+    """Devuelve True si *editor* puede modificar *shortfilm*."""
     if _is_admin(db, editor):
         return True
     if editor.id == shortfilm.user_id:
@@ -95,7 +95,7 @@ def can_edit_shortfilm(db: Session, editor: User, shortfilm: ShortFilm) -> bool:
 
 
 def can_delete_shortfilm(db: Session, deleter: User, shortfilm: ShortFilm) -> bool:
-    """Return True if *deleter* can delete *shortfilm*."""
+    """Devuelve True si *deleter* puede borrar *shortfilm*."""
     if _is_admin(db, deleter):
         return True
     if deleter.id == shortfilm.user_id:
@@ -104,18 +104,18 @@ def can_delete_shortfilm(db: Session, deleter: User, shortfilm: ShortFilm) -> bo
 
 
 # ---------------------------------------------------------------------------
-# Reusable FastAPI dependencies / guards
+# Dependencias/guardas reutilizables de FastAPI
 # ---------------------------------------------------------------------------
 
 
 def require_admin(user: User, db: Session | None = None) -> None:
-    """Raise 403 unless *user* is a global admin."""
+    """Lanza 403 salvo que *user* sea admin global."""
     if not is_admin(user, db):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin only")
 
 
 def can_manage_festival(db: Session, user: User, festival_id: int | None) -> bool:
-    """Return True if *user* is a global admin or an organizer of *festival_id*."""
+    """Devuelve True si *user* es admin global u organizador de *festival_id*."""
     if is_admin(user):
         return True
     if festival_id is None:
@@ -124,13 +124,13 @@ def can_manage_festival(db: Session, user: User, festival_id: int | None) -> boo
 
 
 def require_festival_admin(db: Session, user: User, festival_id: int | None) -> None:
-    """Raise 403 unless *user* can manage the festival identified by *festival_id*."""
+    """Lanza 403 salvo que *user* pueda gestionar el festival *festival_id*."""
     if not can_manage_festival(db, user, festival_id):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
 
 
 def can_manage_role_scope(db: Session, user: User, festival_id: int | None) -> bool:
-    """Return True if *user* can assign roles in the given scope.
+    """Devuelve True si *user* puede asignar roles en el ámbito dado.
 
     ``None`` means a global role: only global admins can manage it.
     """
@@ -140,13 +140,13 @@ def can_manage_role_scope(db: Session, user: User, festival_id: int | None) -> b
 
 
 def require_role_scope_admin(db: Session, user: User, festival_id: int | None) -> None:
-    """Raise 403 unless *user* can assign roles in the given scope."""
+    """Lanza 403 salvo que *user* pueda asignar roles en el ámbito dado."""
     if not can_manage_role_scope(db, user, festival_id):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
 
 
 def can_manage_form(db: Session, user: User, form) -> bool:
-    """Return True if *user* is the form creator, a global admin, or an organizer of its festival."""
+    """Devuelve True si *user* es creador del formulario, admin global u organizador de su festival."""
     if is_admin(user):
         return True
     if form.created_by and form.created_by == user.id:
@@ -157,13 +157,13 @@ def can_manage_form(db: Session, user: User, form) -> bool:
 
 
 def require_form_admin(db: Session, user: User, form) -> None:
-    """Raise 403 unless *user* can manage the given form."""
+    """Lanza 403 salvo que *user* pueda gestionar el formulario dado."""
     if not can_manage_form(db, user, form):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
 
 
 def can_manage_channel(db: Session, user: User, channel) -> bool:
-    """Return True if *user* is a global admin, the channel creator, or an admin member."""
+    """Devuelve True si *user* es admin global, creador del canal o miembro admin."""
     if is_admin(user):
         return True
     if channel.created_by == user.id:
@@ -182,13 +182,13 @@ def can_manage_channel(db: Session, user: User, channel) -> bool:
 
 
 def require_channel_admin(db: Session, user: User, channel) -> None:
-    """Raise 403 unless *user* can manage the given channel."""
+    """Lanza 403 salvo que *user* pueda gestionar el canal dado."""
     if not can_manage_channel(db, user, channel):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
 
 
 def is_channel_member(db: Session, user_id: int, channel) -> bool:
-    """Return True if *user_id* is an active member of the channel."""
+    """Devuelve True si *user_id* es miembro activo del canal."""
     return (
         db.query(ChannelMember)
         .filter(
@@ -202,7 +202,7 @@ def is_channel_member(db: Session, user_id: int, channel) -> bool:
 
 
 def require_channel_member(db: Session, user: User, channel) -> None:
-    """Raise 403 unless *user* is a member, the creator, or a global admin."""
+    """Lanza 403 salvo que *user* sea miembro, creador o admin global."""
     if is_admin(user):
         return
     if channel.created_by == user.id:
@@ -213,7 +213,7 @@ def require_channel_member(db: Session, user: User, channel) -> None:
 
 
 def require_location_admin(db: Session, user: User, location) -> None:
-    """Raise 403 unless *user* is a global admin or the location's creator."""
+    """Lanza 403 salvo que *user* sea admin global o creador de la localización."""
     if is_admin(user) or location.added_by == user.id:
         return
     raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")

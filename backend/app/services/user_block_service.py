@@ -1,4 +1,4 @@
-"""Service for user blocking (RGPD / safety)."""
+"""Servicio de bloqueo de usuarios (RGPD / seguridad)."""
 
 from sqlalchemy.orm import Session
 from app.models.user_block import UserBlock

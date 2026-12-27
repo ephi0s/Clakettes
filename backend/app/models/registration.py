@@ -1,4 +1,4 @@
-"""Registration models — inscription forms, links, and user registrations for festivals."""
+"""Modelos de inscripción: formularios, enlaces e inscripciones de usuarios a festivales."""
 
 import uuid
 
@@ -9,10 +9,10 @@ from app.enums import PaymentStatus, RegistrationStatus
 
 
 class RegistrationForm(BaseModel):
-    """Form that festival organizers create for people to register into festival roles.
+    """Formulario que la organización crea para inscribir personas en roles del festival.
 
-    Each form is tied to a festival and can have multiple sections (each with
-    specific roles and tags). Access is through registration links.
+    Cada formulario pertenece a un festival y puede tener varias secciones (cada una
+    con roles y etiquetas concretos). El acceso se hace mediante enlaces de inscripción.
     """
 
     __tablename__ = "registration_forms"
@@ -41,10 +41,10 @@ class RegistrationForm(BaseModel):
 
 
 class RegistrationFormSection(BaseModel):
-    """A section within a registration form, grouping specific roles and tags.
+    """Sección dentro de un formulario de inscripción que agrupa roles y etiquetas.
 
-    Example: "Staff Section" with roles like programmer, technician, volunteer.
-    Users can select their desired role and any applicable tags within a section.
+    Ejemplo: "Equipo" con roles como programación, técnica o voluntariado.
+    La persona puede elegir su rol y las etiquetas aplicables dentro de la sección.
     """
 
     __tablename__ = "registration_form_sections"
@@ -69,7 +69,7 @@ class RegistrationFormSection(BaseModel):
 
 
 class RegistrationFormSectionRole(BaseModel):
-    """Links a registration form section to specific roles."""
+    """Vincula una sección del formulario de inscripción con roles concretos."""
 
     __tablename__ = "registration_form_section_roles"
 
@@ -87,7 +87,7 @@ class RegistrationFormSectionRole(BaseModel):
 
 
 class RegistrationFormSectionTag(BaseModel):
-    """Links a registration form section to specific participant tags."""
+    """Vincula una sección del formulario de inscripción con etiquetas de participante concretas."""
 
     __tablename__ = "registration_form_section_tags"
 
@@ -105,10 +105,10 @@ class RegistrationFormSectionTag(BaseModel):
 
 
 class RegistrationFormLink(BaseModel):
-    """Link to access a registration form — can be unique or public.
+    """Enlace de acceso a un formulario de inscripción; puede ser único o público.
 
-    Unique links: single-use, pre-assigned to a specific user, random token.
-    Public links: reusable, accessible by anyone who has the token.
+    Enlaces únicos: de un solo uso, preasignados a un usuario, con token aleatorio.
+    Enlaces públicos: reutilizables, accesibles por quien tenga el token.
     """
 
     __tablename__ = "registration_form_links"
@@ -133,10 +133,10 @@ class RegistrationFormLink(BaseModel):
 
 
 class FestivalRegistration(BaseModel):
-    """A user's registration for a festival through a registration form.
+    """Inscripción de un usuario a un festival mediante un formulario.
 
-    Tracks the entire lifecycle: from application through approval/rejection.
-    Upper hierarchy can modify any registration they manage.
+    Sigue el ciclo completo: desde la solicitud hasta la aprobación o rechazo.
+    La jerarquía superior puede modificar las inscripciones que gestiona.
     """
 
     __tablename__ = "festival_registrations"
@@ -178,7 +178,7 @@ class FestivalRegistration(BaseModel):
 
 
 class RegistrationSectionSelection(BaseModel):
-    """User's selection within a registration form section (roles + tags chosen)."""
+    """Selección del usuario dentro de una sección del formulario (roles y etiquetas elegidos)."""
 
     __tablename__ = "registration_section_selections"
 

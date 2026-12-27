@@ -1,4 +1,4 @@
-"""UserSession model — tracks active login sessions with refresh token support."""
+"""Modelo UserSession — sesiones de inicio de sesión activas con soporte de refresh token."""
 
 from sqlalchemy import Column, Integer, String, DateTime, Boolean, ForeignKey, Text
 from sqlalchemy.orm import relationship

@@ -6,11 +6,11 @@ from .base_service import BaseService
 
 
 def touch_session(db: Session, session: UserSession) -> None:
-    """Update ``last_used_at`` lazily (at most once every five minutes).
+    """Actualiza ``last_used_at`` de forma perezosa (como máximo una vez cada cinco minutos).
 
-    Commits only when the write is standalone: if the caller's session already
-    holds pending changes, they are flushed and left to the caller's commit so
-    this dependency never persists someone else's half-done work.
+    Solo confirma (commit) cuando la escritura es independiente: si la sesión del
+    llamador ya tiene cambios pendientes, se hace flush y se dejan para el commit del
+    llamador, para que esta dependencia nunca persista trabajo a medias ajeno.
     """
     now = datetime.now(timezone.utc)
     last_used = session.last_used_at

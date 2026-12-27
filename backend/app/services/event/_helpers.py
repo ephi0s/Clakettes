@@ -4,7 +4,7 @@ from app.models.event import EventSeat, SeatStatus
 
 
 def claim_seat(db: Session, seat_id: int, event_id: int) -> bool:
-    """Atomically claim an available seat of *event_id*; False if already taken."""
+    """Reclama atómicamente una butaca disponible de *event_id*; False si ya estaba ocupada."""
     updated = (
         db.query(EventSeat)
         .filter(

@@ -1,8 +1,8 @@
-"""AppSetting service — runtime settings toggled by a global admin.
+"""Servicio de AppSetting: ajustes en tiempo de ejecución activados por un admin global.
 
-SQLite stores a JSON scalar as text, so ``true`` comes back as the string
-``"true"``. Every read goes through :func:`coerce` to normalise the value
-according to the row's ``value_type`` before handing it to callers.
+SQLite almacena un escalar JSON como texto, así que ``true`` vuelve como la cadena
+``"true"``. Cada lectura pasa por :func:`coerce` para normalizar el valor según el
+``value_type`` de la fila antes de entregarlo a quien llama.
 """
 
 from typing import Any
@@ -11,11 +11,11 @@ from sqlalchemy.orm import Session
 
 from app.models.app_setting import AppSetting
 
-#: Well-known setting keys.
+#: Claves de ajustes conocidas.
 CALENDAR_ENABLED = "calendar.enabled"
 BADGES_ENABLED = "badges.enabled"
 
-#: Defaults applied when a key has no row yet.
+#: Valores por defecto cuando una clave aún no tiene fila.
 DEFAULTS: dict[str, Any] = {
     CALENDAR_ENABLED: True,
     BADGES_ENABLED: False,
@@ -23,10 +23,10 @@ DEFAULTS: dict[str, Any] = {
 
 
 def coerce(value: Any, value_type: str) -> Any:
-    """Normalise *value* read from the database into *value_type*.
+    """Normaliza *value* leído de la base de datos al *value_type* indicado.
 
-    SQLite returns JSON scalars as strings (``"true"``, ``"3"``), MariaDB
-    returns them already typed, so both paths are handled here.
+    SQLite devuelve escalares JSON como cadenas (``"true"``, ``"3"``), MariaDB los
+    devuelve ya tipados, así que aquí se cubren ambas rutas.
     """
     if value_type == "boolean":
         if isinstance(value, bool):
@@ -45,13 +45,13 @@ def coerce(value: Any, value_type: str) -> Any:
 
 
 class AppSettingService:
-    """Reads and writes rows in the ``app_settings`` key/value table."""
+    """Lee y escribe filas en la tabla clave/valor ``app_settings``."""
 
     def get_row(self, db: Session, key: str) -> AppSetting | None:
         return db.query(AppSetting).filter(AppSetting.key == key).first()
 
     def get_value(self, db: Session, key: str, default: Any = None) -> Any:
-        """Return the coerced value for *key*, or *default* when unset."""
+        """Devuelve el valor coercionado de *key*, o *default* si no está definido."""
         row = self.get_row(db, key)
         if row is None:
             return DEFAULTS.get(key, default)
@@ -61,7 +61,7 @@ class AppSettingService:
         return value
 
     def set_value(self, db: Session, key: str, value: Any, description: str | None = None) -> AppSetting:
-        """Insert or update *key*, coercing *value* to its declared type."""
+        """Inserta o actualiza *key*, coaccionando *value* a su tipo declarado."""
         row = self.get_row(db, key)
         if row is None:
             row = AppSetting(key=key, value_type="boolean" if isinstance(value, bool) else "string")
@@ -76,9 +76,9 @@ class AppSettingService:
         return row
 
     def is_calendar_enabled(self, db: Session) -> bool:
-        """Return True when the global admin has the shared agenda enabled."""
+        """Devuelve True cuando el admin global tiene la agenda compartida habilitada."""
         return bool(self.get_value(db, CALENDAR_ENABLED, True))
 
     def is_badges_enabled(self, db: Session) -> bool:
-        """Return True when the platform admin team has enabled badges."""
+        """Devuelve True cuando el equipo admin de la plataforma tiene las insignias habilitadas."""
         return bool(self.get_value(db, BADGES_ENABLED, False))

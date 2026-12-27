@@ -52,7 +52,7 @@ class RegistrationFormResponse(RegistrationFormBase):
 
 
 class RegistrationFormPublicResponse(BaseModel):
-    """Public response for registration forms — no internal data."""
+    """Respuesta pública del formulario de inscripción: sin datos internos."""
 
     id: int
     title: str
@@ -84,7 +84,7 @@ class RegistrationFormSectionCreate(RegistrationFormSectionBase):
 
 
 class RegistrationFormSectionInput(BaseModel):
-    """Section payload for form creation (form_id is assigned server-side)."""
+    """Carga de sección para crear formularios (el servidor asigna form_id)."""
 
     title: str
     description: str | None = None
@@ -222,7 +222,7 @@ class FestivalRegistrationUpdate(BaseModel):
 
 
 class PaymentUpdate(BaseModel):
-    """Manual/offline payment details for marking a registration as paid."""
+    """Datos de pago manual/offline para marcar una inscripción como pagada."""
 
     method: str | None = None
     transaction_id: str | None = None
@@ -279,7 +279,7 @@ class RegistrationFormLinkPage(PageBase):
     items: list[RegistrationFormLinkResponse]
 
 
-# Forward references
+# Referencias adelantadas
 from .user import UserResponse  # noqa: E402
 from .role import RoleResponse  # noqa: E402
 from .festival import FestivalResponse  # noqa: E402

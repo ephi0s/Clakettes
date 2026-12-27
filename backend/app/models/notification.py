@@ -1,4 +1,4 @@
-"""Notification model — in-app notifications for profile changes and system events."""
+"""Modelo Notification — notificaciones en la app para cambios de perfil y eventos del sistema."""
 
 from sqlalchemy import Column, Integer, String, Text, Boolean, ForeignKey
 from sqlalchemy.orm import relationship
@@ -6,10 +6,10 @@ from app.models.base import BaseModel
 
 
 class Notification(BaseModel):
-    """An in-app notification sent to a user.
+    """Notificación dentro de la app enviada a un usuario.
 
-    Created automatically when an admin or organizer modifies another
-    user's profile. Supports marking as read and deletion.
+    Se crea automáticamente cuando una persona administradora u organizadora
+    modifica el perfil de otra. Permite marcar como leída y eliminar.
     """
 
     __tablename__ = "notifications"

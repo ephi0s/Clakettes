@@ -1,4 +1,4 @@
-"""Award service — business logic for awards and prizes."""
+"""Servicio de premios: lógica de negocio de galardones y premios."""
 
 from sqlalchemy.orm import Session
 

@@ -1,4 +1,4 @@
-"""Registration service — business logic for registration forms, links, and festival registrations."""
+"""Servicio de inscripciones: lógica de negocio de formularios, enlaces e inscripciones a festivales."""
 
 from sqlalchemy.orm import Session
 

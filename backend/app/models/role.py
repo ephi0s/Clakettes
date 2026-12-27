@@ -1,4 +1,4 @@
-"""Role model — defines global platform roles with hierarchy and permissions."""
+"""Modelo Role — roles globales de la plataforma con jerarquía y permisos."""
 
 from sqlalchemy import Column, Integer, String, Text, Boolean, ForeignKey, Enum as SQLEnum
 from sqlalchemy.orm import relationship
@@ -7,22 +7,22 @@ from app.enums import RoleScope
 
 
 class Role(BaseModel):
-    """Global platform role with hierarchy level and permissions.
+    """Rol global de la plataforma con nivel jerárquico y permisos.
 
-    Roles define what a user can do on the platform. They can be:
-    - Global: Apply across all festivals (admin, producer, distributor, etc.)
-    - Festival-scoped: Apply only within a specific festival (organizer, jury, etc.)
+    Los roles definen qué puede hacer un usuario. Pueden ser:
+    - Globales: aplican a todos los festivales (admin, producer, distributor, etc.).
+    - De festival: aplican solo dentro de un festival (organizer, jury, etc.).
 
-    Attributes:
-        name: Unique role identifier (e.g., 'admin', 'organizer', 'jury')
-        display_name: Human-readable name for UI
-        description: Detailed description of role responsibilities
-        scope: Whether role is global or festival-scoped
-        hierarchy_level: Integer for permission hierarchy (higher = more permissions)
-        parent_role_id: Self-referential FK for role inheritance
-        is_assignable_by_admin: Whether admins can assign this role
-        requires_approval: Whether assignment needs approval from parent role
-        permissions: JSON string of permission scopes (e.g., 'festivals:read,users:write')
+    Atributos:
+        name: Identificador único del rol (p. ej. 'admin', 'organizer', 'jury').
+        display_name: Nombre legible para la UI.
+        description: Descripción de las responsabilidades del rol.
+        scope: Si el rol es global o de festival.
+        hierarchy_level: Entero de jerarquía (mayor = más permisos).
+        parent_role_id: FK autorreferencial para herencia de rol.
+        is_assignable_by_admin: Si los admins pueden asignar este rol.
+        requires_approval: Si la asignación requiere aprobación de un rol superior.
+        permissions: Cadena JSON con ámbitos de permiso (p. ej. 'festivals:read,users:write').
     """
 
     __tablename__ = "roles"
@@ -33,19 +33,19 @@ class Role(BaseModel):
     scope = Column(
         SQLEnum(RoleScope, values_callable=lambda x: [e.value for e in x]), nullable=False, default=RoleScope.FESTIVAL
     )
-    hierarchy_level = Column(Integer, default=0)  # Higher = more permissions
+    hierarchy_level = Column(Integer, default=0)  # Mayor = más permisos
     parent_role_id = Column(Integer, ForeignKey("roles.id"), nullable=True)
-    group_id = Column(Integer, ForeignKey("role_groups.id"), nullable=True)  # Role group/category
+    group_id = Column(Integer, ForeignKey("role_groups.id"), nullable=True)  # Grupo/categoría del rol
     is_assignable_by_admin = Column(Boolean, default=True)
     requires_approval = Column(Boolean, default=False)
     is_active = Column(Boolean, default=True)
-    permissions = Column(Text, nullable=True)  # Comma-separated permission scopes
+    permissions = Column(Text, nullable=True)  # Ámbitos de permiso separados por comas
 
-    # Self-referential relationship for role hierarchy
+    # Relación autorreferencial para la jerarquía de roles
     parent_role = relationship("Role", remote_side="Role.id", backref="child_roles")
     group = relationship("RoleGroup", backref="roles")
 
-    # Relationships
+    # Relaciones
     user_roles = relationship("UserRole", back_populates="role")
     festival_roles = relationship("FestivalRole", back_populates="role")
     group_memberships = relationship("RoleGroupMembership", back_populates="role")
@@ -67,10 +67,9 @@ class Role(BaseModel):
 
 
 class FestivalRole(BaseModel):
-    """Festival-specific role assignment linking Role to Festival.
+    """Asignación de rol a un festival concreto.
 
-    This allows customizing which roles exist in each festival and their
-    specific configuration per festival.
+    Permite personalizar qué roles existen en cada festival y su configuración.
     """
 
     __tablename__ = "festival_roles"
@@ -78,10 +77,10 @@ class FestivalRole(BaseModel):
     festival_id = Column(Integer, ForeignKey("festivals.id"), nullable=False)
     role_id = Column(Integer, ForeignKey("roles.id"), nullable=False)
     is_active = Column(Boolean, default=True)
-    custom_permissions = Column(Text, nullable=True)  # Override global permissions for this festival
-    max_assignees = Column(Integer, nullable=True)  # Limit number of people with this role
+    custom_permissions = Column(Text, nullable=True)  # Sobrescribe los permisos globales para este festival
+    max_assignees = Column(Integer, nullable=True)  # Límite de personas con este rol
 
-    # Relationships
+    # Relaciones
     festival = relationship("Festival", back_populates="festival_roles")
     role = relationship("Role", back_populates="festival_roles")
 
@@ -90,14 +89,14 @@ class FestivalRole(BaseModel):
 
 
 class RoleDependency(BaseModel):
-    """Prerequisite relationship between roles (role X requires role Y)."""
+    """Relación de prerrequisito entre roles (el rol X requiere el rol Y)."""
 
     __tablename__ = "role_dependencies"
 
     role_id = Column(Integer, ForeignKey("roles.id"), nullable=False, index=True)
     depends_on_role_id = Column(Integer, ForeignKey("roles.id"), nullable=False, index=True)
     dependency_type = Column(String(20), default="required")  # required, recommended
-    festival_id = Column(Integer, ForeignKey("festivals.id"), nullable=True)  # Null = applies globally
+    festival_id = Column(Integer, ForeignKey("festivals.id"), nullable=True)  # Null = aplica globalmente
     notes = Column(Text, nullable=True)
 
     role = relationship("Role", foreign_keys=[role_id], back_populates="dependencies")
@@ -111,14 +110,14 @@ class RoleDependency(BaseModel):
 
 
 class RoleConflict(BaseModel):
-    """Incompatibility between roles (role X conflicts with role Y)."""
+    """Incompatibilidad entre roles (el rol X entra en conflicto con el rol Y)."""
 
     __tablename__ = "role_conflicts"
 
     role_id = Column(Integer, ForeignKey("roles.id"), nullable=False, index=True)
     conflicts_with_role_id = Column(Integer, ForeignKey("roles.id"), nullable=False, index=True)
     conflict_type = Column(String(20), default="exclusive")  # exclusive, restricted
-    festival_id = Column(Integer, ForeignKey("festivals.id"), nullable=True)  # Null = applies globally
+    festival_id = Column(Integer, ForeignKey("festivals.id"), nullable=True)  # Null = aplica globalmente
     notes = Column(Text, nullable=True)
 
     role = relationship("Role", foreign_keys=[role_id], back_populates="conflicts")

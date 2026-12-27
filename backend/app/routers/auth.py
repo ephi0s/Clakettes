@@ -1,4 +1,4 @@
-"""Authentication router — handles user login and JWT issuance."""
+"""Router de autenticación: inicio de sesión y emisión de JWT."""
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
@@ -29,7 +29,7 @@ def _check_rate_limit(ip: str):
 
 @router.post("/login", response_model=LoginResponse)
 def login(user_login: UserLogin, request: Request, db: Session = Depends(get_db)):
-    """Authenticate user by username/password and return JWT with refresh token."""
+    """Autentica por usuario/contraseña y devuelve un JWT con refresh token."""
     ip = client_ip(request)
     _check_rate_limit(ip)
     service = UserService()

@@ -1,4 +1,4 @@
-"""Chat moderation: reports, message moderation, channel mutes and node chat policy."""
+"""Moderación de chat: reportes, moderación de mensajes, silencios de canal y política de chat del nodo."""
 
 from datetime import timedelta
 from sqlalchemy import or_

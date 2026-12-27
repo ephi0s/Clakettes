@@ -1,4 +1,4 @@
-"""ShortFilm model — short film entries submitted to festivals."""
+"""Modelo ShortFilm — cortometrajes enviados a festivales."""
 
 from sqlalchemy import Column, Integer, String, Text, Boolean, ForeignKey
 from sqlalchemy.orm import relationship
@@ -6,11 +6,11 @@ from app.models.base import BaseModel
 
 
 class ShortFilm(BaseModel):
-    """A short film submitted to a festival, either in its official section or in its contest.
+    """Cortometraje enviado a un festival, en sección oficial o a certamen.
 
-    Relationships:
-        festival: The festival this film was submitted to.
-        user: The user who uploaded the film.
+    Relaciones:
+        festival: Festival al que se envió la película.
+        user: Usuario que subió la película.
     """
 
     __tablename__ = "shortfilms"

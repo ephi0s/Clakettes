@@ -1,4 +1,4 @@
-"""Router for form definitions, pages, fields, responses, and links."""
+"""Router de definiciones de formulario, páginas, campos, respuestas y enlaces."""
 
 from fastapi import APIRouter, Query, Depends, HTTPException
 from fastapi.responses import StreamingResponse

@@ -1,4 +1,4 @@
-"""Event/Gala model — festivals can organize events with ticketing, seating, and guest management."""
+"""Modelo Event/Gala — eventos de festival con entradas, asientos e invitados."""
 
 from sqlalchemy import Column, Integer, String, Text, Boolean, Float, ForeignKey, DateTime, Table, UniqueConstraint
 from sqlalchemy.orm import relationship
@@ -14,14 +14,14 @@ event_visibility_roles = Table(
 
 
 class Event(BaseModel):
-    """An event or gala organized within a festival.
+    """Evento o gala organizado dentro de un festival.
 
-    Supports capacity control, seat maps, ticket types, and guest/VIP management.
-    Ticket sales use external tools; management is internal.
+    Soporta control de aforo, mapa de asientos, tipos de entrada y gestión de
+    invitados/VIP. La venta de entradas usa herramientas externas; la gestión es interna.
 
-    ``visibility_scope`` controls who sees the event on the shared agenda.
-    When it is ``EventVisibilityScope.ROLES``, the allowed roles are listed in
-    the ``event_visibility_roles`` table (see ``visibility_roles``).
+    ``visibility_scope`` controla quién ve el evento en la agenda compartida.
+    Cuando es ``EventVisibilityScope.ROLES``, los roles permitidos se listan en
+    la tabla ``event_visibility_roles`` (ver ``visibility_roles``).
     """
 
     __tablename__ = "events"
@@ -49,7 +49,7 @@ class Event(BaseModel):
     is_active = Column(Boolean, default=True)
     visibility_scope = Column(String(30), nullable=False, default=EventVisibilityScope.PUBLIC.value, index=True)
     image_url = Column(String(500), nullable=True)
-    color = Column(String(7), nullable=True)  # Hex color for calendar/gantt
+    color = Column(String(7), nullable=True)  # Color hex para calendario/gantt
 
     created_by = Column(Integer, ForeignKey("users.id"), nullable=True)
     sort_order = Column(Integer, default=0)
@@ -74,13 +74,13 @@ class Event(BaseModel):
 
     @property
     def visible_role_ids(self) -> list[int]:
-        """Ids of the roles allowed to see this event (empty unless scope is ROLES)."""
+        """IDs de los roles que pueden ver este evento (vacío salvo que el ámbito sea ROLES)."""
         return [role.id for role in self.visibility_roles]
 
     def is_visible_to(self, user) -> bool:
-        """Return True when *user* (may be None) may see this event.
+        """Devuelve True cuando *user* (puede ser None) puede ver este evento.
 
-        Mirrors the SQL used by ``CalendarService`` so both paths agree.
+        Refleja el SQL usado por ``CalendarService`` para que ambas rutas coincidan.
         """
         scope = self.visibility_scope or EventVisibilityScope.PUBLIC.value
         if scope == EventVisibilityScope.PUBLIC.value:
@@ -104,7 +104,7 @@ class Event(BaseModel):
 
 
 class EventTicketType(BaseModel):
-    """Ticket type for an event — defines price, capacity, and availability."""
+    """Tipo de entrada de un evento: define precio, aforo y disponibilidad."""
 
     __tablename__ = "event_ticket_types"
 
@@ -120,7 +120,7 @@ class EventTicketType(BaseModel):
     is_active = Column(Boolean, default=True)
     is_hidden = Column(Boolean, default=False)
     sort_order = Column(Integer, default=0)
-    color = Column(String(7), nullable=True)  # Color for seat map
+    color = Column(String(7), nullable=True)  # Color para el mapa de asientos
 
     event = relationship("Event", back_populates="ticket_types")
     attendees = relationship("EventAttendee", back_populates="ticket_type")
@@ -137,21 +137,21 @@ class EventTicketType(BaseModel):
 
 
 class EventSeat(BaseModel):
-    """Individual seat within an event venue (for seat selection/assignment)."""
+    """Asiento individual dentro del recinto de un evento (para selección/asignación)."""
 
     __tablename__ = "event_seats"
     __table_args__ = (UniqueConstraint("event_id", "section", "row_label", "number", name="uq_event_seat_location"),)
 
     event_id = Column(Integer, ForeignKey("events.id"), nullable=False, index=True)
     ticket_type_id = Column(Integer, ForeignKey("event_ticket_types.id"), nullable=True)
-    section = Column(String(100), nullable=True)  # e.g., "Patio", "Balcony", "VIP"
+    section = Column(String(100), nullable=True)  # p. ej. "Patio", "Balcón", "VIP"
     row_label = Column(String(10), nullable=False)
     number = Column(Integer, nullable=False)
-    label = Column(String(20), nullable=True)  # Custom label
+    label = Column(String(20), nullable=True)  # Etiqueta personalizada
     status = Column(String(20), nullable=False, default=SeatStatus.AVAILABLE.value)
-    x_position = Column(Float, nullable=True)  # For visual seat map
-    y_position = Column(Float, nullable=True)  # For visual seat map
-    is_accessible = Column(Boolean, default=False)  # Wheelchair accessible
+    x_position = Column(Float, nullable=True)  # Para el mapa visual de asientos
+    y_position = Column(Float, nullable=True)  # Para el mapa visual de asientos
+    is_accessible = Column(Boolean, default=False)  # Accesible en silla de ruedas
     notes = Column(Text, nullable=True)
 
     event = relationship("Event", back_populates="seats")
@@ -163,12 +163,12 @@ class EventSeat(BaseModel):
 
 
 class EventReservation(BaseModel):
-    """A reservation for an event — groups one or more attendees under a booking."""
+    """Reserva de un evento: agrupa uno o más asistentes bajo una misma reserva."""
 
     __tablename__ = "event_reservations"
 
     event_id = Column(Integer, ForeignKey("events.id"), nullable=False, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)  # Who made the reservation
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)  # Quién hizo la reserva
     status = Column(String(20), nullable=False, default="pending")
     total_quantity = Column(Integer, default=1)
     notes = Column(Text, nullable=True)
@@ -187,21 +187,21 @@ class EventReservation(BaseModel):
 
 
 class EventAttendee(BaseModel):
-    """Individual attendee of an event — may have a reserved/assigned seat."""
+    """Asistente individual a un evento; puede tener un asiento reservado/asignado."""
 
     __tablename__ = "event_attendees"
     __table_args__ = (UniqueConstraint("seat_id", name="uq_event_attendee_seat"),)
 
     event_id = Column(Integer, ForeignKey("events.id"), nullable=False, index=True)
     reservation_id = Column(Integer, ForeignKey("event_reservations.id"), nullable=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)  # Platform user (nullable for guests)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)  # Usuario de la plataforma (null para invitados)
     seat_id = Column(Integer, ForeignKey("event_seats.id"), nullable=True)
     ticket_type_id = Column(Integer, ForeignKey("event_ticket_types.id"), nullable=True)
 
     status = Column(String(20), nullable=False, default=AttendeeStatus.REGISTERED.value)
-    invited_by = Column(Integer, ForeignKey("users.id"), nullable=True)  # Who assigned/invited
-    is_guest = Column(Boolean, default=False)  # Non-platform user
-    is_hidden = Column(Boolean, default=False)  # Hidden from public view
+    invited_by = Column(Integer, ForeignKey("users.id"), nullable=True)  # Quién asignó/invitó
+    is_guest = Column(Boolean, default=False)  # Persona no registrada en la plataforma
+    is_hidden = Column(Boolean, default=False)  # Oculto en la vista pública
     guest_name = Column(String(200), nullable=True)
     guest_email = Column(String(200), nullable=True)
     guest_phone = Column(String(50), nullable=True)

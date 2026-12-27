@@ -1,4 +1,4 @@
-"""Form definition models — dynamic form system replacing registration forms."""
+"""Modelos de definición de formularios: sistema dinámico que sustituye a los formularios de inscripción."""
 
 import uuid
 

@@ -1,15 +1,15 @@
-"""Calendar service — the shared agenda that spans every visible festival.
+"""Servicio de calendario: la agenda compartida que abarca todos los festivales visibles.
 
-Visibility is resolved in a single SQL query (rather than per-event Python
-checks) so that date-range limits and counts stay consistent:
+La visibilidad se resuelve en una sola consulta SQL (en lugar de comprobaciones por
+evento en Python) para que los límites de rango de fechas y los conteos sean consistentes:
 
-- the global ``calendar.enabled`` setting hides the agenda entirely;
-- ``Festival.show_in_calendar`` decides which festivals contribute events;
-- ``Event.visibility_scope`` decides who inside that audience sees the event.
+- el ajuste global ``calendar.enabled`` oculta la agenda por completo;
+- ``Festival.show_in_calendar`` decide qué festivales aportan eventos;
+- ``Event.visibility_scope`` decide quién dentro de esa audiencia ve el evento.
 
-Anonymous visitors only ever see ``public`` events. Authenticated users also
-get events addressed to the festivals they belong to, the roles they hold in
-that festival, and the events they are registered for.
+Las visitas anónimas solo ven eventos ``public``. Los usuarios autenticados también
+ven eventos dirigidos a los festivales a los que pertenecen, a los roles que ostentan
+en ese festival y a los eventos en los que están inscritos.
 """
 
 from datetime import datetime, timedelta, timezone
@@ -42,7 +42,7 @@ _ACTIVE_ROLE_STATUSES = [UserRoleStatus.ACTIVE.value, UserRoleStatus.APPROVED.va
 
 
 class CalendarService:
-    """Builds the shared agenda and manages its visibility settings."""
+    """Construye la agenda compartida y gestiona sus ajustes de visibilidad."""
 
     def __init__(self):
         self.settings_service = AppSettingService()
@@ -61,7 +61,7 @@ class CalendarService:
         event_type: str | None = None,
         limit: int = 200,
     ) -> AgendaResponse:
-        """Return the agenda visible to *user* (None means anonymous)."""
+        """Devuelve la agenda visible para *user* (None significa anónimo)."""
         if not self.settings_service.is_calendar_enabled(db):
             return AgendaResponse(enabled=False, festivals=[], events=[], total=0)
 
@@ -114,7 +114,7 @@ class CalendarService:
         )
 
     def _visibility_clause(self, db: Session, user: User | None):
-        """SQL predicate restricting events to those *user* may see."""
+        """Predicado SQL que restringe los eventos a los que *user* puede ver."""
         if user is None:
             return Event.visibility_scope == EventVisibilityScope.PUBLIC.value
 
@@ -134,9 +134,9 @@ class CalendarService:
             (Event.visibility_scope == EventVisibilityScope.ATTENDEES_ONLY.value) & Event.id.in_(attendee_event_ids)
         )
 
-        # The role must be held in the event's *own* festival, or be global.
-        # An aliased Event keeps this subquery from auto-correlating with the
-        # outer events table.
+        # El rol debe ostentarse en el festival *propio* del evento, o ser global.
+        # Un alias de Event evita que esta subconsulta se auto-correlacione con la
+        # tabla de eventos externa.
         event_for_roles = aliased(Event)
         role_event_ids = (
             select(event_visibility_roles.c.event_id)
@@ -153,7 +153,7 @@ class CalendarService:
         return or_(*clauses)
 
     def visible_events_query(self, db: Session, user: User | None, festival_ids: list[int] | None = None):
-        """Base Query[Event] of active events in calendar-enabled festivals that `user` may see."""
+        """Query base de Event con eventos activos en festivales con calendario habilitado que `user` puede ver."""
         if not self.settings_service.is_calendar_enabled(db):
             return db.query(Event).filter(False)
         festivals = (
@@ -201,11 +201,11 @@ class CalendarService:
         )
 
     # ------------------------------------------------------------------
-    # Settings
+    # Configuración
     # ------------------------------------------------------------------
 
     def get_settings(self, db: Session) -> CalendarSettingsResponse:
-        """Return the admin-facing calendar configuration."""
+        """Devuelve la configuración de calendario orientada al admin."""
         festivals = db.query(Festival).order_by(Festival.name).all()
         counts = dict(
             db.query(Event.festival_id, func.count(Event.id))
@@ -235,10 +235,10 @@ class CalendarService:
         calendar_enabled: bool | None = None,
         festival_ids: list[int] | None = None,
     ) -> CalendarSettingsResponse:
-        """Apply admin changes and return the refreshed configuration.
+        """Aplica cambios de admin y devuelve la configuración actualizada.
 
-        Passing ``festival_ids`` marks exactly those festivals as visible and
-        hides the rest. Passing ``None`` leaves the per-festival flags alone.
+        Pasar ``festival_ids`` marca exactamente esos festivales como visibles y
+        oculta el resto. Pasar ``None`` deja intactos los flags por festival.
         """
         if calendar_enabled is not None:
             self.settings_service.set_value(

@@ -1,4 +1,4 @@
-"""Service for federation node allowlist/blocklist policies."""
+"""Servicio de políticas de lista de permitidos/bloqueados de nodos de federación."""
 
 from sqlalchemy.orm import Session
 from app.models.node_policy import NodePolicy

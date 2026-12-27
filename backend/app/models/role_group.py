@@ -1,4 +1,4 @@
-"""RoleGroup — role categorization into groups (direction, technical, creative, etc.)."""
+"""RoleGroup — categorización de roles en grupos (dirección, técnica, creativa, etc.)."""
 
 from sqlalchemy import Column, Integer, String, Text, Boolean, ForeignKey
 from sqlalchemy.orm import relationship
@@ -6,7 +6,7 @@ from app.models.base import BaseModel
 
 
 class RoleGroup(BaseModel):
-    """Group/category for roles (e.g., 'Dirección', 'Técnica', 'Creativa', 'Hospitality')."""
+    """Grupo/categoría de roles (p. ej. 'Dirección', 'Técnica', 'Creativa', 'Hospitality')."""
 
     __tablename__ = "role_groups"
 
@@ -23,14 +23,14 @@ class RoleGroup(BaseModel):
 
 
 class RoleGroupMembership(BaseModel):
-    """Links a role to a group with level and leader flag."""
+    """Vincula un rol a un grupo con nivel e indicador de liderazgo."""
 
     __tablename__ = "role_group_memberships"
 
     group_id = Column(Integer, ForeignKey("role_groups.id"), nullable=False)
     role_id = Column(Integer, ForeignKey("roles.id"), nullable=False)
-    level = Column(Integer, default=0)  # Hierarchy within group (higher = senior)
-    is_leader = Column(Boolean, default=False)  # Leader/head of this group
+    level = Column(Integer, default=0)  # Jerarquía dentro del grupo (mayor = más senior)
+    is_leader = Column(Boolean, default=False)  # Líder/responsable de este grupo
     is_active = Column(Boolean, default=True)
 
     group = relationship("RoleGroup", back_populates="memberships")

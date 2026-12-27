@@ -1,4 +1,4 @@
-"""Router for committees and committee members."""
+"""Router de comités y miembros de comité."""
 
 from fastapi import APIRouter, Query, Depends, HTTPException
 from sqlalchemy.orm import Session

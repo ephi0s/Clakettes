@@ -1,4 +1,4 @@
-"""RoleDelegation — temporary delegation of role authority from one user to another."""
+"""RoleDelegation — delegación temporal de autoridad de rol entre usuarios."""
 
 from sqlalchemy import Column, Integer, String, Text, ForeignKey, DateTime, func
 from sqlalchemy.orm import relationship
@@ -7,9 +7,9 @@ from app.enums import DelegationStatus
 
 
 class RoleDelegation(BaseModel):
-    """Temporary delegation of a role's authority from delegator to delegate.
+    """Delegación temporal de la autoridad de un rol del delegante al delegado.
 
-    The delegate can act on behalf of the delegator for the specified role.
+    La persona delegada puede actuar en nombre de quien delega para ese rol.
     """
 
     __tablename__ = "role_delegations"
@@ -22,7 +22,7 @@ class RoleDelegation(BaseModel):
     starts_at = Column(DateTime, default=func.now())
     expires_at = Column(DateTime, nullable=True)
     reason = Column(Text, nullable=True)
-    scope_limitations = Column(Text, nullable=True)  # e.g., "read-only", "except financial decisions"
+    scope_limitations = Column(Text, nullable=True)  # p. ej. "solo lectura", "excepto decisiones económicas"
     revoked_by = Column(Integer, ForeignKey("users.id"), nullable=True)
     revoked_at = Column(DateTime, nullable=True)
     revoked_reason = Column(Text, nullable=True)

@@ -91,7 +91,7 @@ def get_registration_form_by_id(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Shorthand without festival scope (used by form detail screens)."""
+    """Atajo sin ámbito de festival (usado por pantallas de detalle del formulario)."""
     form = get_or_404(db, RegistrationForm, form_id, "Form")
     return form
 
@@ -103,7 +103,7 @@ def update_registration_form_by_id(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Shorthand without festival scope; festival admin is resolved from the form."""
+    """Atajo sin ámbito de festival; el admin del festival se resuelve desde el formulario."""
     existing = get_or_404(db, RegistrationForm, form_id, "Form")
     require_festival_admin(db, current_user, existing.festival_id)
     return form_service.update(db, form_id, form)
@@ -115,7 +115,7 @@ def delete_registration_form_by_id(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Shorthand without festival scope; festival admin is resolved from the form."""
+    """Atajo sin ámbito de festival; el admin del festival se resuelve desde el formulario."""
     existing = get_or_404(db, RegistrationForm, form_id, "Form")
     require_festival_admin(db, current_user, existing.festival_id)
     form_service.delete(db, form_id)
@@ -131,7 +131,7 @@ def list_form_registrations(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Shorthand without festival scope; festival admin is resolved from the form."""
+    """Atajo sin ámbito de festival; el admin del festival se resuelve desde el formulario."""
     form = get_or_404(db, RegistrationForm, form_id, "Form")
     require_festival_admin(db, current_user, form.festival_id)
     return reg_service.get_by_form_paginated(db, form_id, page, size, status)
@@ -172,7 +172,7 @@ def delete_registration_form(
 
 @router.get("/public/forms/{token}", response_model=RegistrationFormPublicResponse)
 def get_public_form_by_token(token: str, db: Session = Depends(get_db)):
-    """Access a registration form via public/unique token (no auth required)."""
+    """Accede a un formulario de inscripción mediante token público/único (sin auth)."""
     form = form_service.get_public_by_token(db, token)
     if not form:
         raise HTTPException(status_code=404, detail="Form not found or link expired")
@@ -186,7 +186,7 @@ def register_via_public_link(
     db: Session = Depends(get_db),
     current_user: User | None = Depends(get_current_user_optional),
 ):
-    """Register for a festival through a public/unique link."""
+    """Se inscribe en un festival mediante un enlace público/único."""
     if not current_user:
         raise HTTPException(status_code=401, detail="Authentication required to complete registration")
     registration.link_token = token
@@ -281,7 +281,7 @@ def list_registration_form_links_by_form(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Shorthand without festival scope; festival admin is resolved from the form."""
+    """Atajo sin ámbito de festival; el admin del festival se resuelve desde el formulario."""
     form = get_or_404(db, RegistrationForm, form_id, "Form")
     require_festival_admin(db, current_user, form.festival_id)
     return link_service.get_by_form_paginated(db, form_id, page, size, is_active)
@@ -298,7 +298,7 @@ def generate_registration_link_by_form(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Shorthand without festival scope; festival admin is resolved from the form."""
+    """Atajo sin ámbito de festival; el admin del festival se resuelve desde el formulario."""
     form = get_or_404(db, RegistrationForm, form_id, "Form")
     require_festival_admin(db, current_user, form.festival_id)
     data = link.model_dump()
@@ -312,7 +312,7 @@ def delete_registration_form_link_by_id(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Shorthand without festival scope; festival admin is resolved from the link's form."""
+    """Atajo sin ámbito de festival; el admin del festival se resuelve desde el formulario del enlace."""
     link = get_or_404(db, RegistrationFormLink, link_id, "Link")
     form = get_or_404(db, RegistrationForm, link.form_id, "Form")
     require_festival_admin(db, current_user, form.festival_id)
@@ -326,7 +326,7 @@ def regenerate_registration_form_link_by_id(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Shorthand without festival scope; festival admin is resolved from the link's form."""
+    """Atajo sin ámbito de festival; el admin del festival se resuelve desde el formulario del enlace."""
     link = get_or_404(db, RegistrationFormLink, link_id, "Link")
     form = get_or_404(db, RegistrationForm, link.form_id, "Form")
     require_festival_admin(db, current_user, form.festival_id)

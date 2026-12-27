@@ -1,4 +1,4 @@
-"""Router for user alias management."""
+"""Router de gestión de alias de usuario."""
 
 import uuid
 from fastapi import APIRouter, Query, Depends, HTTPException
@@ -23,7 +23,7 @@ user_alias_service = UserAliasService()
 
 
 def require_self_or_admin(db: Session, current_user: User, user_id: int) -> None:
-    """Raise 403 unless *current_user* owns the resource or is an admin."""
+    """Lanza 403 salvo que *current_user* sea el dueño del recurso o admin."""
     if user_id != current_user.id and not is_admin(current_user, db):
         raise HTTPException(status_code=403, detail="Not allowed")
 

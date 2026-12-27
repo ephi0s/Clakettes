@@ -1,4 +1,4 @@
-"""ShortFilmLocation — association between a short film and a location with temporal metadata."""
+"""ShortFilmLocation — asociación entre un cortometraje y una localización con metadatos temporales."""
 
 from sqlalchemy import Column, Integer, Float, String, Text, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import relationship
@@ -6,7 +6,7 @@ from app.models.base import BaseModel
 
 
 class ShortFilmLocation(BaseModel):
-    """Links a short film to a location, optionally with time range and role."""
+    """Vincula un cortometraje con una localización, opcionalmente con tramo temporal y rol."""
 
     __tablename__ = "shortfilm_locations"
 

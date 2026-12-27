@@ -36,13 +36,13 @@ def list_users(
 
 @router.get("/public", response_model=UsersPublicPage)
 def list_public_users(page: int = Query(1, ge=1), size: int = Query(50, ge=1, le=100), db: Session = Depends(get_db)):
-    """List users with only their publicly visible fields."""
+    """Lista usuarios mostrando solo sus campos públicos."""
     return service.get_public_users(db, page=page, size=size)
 
 
 @router.get("/me", response_model=UserResponse)
 def get_current_user_profile(current_user: User = Depends(get_current_user)):
-    """Return the full profile of the currently authenticated user."""
+    """Devuelve el perfil completo del usuario autenticado."""
     return current_user
 
 
@@ -92,7 +92,7 @@ def get_user(user_id: int, db: Session = Depends(get_db), current_user: User = D
 
 @router.get("/{user_id}/public", response_model=UserPublicResponse)
 def get_public_user(user_id: int, db: Session = Depends(get_db)):
-    """Return only the publicly visible fields of a user."""
+    """Devuelve solo los campos públicos de un usuario."""
     user = get_or_404(db, User, user_id, "User")
     return service.to_public_response(user)
 

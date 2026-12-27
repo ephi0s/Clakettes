@@ -1,4 +1,4 @@
-"""Many-to-many association table linking users to festivals."""
+"""Tabla de asociación many-to-many entre usuarios y festivales."""
 
 from sqlalchemy import Column, Integer, ForeignKey, Table, DateTime, String, func
 from app.models.base import Base

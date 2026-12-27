@@ -1,4 +1,4 @@
-"""Form service — business logic for form definitions, pages, fields, responses, and links."""
+"""Servicio de formularios: lógica de negocio de definiciones, páginas, campos, respuestas y enlaces de formulario."""
 
 import uuid
 

@@ -1,7 +1,7 @@
-"""Router for the shared agenda — a calendar spanning every visible festival.
+"""Router de la agenda compartida: un calendario que abarca todos los festivales visibles.
 
-``GET /api/calendar/agenda`` is public on purpose: visitors see public events,
-and authenticated callers additionally see events addressed to them.
+``GET /api/calendar/agenda`` es público a propósito: las visitas ven eventos
+públicos y quienes están autenticados también ven los eventos dirigidos a ellos.
 """
 
 from datetime import datetime
@@ -46,7 +46,7 @@ def get_agenda(
     db: Session = Depends(get_db),
     current_user: User | None = Depends(get_current_user_optional),
 ):
-    """Return the agenda visible to the caller across all visible festivals."""
+    """Devuelve la agenda visible para quien llama en todos los festivales visibles."""
     return calendar_service.get_agenda(
         db,
         user=current_user,
@@ -66,7 +66,7 @@ def export_agenda_ics(
     db: Session = Depends(get_db),
     current_user: User | None = Depends(get_current_user_optional),
 ):
-    """Download the agenda as an ICS file."""
+    """Descarga la agenda como archivo ICS."""
     agenda = calendar_service.get_agenda(
         db,
         user=current_user,
@@ -84,7 +84,7 @@ def export_agenda_ics(
 
 @router.get("/settings", response_model=CalendarSettingsPublic)
 def get_public_settings(db: Session = Depends(get_db)):
-    """Public flag telling the client whether to render the agenda at all."""
+    """Flag público que indica al cliente si debe mostrar la agenda."""
     return CalendarSettingsPublic(calendar_enabled=setting_service.is_calendar_enabled(db))
 
 
@@ -93,7 +93,7 @@ def get_settings(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Full calendar configuration, including per-festival inclusion. Admin only."""
+    """Configuración completa del calendario, incluida la inclusión por festival. Solo admin."""
     require_admin(current_user, db)
     return calendar_service.get_settings(db)
 
@@ -104,7 +104,7 @@ def update_settings(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Toggle the agenda and choose which festivals appear in it. Admin only."""
+    """Activa/desactiva la agenda y elige qué festivales aparecen. Solo admin."""
     require_admin(current_user, db)
     return calendar_service.update_settings(
         db,
@@ -114,7 +114,7 @@ def update_settings(
 
 
 def _dav_collections(db: Session, user: User) -> list[DavCollectionResponse]:
-    """Collections the user may subscribe to over CalDAV."""
+    """Colecciones a las que el usuario puede suscribirse por CalDAV."""
     return [
         DavCollectionResponse(
             name=calendar.name,
@@ -127,7 +127,7 @@ def _dav_collections(db: Session, user: User) -> list[DavCollectionResponse]:
 
 @router.post("/dav/token", response_model=DavTokenResponse)
 def create_dav_token(request: Request, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    """Issue a CalDAV token and return it once. Generating rotates any previous token."""
+    """Emite un token CalDAV y lo devuelve una sola vez. Generarlo rota el token anterior."""
     from app.services.audit_service import AuditService
 
     raw = dav_auth.generate_token()
@@ -147,7 +147,7 @@ def create_dav_token(request: Request, db: Session = Depends(get_db), current_us
 
 @router.get("/dav/token", response_model=DavTokenStatusResponse)
 def get_dav_token_status(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    """Report whether a CalDAV token exists. The token itself is never returned."""
+    """Indica si existe un token CalDAV. El token en sí nunca se devuelve."""
     active = not dav_auth.is_token_expired(current_user)
     return DavTokenStatusResponse(
         has_token=active,
@@ -158,7 +158,7 @@ def get_dav_token_status(db: Session = Depends(get_db), current_user: User = Dep
 
 @router.delete("/dav/token", response_model=DavTokenStatusResponse)
 def revoke_dav_token(request: Request, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    """Revoke the CalDAV token, immediately breaking every subscription."""
+    """Revoca el token CalDAV y rompe de inmediato todas las suscripciones."""
     from app.services.audit_service import AuditService
 
     current_user.dav_token_hash = None

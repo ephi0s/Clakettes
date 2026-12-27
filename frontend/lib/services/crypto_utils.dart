@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:pointycastle/export.dart';
 
 // =============================================================================
-// Compression strategies (pluggable, hot-swappable)
+// Estrategias de compresión (enchufables, intercambiables en caliente)
 // =============================================================================
 
 /// Constantes de byte de cabecera para el protocolo wire.
@@ -17,7 +17,7 @@ abstract final class CompressionHeaders {
   static const int none = 0x00;
   static const int zlib = 0x01;
   static const int gzip = 0x02;
-  // Reserve 0x03-0x0F for future algorithms (brotli, lz4, zstd, …)
+  // Reserva 0x03-0x0F para futuros algoritmos (brotli, lz4, zstd, …)
 }
 
 /// Estrategia de compresión abstracta.
@@ -49,7 +49,7 @@ class NoCompression extends CompressionStrategy {
 
   @override
   Uint8List decode(Uint8List data) {
-    // data is the payload after the header has been stripped
+    // data es el payload tras haber eliminado la cabecera
     return data;
   }
 }
@@ -108,7 +108,7 @@ class GZipCompression extends CompressionStrategy {
 }
 
 // =============================================================================
-// Adaptive selector — chooses strategy transparently based on context
+// Selector adaptativo — elige la estrategia de forma transparente según el contexto
 // =============================================================================
 
 /// Pistas de contexto para el selector adaptativo.
@@ -145,20 +145,20 @@ class AdaptiveSelector {
 
   /// Selecciona una estrategia según [ctx].
   CompressionStrategy selectFor(CompressionContext ctx) {
-    // No compression at all for very short payloads
+    // Sin compresión para payloads muy cortos
     if (ctx.messageBytes < 100) return _none;
 
-    // Energy-saver: always use fastest compression
+    // Ahorro de energía: usar siempre la compresión más rápida
     if (ctx.energySaver) {
       return ctx.messageBytes < 500 ? _none : _zlibFast;
     }
 
-    // Low-latency: prefer speed over ratio
+    // Baja latencia: priorizar velocidad sobre ratio
     if (ctx.lowLatency) {
       return ctx.messageBytes < 1000 ? _none : _zlibFast;
     }
 
-    // Default adaptive
+    // Adaptativo por defecto
     if (ctx.messageBytes < 500) return _zlibFast;
     if (ctx.messageBytes < 2000) return _zlibBalanced;
     return _zlibMax;
@@ -170,7 +170,7 @@ class AdaptiveSelector {
 }
 
 // =============================================================================
-// ChatCrypto — main API used by the rest of the app
+// ChatCrypto — API principal usada por el resto de la app
 // =============================================================================
 
 /// Utilidades de compresión sin pérdida y E2EE para mensajes de chat.
@@ -181,7 +181,7 @@ class AdaptiveSelector {
 ///   - **Acuerdo de clave X25519** + **AES-256-GCM** para cifrado de extremo a extremo
 class ChatCrypto {
   // ---------------------------------------------------------------------------
-  // Compression strategy management (hot-swappable)
+  // Gestión de la estrategia de compresión (intercambiable en caliente)
   // ---------------------------------------------------------------------------
 
   static CompressionStrategy? _globalStrategy;
@@ -223,7 +223,7 @@ class ChatCrypto {
   }
 
   // ---------------------------------------------------------------------------
-  // Compress / decompress (use current strategy)
+  // Comprimir / descomprimir (usa la estrategia actual)
   // ---------------------------------------------------------------------------
 
   /// Comprime [data] con la estrategia actualmente activa.
@@ -256,13 +256,13 @@ class ChatCrypto {
       case CompressionHeaders.gzip:
         return GZipCompression();
       default:
-        // Unknown header — treat as uncompressed (forward compat)
+        // Cabecera desconocida: tratar como sin comprimir (compatibilidad futura)
         return _fallback;
     }
   }
 
   // ---------------------------------------------------------------------------
-  // Convenience: JSON in / JSON out (uses current strategy)
+  // Conveniencia: JSON de entrada / JSON de salida (usa la estrategia actual)
   // ---------------------------------------------------------------------------
 
   /// Serializa [json], comprime con la estrategia activa y codifica en base64.
@@ -387,7 +387,7 @@ class ChatCrypto {
   }
 
   // ---------------------------------------------------------------------------
-  // Sender keys for group E2EE
+  // Claves de emisor para E2EE de grupo
   // ---------------------------------------------------------------------------
 
   /// Genera una clave de emisor (sender key) aleatoria de 256 bits para cifrado de grupo.
@@ -441,7 +441,7 @@ class ChatCrypto {
   }
 
   // ---------------------------------------------------------------------------
-  // Helpers
+  // Utilidades
   // ---------------------------------------------------------------------------
 
   static Uint8List _randomBytes(int count) {

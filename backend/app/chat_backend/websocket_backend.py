@@ -1,4 +1,4 @@
-"""WebSocket-based chat backend with connection management and broadcast."""
+"""Backend de chat por WebSocket con gestión de conexiones y broadcast."""
 
 import logging
 from typing import Any
@@ -10,11 +10,10 @@ logger = logging.getLogger(__name__)
 
 
 class ConnectionManager:
-    """Manages authenticated WebSocket connections keyed by ``user_id``.
+    """Gestiona conexiones WebSocket autenticadas indexadas por ``user_id``.
 
-    Thread-safety note: FastAPI WebSocket endpoints run in an async
-    context and all methods are called from the same event loop, so no
-    locking is needed.
+    Nota: los endpoints WebSocket de FastAPI se ejecutan en el mismo event loop,
+    por lo que no hace falta bloqueo adicional.
     """
 
     def __init__(self) -> None:
@@ -35,9 +34,9 @@ class ConnectionManager:
         logger.info("WS disconnected: user_id=%d", user_id)
 
     async def broadcast(self, user_id: int, payload: dict[str, Any]) -> None:
-        """Send *payload* to every active connection of *user_id*.
+        """Envía *payload* a todas las conexiones activas de *user_id*.
 
-        Dead connections are cleaned up silently.
+        Las conexiones muertas se limpian en silencio.
         """
         conns = self._connections.get(user_id, [])
         dead: list[WebSocket] = []
@@ -55,13 +54,9 @@ class ConnectionManager:
 
 
 class WebSocketChatBackend(ChatBackend):
-    """Chat delivery via WebSockets.
+    """Entrega de chat por WebSocket en tiempo real.
 
-    Uses a :class:`ConnectionManager` to track authenticated connections
-    and push new messages in real time.
-
-    The WebSocket endpoint that feeds this backend lives in
-    ``app.routers.chat`` (``/ws/chat``).
+    El endpoint que alimenta este backend está en ``app.routers.chat`` (``/ws/chat``).
     """
 
     def __init__(self) -> None:
@@ -71,7 +66,7 @@ class WebSocketChatBackend(ChatBackend):
         logger.info("WebSocketChatBackend started")
 
     async def stop(self) -> None:
-        # Close all active connections gracefully.
+        # Cierra conexiones activas de forma ordenada.
         for user_id, conns in list(self.manager._connections.items()):
             for ws in conns:
                 try:

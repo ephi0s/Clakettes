@@ -1,4 +1,4 @@
-"""JWKS helper for validating peer node tokens (Fase 3)."""
+"""Ayudante JWKS para validar tokens de nodos pares (Fase 3)."""
 
 import httpx
 

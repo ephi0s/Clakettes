@@ -1,4 +1,4 @@
-"""SQLAlchemy models for chat moderation and the durable message queue."""
+"""Modelos SQLAlchemy para la moderación del chat y la cola duradera de mensajes."""
 
 from datetime import datetime, timezone
 

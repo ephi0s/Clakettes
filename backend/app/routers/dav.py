@@ -85,7 +85,7 @@ calendar_service = CalendarService()
 
 
 def _dav_method(method: str):
-    """Return a route decorator for a WebDAV verb FastAPI does not define."""
+    """Devuelve un decorador de ruta para un verbo WebDAV que FastAPI no define."""
     return partial(router.api_route, methods=[method], response_class=Response)
 
 
@@ -94,7 +94,7 @@ router.report = _dav_method("REPORT")
 
 
 def _principal_properties(user: User, principal: str) -> PropertyMap:
-    """Properties of the principal collection."""
+    """Propiedades de la colección principal."""
     href = _href_property(_principal_href(principal))
     return {
         q("D", "resourcetype"): "",
@@ -107,7 +107,7 @@ def _principal_properties(user: User, principal: str) -> PropertyMap:
 
 
 def _home_properties() -> PropertyMap:
-    """Properties of the calendar home collection."""
+    """Propiedades de la colección calendar-home."""
     return {
         q("D", "resourcetype"): [xmlbuild.el(q("D", "collection"))],
         q("D", "displayname"): HOME_DISPLAY_NAME,
@@ -115,7 +115,7 @@ def _home_properties() -> PropertyMap:
 
 
 def _collection_properties(calendar: DavCalendar, etag: str | None, principal: str) -> PropertyMap:
-    """Properties of a calendar collection."""
+    """Propiedades de una colección de calendario."""
     properties: PropertyMap = {
         q("D", "resourcetype"): [xmlbuild.el(q("D", "collection")), xmlbuild.el(q("C", "calendar"))],
         q("D", "displayname"): calendar.display_name or "",
@@ -135,12 +135,12 @@ def _collection_properties(calendar: DavCalendar, etag: str | None, principal: s
 
 
 def _event_ics(event: Event, calendar: DavCalendar) -> str:
-    """ICS body of one event inside a collection."""
+    """Cuerpo ICS de un evento dentro de una colección."""
     return dav_service.event_ics(event, event.festival, calendar)
 
 
 def _resource_properties(event: Event, ics: str) -> PropertyMap:
-    """Properties of a single VEVENT resource."""
+    """Propiedades de un recurso VEVENT individual."""
     properties: PropertyMap = {
         q("D", "resourcetype"): "",
         q("D", "getetag"): dav_service.resource_etag(event),
@@ -154,7 +154,7 @@ def _resource_properties(event: Event, ics: str) -> PropertyMap:
 
 
 def _report_properties(event: Event, ics: str) -> PropertyMap:
-    """Minimal property set a REPORT returns for each matching resource."""
+    """Conjunto mínimo de propiedades que un REPORT devuelve por cada recurso coincidente."""
     return {
         q("D", "resourcetype"): "",
         q("D", "getetag"): dav_service.resource_etag(event),
@@ -163,7 +163,7 @@ def _report_properties(event: Event, ics: str) -> PropertyMap:
 
 
 async def _request_body(request: Request) -> Element | Response | None:
-    """Parse the request body, returning a 400 response when malformed."""
+    """Parsea el cuerpo de la petición y devuelve 400 si está mal formado."""
     try:
         return xmlbuild.parse_body(await request.body())
     except ValueError:
@@ -171,7 +171,7 @@ async def _request_body(request: Request) -> Element | Response | None:
 
 
 def _depth(request: Request) -> int | Response:
-    """Read the Depth header, answering 400 when it is malformed."""
+    """Lee la cabecera Depth y responde 400 si está mal formada."""
     try:
         return xmlbuild.request_depth(request)
     except ValueError:
@@ -179,7 +179,7 @@ def _depth(request: Request) -> int | Response:
 
 
 def _authenticate(db: Session, request: Request, principal: str) -> User | Response:
-    """Resolve the principal segment, falling back to the shared 401 challenge."""
+    """Resuelve el segmento principal, recurriendo al desafío 401 compartido."""
     try:
         return dav_auth.resolve_principal_user(db, principal, request)
     except HTTPException:
@@ -187,9 +187,9 @@ def _authenticate(db: Session, request: Request, principal: str) -> User | Respo
 
 
 def _opaque_etag(tag: str) -> str | None:
-    """Opaque value of one entity-tag, with any ``W/`` prefix dropped.
+    """Valor opaco de una entity-tag, sin el prefijo ``W/`` si lo hubiera.
 
-    None means the text is not a well-formed entity-tag.
+    None significa que el texto no es una entity-tag bien formada.
     """
     if tag.startswith(WEAK_ETAG_PREFIX):
         tag = tag[len(WEAK_ETAG_PREFIX) :]
@@ -199,17 +199,18 @@ def _opaque_etag(tag: str) -> str | None:
 
 
 def _etag_matches(if_none_match: str | None, etag: str | None) -> bool:
-    """True when ``If-None-Match`` selects the representation identified by ``etag``.
+    """True cuando ``If-None-Match`` selecciona la representación identificada por ``etag``.
 
-    RFC 9110 13.1.2 gives GET the weak comparison function, so ``W/"x"`` and
-    ``"x"`` match one another and only the weak prefix is ignored; the opaque
-    tags themselves stay compared byte for byte, because RFC 9110 8.8.3 makes
-    that comparison case-sensitive. ``*`` matches because the callers only ask
-    once a representation has been resolved and found.
+    RFC 9110 13.1.2 da a GET la función de comparación débil, así que ``W/"x"`` y
+    ``"x"`` coinciden y solo se ignora el prefijo débil; las etiquetas opacas se
+    comparan byte a byte porque RFC 9110 8.8.3 hace esa comparación sensible a
+    mayúsculas. ``*`` coincide porque quienes llaman solo preguntan cuando ya se
+    resolvió y encontró una representación.
 
-    A header that is present but not a well-formed entity-tag list selects
-    nothing rather than failing the request: the worst it can do is answer with
-    the full 200 body, which is what a client without the header gets anyway.
+    Una cabecera presente pero que no es una lista de entity-tags bien formada no
+    selecciona nada en lugar de fallar la petición: lo peor que puede hacer es
+    responder con el cuerpo 200 completo, que es lo mismo que recibe un cliente
+    sin esa cabecera.
     """
     if etag is None or not if_none_match:
         return False
@@ -223,22 +224,22 @@ def _etag_matches(if_none_match: str | None, etag: str | None) -> bool:
 
 
 def _not_modified(headers: dict[str, str]) -> Response:
-    """304 carrying the validators of the representation it stands for."""
+    """304 con los validadores de la representación a la que sustituye."""
     return Response(status_code=NOT_MODIFIED, headers=headers)
 
 
 def _resolve_collection(db: Session, user: User, name: str) -> DavCalendar | None:
-    """Find a collection by name.
+    """Busca una colección por nombre.
 
-    Only collections the user can actually reach are returned, so a hidden
-    festival, an unknown id or a disabled agenda all resolve to None and the
-    caller answers 404 instead of serving an empty calendar.
+    Solo se devuelven colecciones a las que el usuario puede llegar realmente, así
+    que un festival oculto, un id desconocido o una agenda desactivada resuelven a
+    None y quien llama recibe 404 en lugar de un calendario vacío.
     """
     return dav_service.calendar_by_name(db, user, name)
 
 
 def _event_id_from_resource(resource: str) -> int | None:
-    """Parse ``<id>.ics`` into an event id, or None when it is not one."""
+    """Parsea ``<id>.ics`` a un id de evento, o None si no lo es."""
     suffix = constants.RESOURCE_SUFFIX
     if not resource.endswith(suffix):
         return None
@@ -249,13 +250,13 @@ def _event_id_from_resource(resource: str) -> int | None:
 
 
 def _festivals_by_id(db: Session) -> dict[int, Festival]:
-    """Map id to Festival for every festival that feeds a calendar."""
+    """Mapa de id a Festival para cada festival que alimenta un calendario."""
     festivals = db.query(Festival).filter(Festival.is_active.is_(True), Festival.show_in_calendar.is_(True)).all()
     return {festival.id: festival for festival in festivals}
 
 
 def _time_range(root: Element) -> tuple[datetime, datetime] | None:
-    """Read the first VEVENT ``<C:time-range>``; raise ValueError when invalid."""
+    """Lee el primer ``<C:time-range>`` de VEVENT; lanza ValueError si es inválido."""
     for element in root.iter():
         if _local_name(element.tag) != "comp-filter":
             continue
@@ -277,9 +278,9 @@ def _time_range(root: Element) -> tuple[datetime, datetime] | None:
 
 
 def _report_type(root: Element) -> str:
-    """Local name of the report element — the body root, else its single child.
+    """Nombre local del elemento report: la raíz del cuerpo o, si no, su único hijo.
 
-    Namespaces are ignored on purpose: a report is matched by local name only.
+    Los espacios de nombres se ignoran a propósito: un report se casa solo por nombre local.
     """
     own = _local_name(root.tag)
     if own:
@@ -291,7 +292,7 @@ def _report_type(root: Element) -> str:
 
 
 async def _propfind_principal(request: Request, db: Session, principal: str) -> Response:
-    """PROPFIND on ``/dav/{principal}/``."""
+    """PROPFIND sobre ``/dav/{principal}/``."""
     user = _authenticate(db, request, principal)
     if isinstance(user, Response):
         return user
@@ -307,7 +308,7 @@ async def _propfind_principal(request: Request, db: Session, principal: str) -> 
 
 
 async def _propfind_home(request: Request, db: Session, principal: str) -> Response:
-    """PROPFIND on ``/dav/{principal}/calendars/``."""
+    """PROPFIND sobre ``/dav/{principal}/calendars/``."""
     user = _authenticate(db, request, principal)
     if isinstance(user, Response):
         return user
@@ -333,7 +334,7 @@ async def _propfind_home(request: Request, db: Session, principal: str) -> Respo
 
 
 async def _propfind_collection(request: Request, db: Session, principal: str, name: str) -> Response:
-    """PROPFIND on ``/dav/{principal}/calendars/{collection}/``."""
+    """PROPFIND sobre ``/dav/{principal}/calendars/{collection}/``."""
     user = _authenticate(db, request, principal)
     if isinstance(user, Response):
         return user
@@ -366,7 +367,7 @@ async def _propfind_collection(request: Request, db: Session, principal: str, na
 async def _load_event(
     request: Request, db: Session, principal: str, name: str, resource: str
 ) -> tuple[User, DavCalendar, Event] | Response:
-    """Resolve principal, collection and event for a resource path."""
+    """Resuelve principal, colección y evento para una ruta de recurso."""
     user = _authenticate(db, request, principal)
     if isinstance(user, Response):
         return user
@@ -383,7 +384,7 @@ async def _load_event(
 
 
 async def _propfind_resource(request: Request, db: Session, principal: str, name: str, resource: str) -> Response:
-    """PROPFIND on a single ``.ics`` resource."""
+    """PROPFIND sobre un recurso ``.ics`` individual."""
     loaded = await _load_event(request, db, principal, name, resource)
     if isinstance(loaded, Response):
         return loaded
@@ -399,7 +400,7 @@ async def _propfind_resource(request: Request, db: Session, principal: str, name
 
 
 async def _report_collection(request: Request, db: Session, principal: str, name: str) -> Response:
-    """REPORT on ``/dav/{principal}/calendars/{collection}/``."""
+    """REPORT sobre ``/dav/{principal}/calendars/{collection}/``."""
     user = _authenticate(db, request, principal)
     if isinstance(user, Response):
         return user
@@ -428,7 +429,7 @@ async def _report_collection(request: Request, db: Session, principal: str, name
 async def _report_calendar_query(
     body: Element, db: Session, user: User, principal: str, calendar: DavCalendar
 ) -> Response:
-    """REPORT ``calendar-query`` — filtered events of one collection."""
+    """REPORT ``calendar-query``: eventos filtrados de una colección."""
     try:
         window = _time_range(body)
     except ValueError:
@@ -454,7 +455,7 @@ async def _report_calendar_query(
 async def _report_calendar_multiget(
     body: Element, db: Session, user: User, principal: str, calendar: DavCalendar
 ) -> Response:
-    """REPORT ``calendar-multiget`` — the exact hrefs the client asked for."""
+    """REPORT ``calendar-multiget``: los href exactos que pidió el cliente."""
     mode, requested = _prop_mode(body)
     responses = []
     for element in body.iter():
@@ -476,7 +477,7 @@ async def _report_calendar_multiget(
 
 
 def _report_sync_collection(body: Element, db: Session, user: User, principal: str, calendar: DavCalendar) -> Response:
-    """REPORT ``sync-collection`` — full listing, or 204 when nothing changed."""
+    """REPORT ``sync-collection``: listado completo, o 204 si no cambió nada."""
     level = xmlbuild.find_text(body, q("D", "sync-level"))
     if level is not None and level.strip().lower() not in ("1", "infinite"):
         return error_response(403, "<D:supported-report/>", description="Only sync-level 1 is supported")
@@ -500,7 +501,7 @@ def _report_sync_collection(body: Element, db: Session, user: User, principal: s
 
 
 async def _report_principal_or_home(request: Request, db: Session, principal: str, href: str) -> Response:
-    """REPORT on the principal or the calendar home."""
+    """REPORT sobre el principal o el calendar home."""
     user = _authenticate(db, request, principal)
     if isinstance(user, Response):
         return user
@@ -520,7 +521,7 @@ async def _report_principal_or_home(request: Request, db: Session, principal: st
 
 
 async def _get_feed(request: Request, db: Session, principal: str, name: str) -> Response:
-    """GET ``/dav/{principal}/calendars/{collection}.ics`` — the whole feed."""
+    """GET ``/dav/{principal}/calendars/{collection}.ics``: el feed completo."""
     user = _authenticate(db, request, principal)
     if isinstance(user, Response):
         return user
@@ -539,7 +540,7 @@ async def _get_feed(request: Request, db: Session, principal: str, name: str) ->
 
 
 async def _get_resource(request: Request, db: Session, principal: str, name: str, resource: str) -> Response:
-    """GET a single ``.ics`` resource."""
+    """GET de un recurso ``.ics`` individual."""
     loaded = await _load_event(request, db, principal, name, resource)
     if isinstance(loaded, Response):
         return loaded
@@ -553,23 +554,23 @@ async def _get_resource(request: Request, db: Session, principal: str, name: str
 
 @router.options("/", include_in_schema=False)
 def options_root() -> Response:
-    """OPTIONS on the DAV root."""
+    """OPTIONS sobre la raíz DAV."""
     return _options_response()
 
 
 @router.options("/{dav_path:path}", include_in_schema=False)
 def options_any(dav_path: str) -> Response:
-    """OPTIONS on any DAV path.
+    """OPTIONS sobre cualquier ruta DAV.
 
-    Registered before the principal routes so every DAV URL advertises the
-    compliance classes, authenticated or not.
+    Se registra antes que las rutas del principal para que toda URL DAV anuncie
+    las clases de cumplimiento, autenticada o no.
     """
     return _options_response()
 
 
 @router.propfind("/")
 def propfind_root(request: Request, db: Session = Depends(get_db)) -> Response:
-    """Resolve the credentialed user, or challenge it with a 401."""
+    """PROPFIND de raíz DAV: devuelve el principal del usuario autenticado."""
     token = dav_auth.token_from_request(request)
     user = dav_auth.user_by_token(db, token) if token else None
     if user is None or not user.is_active:
@@ -580,17 +581,17 @@ def propfind_root(request: Request, db: Session = Depends(get_db)) -> Response:
 
 @router.get("/{principal}/calendars/{collection}.ics", operation_id="get_feed")
 async def get_feed(request: Request, principal: str, collection: str, db: Session = Depends(get_db)) -> Response:
-    """Download a whole collection as one ICS file (the webcal:// target).
+    """Descarga una colección completa como un único ICS (destino webcal://).
 
-    Registered before the collection routes so a name ending in ``.ics`` is
-    never mistaken for a collection.
+    Se registra antes que las rutas de colección para que un nombre terminado en
+    ``.ics`` no se confunda con una colección.
     """
     return await _get_feed(request, db, principal, collection)
 
 
 @router.head("/{principal}/calendars/{collection}.ics", operation_id="get_feed_head")
 async def get_feed_head(request: Request, principal: str, collection: str, db: Session = Depends(get_db)) -> Response:
-    """HEAD variant of get_feed (headers only, no body)."""
+    """Variante HEAD de get_feed (solo cabeceras, sin cuerpo)."""
     return await _get_feed(request, db, principal, collection)
 
 
@@ -598,7 +599,7 @@ async def get_feed_head(request: Request, principal: str, collection: str, db: S
 async def get_resource(
     request: Request, principal: str, collection: str, resource: str, db: Session = Depends(get_db)
 ) -> Response:
-    """Download a single event as an ICS file."""
+    """Descarga un evento individual como archivo ICS."""
     return await _get_resource(request, db, principal, collection, resource)
 
 
@@ -606,7 +607,7 @@ async def get_resource(
 async def get_resource_head(
     request: Request, principal: str, collection: str, resource: str, db: Session = Depends(get_db)
 ) -> Response:
-    """HEAD variant of get_resource (headers only, no body)."""
+    """Variante HEAD de get_resource (solo cabeceras, sin cuerpo)."""
     return await _get_resource(request, db, principal, collection, resource)
 
 
@@ -618,7 +619,7 @@ async def get_resource_head(
 async def get_resource_slash(
     request: Request, principal: str, collection: str, resource: str, db: Session = Depends(get_db)
 ) -> Response:
-    """Same as get_resource, for clients that append a trailing slash."""
+    """Igual que get_resource, para clientes que añaden una barra final."""
     return await _get_resource(request, db, principal, collection, resource)
 
 
@@ -635,7 +636,7 @@ async def get_resource_slash(
 async def propfind_resource(
     request: Request, principal: str, collection: str, resource: str, db: Session = Depends(get_db)
 ) -> Response:
-    """Describe a single ``.ics`` resource."""
+    """Describe un recurso ``.ics`` individual."""
     return await _propfind_resource(request, db, principal, collection, resource)
 
 
@@ -647,7 +648,7 @@ async def propfind_resource(
 async def propfind_resource_slash(
     request: Request, principal: str, collection: str, resource: str, db: Session = Depends(get_db)
 ) -> Response:
-    """Same as propfind_resource, for clients that append a trailing slash."""
+    """Igual que propfind_resource, para clientes que añaden una barra final."""
     return await _propfind_resource(request, db, principal, collection, resource)
 
 
@@ -655,7 +656,7 @@ async def propfind_resource_slash(
 async def propfind_collection(
     request: Request, principal: str, collection: str, db: Session = Depends(get_db)
 ) -> Response:
-    """List a collection, and its events at Depth 1."""
+    """Lista una colección y sus eventos con Depth 1."""
     return await _propfind_collection(request, db, principal, collection)
 
 
@@ -663,7 +664,7 @@ async def propfind_collection(
 async def propfind_collection_no_slash(
     request: Request, principal: str, collection: str, db: Session = Depends(get_db)
 ) -> Response:
-    """Same as propfind_collection, without the trailing slash."""
+    """Igual que propfind_collection, sin la barra final."""
     return await _propfind_collection(request, db, principal, collection)
 
 
@@ -671,7 +672,7 @@ async def propfind_collection_no_slash(
 async def report_collection(
     request: Request, principal: str, collection: str, db: Session = Depends(get_db)
 ) -> Response:
-    """Run a calendar-query, calendar-multiget or sync-collection report."""
+    """Ejecuta un report calendar-query, calendar-multiget o sync-collection."""
     return await _report_collection(request, db, principal, collection)
 
 
@@ -679,63 +680,63 @@ async def report_collection(
 async def report_collection_no_slash(
     request: Request, principal: str, collection: str, db: Session = Depends(get_db)
 ) -> Response:
-    """Same as report_collection, without the trailing slash."""
+    """Igual que report_collection, sin la barra final."""
     return await _report_collection(request, db, principal, collection)
 
 
 @router.propfind("/{principal}/calendars/")
 async def propfind_home(request: Request, principal: str, db: Session = Depends(get_db)) -> Response:
-    """List the calendar home, and its collections at Depth 1."""
+    """Lista el calendar home y sus colecciones con Depth 1."""
     return await _propfind_home(request, db, principal)
 
 
 @router.propfind("/{principal}/calendars", include_in_schema=False)
 async def propfind_home_no_slash(request: Request, principal: str, db: Session = Depends(get_db)) -> Response:
-    """Same as propfind_home, without the trailing slash."""
+    """Igual que propfind_home, sin la barra final."""
     return await _propfind_home(request, db, principal)
 
 
 @router.propfind("/{principal}/")
 async def propfind_principal(request: Request, principal: str, db: Session = Depends(get_db)) -> Response:
-    """Describe the principal collection."""
+    """Describe la colección principal."""
     return await _propfind_principal(request, db, principal)
 
 
 @router.propfind("/{principal}", include_in_schema=False)
 async def propfind_principal_no_slash(request: Request, principal: str, db: Session = Depends(get_db)) -> Response:
-    """Same as propfind_principal, without the trailing slash."""
+    """Igual que propfind_principal, sin la barra final."""
     return await _propfind_principal(request, db, principal)
 
 
 @router.report("/{principal}/calendars/")
 async def report_home(request: Request, principal: str, db: Session = Depends(get_db)) -> Response:
-    """Run a report that targets the calendar home itself."""
+    """Ejecuta un report dirigido al propio calendar home."""
     return await _report_principal_or_home(request, db, principal, _home_href(principal))
 
 
 @router.report("/{principal}/calendars", include_in_schema=False)
 async def report_home_no_slash(request: Request, principal: str, db: Session = Depends(get_db)) -> Response:
-    """Same as report_home, without the trailing slash."""
+    """Igual que report_home, sin la barra final."""
     return await _report_principal_or_home(request, db, principal, _home_href(principal))
 
 
 @router.report("/{principal}/")
 async def report_principal(request: Request, principal: str, db: Session = Depends(get_db)) -> Response:
-    """Run a report that targets the principal collection."""
+    """Ejecuta un report dirigido a la colección principal."""
     return await _report_principal_or_home(request, db, principal, _principal_href(principal))
 
 
 @router.report("/{principal}", include_in_schema=False)
 async def report_principal_no_slash(request: Request, principal: str, db: Session = Depends(get_db)) -> Response:
-    """Same as report_principal, without the trailing slash."""
+    """Igual que report_principal, sin la barra final."""
     return await _report_principal_or_home(request, db, principal, _principal_href(principal))
 
 
 @router.api_route("/{write_path:path}", methods=WRITE_METHODS, include_in_schema=False)
 def write_not_allowed(write_path: str) -> Response:
-    """Reject every write verb: the server is read-only.
+    """Rechaza todo verbo de escritura: el servidor es de solo lectura.
 
-    Registered last in this module so it can only catch what nothing else
-    matched.
+    Se registra al final de este módulo para que solo capture lo que nada más
+    haya coincidido.
     """
     return error_response(405, description="Read-only CalDAV server", headers={"Allow": constants.DAV_ALLOW})

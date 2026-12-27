@@ -1,4 +1,4 @@
-"""Model for storing E2EE public keys per user."""
+"""Modelo para almacenar claves públicas E2EE por usuario."""
 
 from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey
 from sqlalchemy.orm import relationship
@@ -6,19 +6,19 @@ from app.models.base import BaseModel
 
 
 class UserKey(BaseModel):
-    """Stores a user's X25519 public key for end-to-end encryption.
+    """Almacena la clave pública X25519 de un usuario para cifrado de extremo a extremo.
 
-    Each user can have one active key pair. The private key never leaves
-    the client device; only the public key is uploaded here so that other
-    users can derive shared secrets.
+    Cada usuario puede tener un par de claves activo. La clave privada nunca sale
+    del dispositivo cliente; aquí solo se sube la pública para que otros usuarios
+    puedan derivar secretos compartidos.
     """
 
     __tablename__ = "user_keys"
 
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False, unique=True, index=True)
-    public_key_x25519 = Column(Text, nullable=False)  # base64-encoded 32-byte public key
-    key_identifier = Column(String(64), nullable=False, unique=True)  # SHA-256 fingerprint
-    is_active = Column(Integer, default=1)  # SQLite boolean
+    public_key_x25519 = Column(Text, nullable=False)  # Clave pública de 32 bytes en base64
+    key_identifier = Column(String(64), nullable=False, unique=True)  # Huella SHA-256
+    is_active = Column(Integer, default=1)  # Booleano en SQLite
     rotated_at = Column(DateTime, nullable=True)
 
     user = relationship("User", foreign_keys=[user_id])

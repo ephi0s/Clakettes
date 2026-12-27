@@ -356,7 +356,7 @@ class FormLinkPage(PageBase):
     items: list[FormLinkResponse]
 
 
-# Forward references
+# Referencias adelantadas
 
 FormDefinitionResponse.model_rebuild()
 FormDefinitionPublicResponse.model_rebuild()

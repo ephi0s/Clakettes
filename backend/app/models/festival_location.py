@@ -1,4 +1,4 @@
-"""FestivalLocation — association between a festival and a location."""
+"""FestivalLocation — asociación entre un festival y una localización."""
 
 from sqlalchemy import Column, Integer, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import relationship
@@ -6,7 +6,7 @@ from app.models.base import BaseModel
 
 
 class FestivalLocation(BaseModel):
-    """Links a festival to a location."""
+    """Vincula un festival con una localización."""
 
     __tablename__ = "festival_locations"
 

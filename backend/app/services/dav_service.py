@@ -1,4 +1,4 @@
-"""CalDAV service for read-only access to calendar collections."""
+"""Servicio CalDAV para acceso de solo lectura a colecciones de calendario."""
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -20,13 +20,12 @@ TRUNCATED_PROPERTY = "X-WR-CLAKETTES-TRUNCATED"
 
 
 def _fold(line: str) -> list[str]:
-    """Split one content line into folded lines of at most 75 octets each.
+    """Divide una línea de contenido en líneas plegadas de 75 octetos como máximo.
 
-    Folding counts octets, not characters, and never cuts inside a UTF-8
-    multi-byte sequence: a cut that would land on a continuation byte moves back
-    to the preceding character boundary. Every continuation carries a single
-    leading space, so the leading space is budgeted out of the 75 octets it
-    still leaves for content.
+    El plegado cuenta octetos, no caracteres, y nunca corta dentro de una secuencia
+    multibyte UTF-8: un corte que caiga en un byte de continuación retrocede hasta el
+    límite de carácter anterior. Cada continuación lleva un espacio inicial, así que
+    ese espacio se descuenta de los 75 octetos disponibles para contenido.
     """
     data = line.encode("utf-8")
     if len(data) <= MAX_LINE_OCTETS:
@@ -44,7 +43,7 @@ def _fold(line: str) -> list[str]:
 
 
 def _calendar_body(lines: list[str]) -> str:
-    """Join content lines into an iCalendar stream: folded, CRLF terminated."""
+    """Une líneas de contenido en un flujo iCalendar: plegadas y terminadas en CRLF."""
     physical: list[str] = []
     for line in lines:
         chunks = _fold(line)
@@ -54,17 +53,17 @@ def _calendar_body(lines: list[str]) -> str:
 
 
 def _as_utc(stamp: datetime) -> datetime:
-    """Read a naive database timestamp as UTC, matching the stored convention."""
+    """Lee una marca de tiempo naive de BD como UTC, siguiendo la convención almacenada."""
     if stamp.tzinfo is None:
         return stamp.replace(tzinfo=timezone.utc)
     return stamp.astimezone(timezone.utc)
 
 
 def _event_dtstamp(event: Event) -> str:
-    """RFC 5545 3.8.7.2: DTSTAMP is when the instance entered the store.
+    """RFC 5545 3.8.7.2: DTSTAMP indica cuándo la instancia entró en el almacén.
 
-    Read from the event's own row instead of the clock so an unchanged
-    resource serialises to the same bytes as its ETag advertises.
+    Se lee de la propia fila del evento (no del reloj) para que un recurso sin cambios
+    se serialice a los mismos bytes que anuncia su ETag.
     """
     from .export_service import _utc_format
 
@@ -75,14 +74,13 @@ def _event_dtstamp(event: Event) -> str:
 
 
 def _event_sequence(event: Event) -> int:
-    """RFC 5545 3.8.1.9: revision counter of one VEVENT, never negative.
+    """RFC 5545 3.8.1.9: contador de revisión de un VEVENT, nunca negativo.
 
-    Counted in whole seconds from the event's own ``created_at`` to
-    ``updated_at`` — the same pair of columns that already produce DTSTAMP,
-    LAST-MODIFIED and the resource ETag — so SEQUENCE is a pure, reproducible
-    function of the row, cannot move without the event actually changing, and
-    is never below zero. A brand new event reads 0; every later write lands on
-    the elapsed time since it was created.
+    Se cuenta en segundos enteros desde ``created_at`` hasta ``updated_at`` del propio
+    evento —el mismo par de columnas que ya produce DTSTAMP, LAST-MODIFIED y el ETag—,
+    así que SEQUENCE es una función pura y reproducible de la fila, no cambia sin que
+    el evento cambie realmente y nunca baja de cero. Un evento nuevo vale 0; cada
+    escritura posterior cae en el tiempo transcurrido desde su creación.
     """
     stamp = event.updated_at or event.created_at
     origin = event.created_at
@@ -92,13 +90,13 @@ def _event_sequence(event: Event) -> int:
 
 
 def _ics_categories(value) -> str:
-    """RFC 5545 3.8.1.2: CATEGORIES carries a comma-delimited list of values.
+    """RFC 5545 3.8.1.2: CATEGORIES lleva una lista de valores delimitada por comas.
 
-    Every entry is DQUOTE-delimited, the interoperable form used by Apple
-    Calendar, Google and Thunderbird, so a category whose own text contains a
-    comma stays a single value instead of splitting the list in two. The
-    delimiter and the comma inside the entry are still escaped as TEXT
-    requires, because DQUOTE is not a SAFE-CHAR.
+    Cada entrada se delimita con DQUOTE, la forma interoperable usada por Apple
+    Calendar, Google y Thunderbird, para que una categoría cuyo texto contenga una
+    coma siga siendo un único valor en lugar de partir la lista. El delimitador y la
+    coma dentro de la entrada se escapan igualmente como exige TEXT, porque DQUOTE
+    no es un SAFE-CHAR.
     """
     from .export_service import _ics_text
 
@@ -106,12 +104,12 @@ def _ics_categories(value) -> str:
 
 
 def _event_url(event: Event) -> str | None:
-    """RFC 5545 3.8.4.6: URL takes a URI, and a URI is absolute.
+    """RFC 5545 3.8.4.6: URL recibe un URI, y un URI es absoluto.
 
-    Returns None when no public base URL is configured: the property is
-    optional, so dropping it is correct where emitting ``/events/<id>`` would
-    hand the client a relative reference that Apple Calendar and Thunderbird
-    discard or rewrite.
+    Devuelve None cuando no hay URL base pública configurada: la propiedad es
+    opcional, así que omitirla es correcto donde emitir ``/events/<id>`` entregaría
+    al cliente una referencia relativa que Apple Calendar y Thunderbird descartan o
+    reescriben.
     """
     base = (settings.PUBLIC_BASE_URL or "").strip().rstrip("/")
     if not base:
@@ -121,7 +119,7 @@ def _event_url(event: Event) -> str | None:
 
 @dataclass(frozen=True)
 class DavCalendar:
-    """A CalDAV collection exposed to one user."""
+    """Una colección CalDAV expuesta a un usuario."""
 
     name: str
     display_name: str
@@ -130,14 +128,14 @@ class DavCalendar:
 
 
 class DavService:
-    """CalDAV operations for exposing calendar collections and events."""
+    """Operaciones CalDAV para exponer colecciones de calendario y eventos."""
 
     def __init__(self, calendar_service: CalendarService | None = None):
         self.calendar_service = calendar_service or CalendarService()
         self.settings_service = AppSettingService()
 
     def list_calendars(self, db: Session, user: User) -> list[DavCalendar]:
-        """List all visible CalDAV collections for the user."""
+        """Lista todas las colecciones CalDAV visibles para el usuario."""
         if not self.settings_service.is_calendar_enabled(db):
             return []
 
@@ -170,14 +168,14 @@ class DavService:
         return calendars
 
     def calendar_by_name(self, db: Session, user: User, name: str) -> DavCalendar | None:
-        """Get a calendar by name."""
+        """Obtiene un calendario por nombre."""
         for calendar in self.list_calendars(db, user):
             if calendar.name == name:
                 return calendar
         return None
 
     def collection_festival_id(self, name: str) -> int | None:
-        """Extract festival id from collection name."""
+        """Extrae el id de festival del nombre de la colección."""
         if name == constants.AGENDA_COLLECTION:
             return None
         if name.startswith(constants.FESTIVAL_PREFIX):
@@ -190,13 +188,13 @@ class DavService:
     def events(
         self, db: Session, user: User, festival_id: int | None = None, limit: int = constants.DAV_MAX_EVENTS
     ) -> list[Event]:
-        """Get events for a collection."""
+        """Obtiene eventos de una colección."""
         festival_ids = [festival_id] if festival_id is not None else None
         query = self.calendar_service.visible_events_query(db, user, festival_ids)
         return query.order_by(Event.start_date, Event.sort_order, Event.id).limit(limit).all()
 
     def event(self, db: Session, user: User, event_id: int, festival_id: int | None = None) -> Event | None:
-        """Get a single event if visible."""
+        """Obtiene un único evento si es visible."""
         if not self.settings_service.is_calendar_enabled(db):
             return None
 
@@ -253,7 +251,7 @@ class DavService:
         return f"{constants.SYNC_TOKEN_PREFIX}{etag_clean}"
 
     def etag_from_sync_token(self, token: str | None) -> str | None:
-        """Extract etag from sync token."""
+        """Extrae el etag de un token de sincronización."""
         if not token:
             return None
         if not token.startswith(constants.SYNC_TOKEN_PREFIX):

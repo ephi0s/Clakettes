@@ -1,4 +1,4 @@
-"""Router for role delegations and role transitions."""
+"""Router de delegaciones de rol y transiciones de rol."""
 
 from fastapi import APIRouter, Query, Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -102,7 +102,7 @@ def get_user_active_delegations(
     db: Session = Depends(get_db),
     current_user: User | None = Depends(get_current_user_optional),
 ):
-    """Get active delegations for a user. Direction: 'received' or 'given'."""
+    """Obtiene delegaciones activas de un usuario. Dirección: 'received' o 'given'."""
     if current_user is not None and user_id != current_user.id and not is_admin(current_user):
         raise HTTPException(status_code=403, detail="Not enough permissions")
     if direction == "received":
@@ -156,7 +156,7 @@ def check_user_role_eligibility(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Check if a user can be assigned a role (dependencies + conflicts)."""
+    """Comprueba si se puede asignar un rol a un usuario (dependencias y conflictos)."""
     if user_id != current_user.id and not is_admin(current_user):
         raise HTTPException(status_code=403, detail="Not enough permissions")
     get_or_404(db, User, user_id, "User")

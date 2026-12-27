@@ -1,4 +1,4 @@
-"""LocationTag model — user-proposed tags for locations."""
+"""Modelo LocationTag — etiquetas propuestas por usuarios para localizaciones."""
 
 from sqlalchemy import Column, Integer, String, ForeignKey
 from sqlalchemy.orm import relationship
@@ -6,7 +6,7 @@ from app.models.base import BaseModel
 
 
 class LocationTag(BaseModel):
-    """A tag proposed by a user for a specific location."""
+    """Etiqueta propuesta por un usuario para una localización concreta."""
 
     __tablename__ = "location_tags"
 

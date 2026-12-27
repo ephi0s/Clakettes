@@ -1,4 +1,4 @@
-"""Post model — microblogging wall publications for user and festival profiles."""
+"""Modelo Post — publicaciones de muro (microblogging) en perfiles de usuario y festival."""
 
 from sqlalchemy import Boolean, Column, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import relationship
@@ -6,13 +6,13 @@ from app.models.base import BaseModel
 
 
 class Post(BaseModel):
-    """A wall publication (microblogging post) on a user or festival profile.
+    """Publicación de muro en un perfil de usuario o de festival.
 
-    Top-level posts target exactly one wall (``target_user_id`` xor
-    ``festival_id``). Replies reference ``parent_post_id`` and inherit the
-    parent scope. ``embed_url``/``embed_type`` hold recognized multimedia
-    embeds (youtube, vimeo, dailymotion, odysee, ivoox, podimo, generic).
-    Image/animation attachments are reserved for future use and stay disabled.
+    Las publicaciones de nivel superior apuntan a un solo muro (``target_user_id``
+    xor ``festival_id``). Las respuestas referencian ``parent_post_id`` y heredan
+    el ámbito del padre. ``embed_url``/``embed_type`` guardan incrustaciones
+    multimedia reconocidas (youtube, vimeo, dailymotion, odysee, ivoox, podimo,
+    generic). Los adjuntos de imagen/animación quedan reservados y desactivados.
     """
 
     __tablename__ = "posts"

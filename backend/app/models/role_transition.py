@@ -1,4 +1,4 @@
-"""RoleTransition — history of role changes (promotions, demotions, transfers, etc.)."""
+"""RoleTransition — historial de cambios de rol (ascensos, descensos, traslados, etc.)."""
 
 from sqlalchemy import Column, Integer, String, Text, ForeignKey, DateTime, func
 from sqlalchemy.orm import relationship
@@ -6,7 +6,7 @@ from app.models.base import BaseModel
 
 
 class RoleTransition(BaseModel):
-    """Tracks when a user's role changes: promotion, demotion, transfer, suspension, reactivation."""
+    """Registra cambios de rol de un usuario: ascenso, descenso, traslado, suspensión o reactivación."""
 
     __tablename__ = "role_transitions"
 
@@ -17,7 +17,7 @@ class RoleTransition(BaseModel):
     to_festival_id = Column(Integer, ForeignKey("festivals.id"), nullable=True)
     transition_type = Column(
         String(30), nullable=False
-    )  # promotion, demotion, transfer, suspension, reactivation, creation
+    )  # promotion, demotion, transfer, suspension, reactivation, creation (valores técnicos)
     changed_by = Column(Integer, ForeignKey("users.id"), nullable=False)
     reason = Column(Text, nullable=True)
     transitioned_at = Column(DateTime, default=func.now())

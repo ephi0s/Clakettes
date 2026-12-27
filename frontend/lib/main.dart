@@ -97,7 +97,7 @@ class _ClakettesAppState extends State<ClakettesApp> {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: _seedColor,
       brightness: Brightness.light,
-      surface: const Color(0xFFFDFBF9), // Warm off-white surface
+      surface: const Color(0xFFFDFBF9), // Superficie cálida blanco roto
     );
     return _baseTheme(colorScheme);
   }
@@ -107,7 +107,7 @@ class _ClakettesAppState extends State<ClakettesApp> {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: _seedColor,
       brightness: Brightness.dark,
-      surface: const Color(0xFF121212), // Standard Material dark surface
+      surface: const Color(0xFF121212), // Superficie oscura estándar de Material
     );
     return _baseTheme(colorScheme);
   }
@@ -124,7 +124,7 @@ class _ClakettesAppState extends State<ClakettesApp> {
       useMaterial3: true,
       colorScheme: colorScheme,
       visualDensity: VisualDensity.comfortable,
-      // Cupertino transitions on all platforms (iOS-style slide)
+      // Transiciones tipo Cupertino en todas las plataformas (deslizamiento estilo iOS)
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: CupertinoPageTransitionsBuilder(),
@@ -133,7 +133,7 @@ class _ClakettesAppState extends State<ClakettesApp> {
         },
       ),
 
-      // Card: flat, subtle border, comfortable margins
+      // Tarjeta: plana, borde sutil y márgenes cómodos
       cardTheme: CardThemeData(
         elevation: 0,
         shape: RoundedRectangleBorder(
@@ -145,7 +145,7 @@ class _ClakettesAppState extends State<ClakettesApp> {
         color: colorScheme.surface,
       ),
 
-      // AppBar: flat, scrolledUnderElevation for shadow when scrolling
+      // AppBar: plana, scrolledUnderElevation para sombra al hacer scroll
       appBarTheme: AppBarTheme(
         centerTitle: false,
         elevation: 0,
@@ -161,7 +161,7 @@ class _ClakettesAppState extends State<ClakettesApp> {
         ),
       ),
 
-      // NavigationBar (mobile): pill indicator, only selected label shown
+      // NavigationBar (móvil): indicador tipo píldora, solo se muestra la etiqueta seleccionada
       navigationBarTheme: NavigationBarThemeData(
         indicatorColor: colorScheme.primaryContainer,
         indicatorShape:
@@ -188,7 +188,7 @@ class _ClakettesAppState extends State<ClakettesApp> {
         }),
       ),
 
-      // NavigationRail (desktop): full labels, wider when extended
+      // NavigationRail (escritorio): etiquetas completas, más ancho al extenderse
       navigationRailTheme: NavigationRailThemeData(
         indicatorColor: colorScheme.primaryContainer,
         indicatorShape:
@@ -209,7 +209,7 @@ class _ClakettesAppState extends State<ClakettesApp> {
             const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       ),
 
-      // Input fields: filled, rounded, subtle borders
+      // Campos de entrada: rellenos, redondeados y con bordes sutiles
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: surfaceContainer,
@@ -268,7 +268,7 @@ class _ClakettesAppState extends State<ClakettesApp> {
         ),
       ),
 
-      // SnackBar: floating for better visibility (WCAG)
+      // SnackBar: flotante para mejor visibilidad (WCAG)
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),

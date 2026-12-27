@@ -1,4 +1,4 @@
-"""ValidationRule model — defines required fields and validation per role/festival."""
+"""Modelo ValidationRule — campos obligatorios y validación por rol/festival."""
 
 from sqlalchemy import Column, Integer, String, Text, Boolean, ForeignKey, JSON, Enum as SQLEnum, Table
 from sqlalchemy.orm import relationship
@@ -7,7 +7,7 @@ from app.enums import ValidationScope, FieldType
 
 
 class ValidationRule(BaseModel):
-    """Defines required/optional fields and validation for user profiles in a given scope."""
+    """Define campos obligatorios/opcionales y validación de perfiles en un ámbito dado."""
 
     __tablename__ = "validation_rules"
 
@@ -46,7 +46,7 @@ class ValidationRule(BaseModel):
 
 
 class ValidationRuleGroup(BaseModel):
-    """Groups validation rules for easier management."""
+    """Agrupa reglas de validación para facilitar su gestión."""
 
     __tablename__ = "validation_rule_groups"
 

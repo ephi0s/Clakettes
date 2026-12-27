@@ -1,8 +1,8 @@
-"""Payment provider abstraction (strategy pattern).
+"""Abstracción de proveedor de pago (patrón strategy).
 
-``PAYMENTS_PROVIDER`` selects the implementation: ``mock`` (default),
-``stripe`` or ``redsys``. Only ``mock`` works without extra configuration;
-the other two fail fast with a clear message until keys/SDK are provided.
+``PAYMENTS_PROVIDER`` selecciona la implementación: ``mock`` (por defecto),
+``stripe`` o ``redsys``. Solo ``mock`` funciona sin configuración extra;
+los otros dos fallan pronto con un mensaje claro hasta que se proporcionen claves/SDK.
 """
 
 import secrets
@@ -13,25 +13,25 @@ from app.models.payment import Payment
 
 
 class ProviderNotConfigured(Exception):
-    """Raised when a provider is selected but its credentials/SDK are missing."""
+    """Se lanza cuando se selecciona un proveedor pero faltan sus credenciales/SDK."""
 
 
 class PaymentConfirmationError(Exception):
-    """Raised when a provider cannot validate a confirmation response."""
+    """Se lanza cuando un proveedor no puede validar una respuesta de confirmación."""
 
 
 class PaymentProvider(ABC):
-    """Checkout + confirmation contract every gateway must implement."""
+    """Contrato de checkout + confirmación que debe implementar cada pasarela."""
 
     name: str = ""
 
     @abstractmethod
     def create_checkout(self, amount: float, currency: str) -> tuple[str, str]:
-        """Create a checkout and return ``(provider_ref, checkout_url)``."""
+        """Crea un checkout y devuelve ``(provider_ref, checkout_url)``."""
 
     @abstractmethod
     def confirm(self, payment: Payment, response: dict | None = None) -> str:
-        """Return the canonical status: ``paid``, ``failed`` or ``pending``."""
+        """Devuelve el estado canónico: ``paid``, ``failed`` o ``pending``."""
 
 
 class MockPaymentProvider(PaymentProvider):
@@ -50,11 +50,11 @@ class MockPaymentProvider(PaymentProvider):
 
 
 class StripePaymentProvider(PaymentProvider):
-    """Stripe Checkout stub (https://docs.stripe.com/checkout).
+    """Stub de Stripe Checkout (https://docs.stripe.com/checkout).
 
-    Requires ``pip install stripe`` plus ``STRIPE_SECRET_KEY`` (and
-    ``STRIPE_WEBHOOK_SECRET`` to verify ``/payments/webhook/stripe``).
-    Until then every operation raises :class:`ProviderNotConfigured`.
+    Requiere ``pip install stripe`` más ``STRIPE_SECRET_KEY`` (y
+    ``STRIPE_WEBHOOK_SECRET`` para verificar ``/payments/webhook/stripe``).
+    Hasta entonces cada operación lanza :class:`ProviderNotConfigured`.
     """
 
     name = "stripe"
@@ -95,7 +95,7 @@ class StripePaymentProvider(PaymentProvider):
         return "paid" if session.payment_status == "paid" else "pending"
 
     def verify_webhook(self, payload: bytes, signature: str) -> dict | None:
-        """Return the Stripe event if ``signature`` is valid, else None."""
+        """Devuelve el evento de Stripe si ``signature`` es válida; en caso contrario, None."""
         stripe = self._client()
         if not settings.STRIPE_WEBHOOK_SECRET:
             raise ProviderNotConfigured("STRIPE_WEBHOOK_SECRET is not set")
@@ -107,9 +107,9 @@ class StripePaymentProvider(PaymentProvider):
 
 
 class RedsysPaymentProvider(PaymentProvider):
-    """Redsys redirect stub (HMAC_SHA256_V1, no SDK needed).
+    """Stub de redirección Redsys (HMAC_SHA256_V1, sin SDK).
 
-    Requires ``REDSYS_MERCHANT_CODE`` + ``REDSYS_SECRET_KEY`` (base64 del banco).
+    Requiere ``REDSYS_MERCHANT_CODE`` + ``REDSYS_SECRET_KEY`` (base64 del banco).
     La firma sigue el protocolo del banco; validar contra el sandbox
     (sis-t.redsys.es) antes de producción.
     """
@@ -155,10 +155,10 @@ class RedsysPaymentProvider(PaymentProvider):
         return base64.b64encode(json.dumps(params).encode()).decode()
 
     def create_checkout(self, amount: float, currency: str, pay_methods: str = "C") -> tuple[str, str]:
-        """Build a signed Redsys redirect URL.
+        """Construye una URL de redirección Redsys firmada.
 
-        ``pay_methods`` selects the rail: ``"C"`` card (default), ``"z"`` Bizum
-        (must be enabled on the merchant account — no separate integration).
+        ``pay_methods`` selecciona el medio: ``"C"`` tarjeta (por defecto), ``"z"`` Bizum
+        (debe estar habilitado en la cuenta de comercio; no requiere integración aparte).
         """
         import time
         from urllib.parse import quote
@@ -201,7 +201,7 @@ class RedsysPaymentProvider(PaymentProvider):
         return "paid" if self.is_paid(payload) else "pending"
 
     def verify_response(self, params_b64: str, signature_b64: str, signature_version: str) -> dict | None:
-        """Validate a Redsys notification; return payload dict, or None if invalid."""
+        """Valida una notificación de Redsys; devuelve el payload (dict) o None si no es válida."""
         import base64
         import json
 
@@ -222,7 +222,7 @@ class RedsysPaymentProvider(PaymentProvider):
 
     @staticmethod
     def is_paid(payload: dict) -> bool:
-        """Ds_Response 0000-0099 means authorized."""
+        """Ds_Response 0000-0099 significa autorizado."""
         try:
             return 0 <= int(str(payload.get("Ds_Response", ""))) <= 99
         except (TypeError, ValueError):
@@ -237,7 +237,7 @@ _PROVIDERS: dict[str, type[PaymentProvider]] = {
 
 
 def get_provider(name: str | None = None) -> PaymentProvider:
-    """Instantiate the configured provider; ValueError on unknown name."""
+    """Instancia el proveedor configurado; ValueError si el nombre es desconocido."""
     selected = (name or settings.PAYMENTS_PROVIDER or "mock").lower()
     if selected == "mock" and settings.is_production:
         raise ProviderNotConfigured("Mock payments are not allowed in production")

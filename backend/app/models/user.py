@@ -1,4 +1,4 @@
-"""User model — platform user profile with authentication and geolocation."""
+"""Modelo User — perfil de usuario de la plataforma con autenticación y geolocalización."""
 
 from sqlalchemy import Column, String, Text, Float, Boolean, DateTime, JSON
 from sqlalchemy.orm import relationship
@@ -6,17 +6,17 @@ from app.models.base import BaseModel
 
 
 class User(BaseModel):
-    """A platform user with login credentials, profile info, and visibility settings.
+    """Usuario de la plataforma con credenciales, perfil y ajustes de visibilidad.
 
-    Relationships:
-        shortfilms: Short films uploaded by this user.
-        festivals: Festivals the user participates in (many-to-many).
-        user_roles: Role assignments (global and festival-scoped).
-        user_participant_tags: Participant tag assignments (global and festival-scoped).
-        assigned_roles: Roles this user has assigned to others.
-        approved_roles: Roles this user has approved.
-        assigned_participant_tags: Tags this user has assigned to others.
-        aliases: Alternative display names per context.
+    Relaciones:
+        shortfilms: Cortometrajes subidos por este usuario.
+        festivals: Festivales en los que participa (many-to-many).
+        user_roles: Asignaciones de rol (globales y de festival).
+        user_participant_tags: Asignaciones de etiqueta de participante (globales y de festival).
+        assigned_roles: Roles que este usuario ha asignado a otros.
+        approved_roles: Roles que este usuario ha aprobado.
+        assigned_participant_tags: Etiquetas que este usuario ha asignado a otros.
+        aliases: Nombres alternativos por contexto.
     """
 
     __tablename__ = "users"
@@ -28,7 +28,7 @@ class User(BaseModel):
     email = Column(String(200), unique=True, nullable=False)
     password_hash = Column(String(255), nullable=False)
     full_name = Column(String(200), nullable=True, index=True)
-    role = Column(String(50), nullable=True)  # Legacy field, kept for backwards compatibility
+    role = Column(String(50), nullable=True)  # Campo legado, mantenido por compatibilidad
     bio = Column(Text, nullable=True)
     avatar_url = Column(String(500), nullable=True)
     banner_url = Column(String(500), nullable=True)
@@ -47,9 +47,9 @@ class User(BaseModel):
     privacy_policy_version = Column(String(20), nullable=True)
     privacy_accepted_at = Column(DateTime, nullable=True)
 
-    # SHA-256 of the CalDAV access token. NULL means no token has been issued.
-    # The plaintext is shown once at generation time and never stored, so a
-    # database leak cannot be replayed as a calendar credential.
+    # Hash SHA-256 del token CalDAV (NULL si no se emitió).
+    # El valor en claro se muestra una sola vez al generarlo; no se almacena,
+    # así una fuga de BD no permite reutilizar la credencial.
     dav_token_hash = Column(String(64), nullable=True, unique=True, index=True)
     # RGPD art. 32 — los tokens DAV caducan (ver DAV_TOKEN_EXPIRE_DAYS).
     dav_token_expires_at = Column(DateTime, nullable=True)

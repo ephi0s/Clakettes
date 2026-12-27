@@ -31,7 +31,7 @@ def _manages_festival(db: Session, user: User, festival_id: int) -> bool:
 
 
 def _require_payment_access(db: Session, current_user: User, obj) -> None:
-    """Owner (via registration), festival admin or global admin only."""
+    """Solo el propietario (vía inscripción), admin del festival o admin global."""
     from app.models.event import Event
     from app.models.registration import FestivalRegistration
 
@@ -139,7 +139,7 @@ def refund_payment(payment_id: int, db: Session = Depends(get_db), current_user:
 
 @router.post("/payments/webhook/mock", response_model=PaymentResponse)
 def mock_webhook(body: dict, request: Request, db: Session = Depends(get_db)):
-    """Simulated provider callback — requires the shared webhook secret."""
+    """Callback simulado del proveedor: requiere el secreto compartido del webhook."""
     from app.config import settings
 
     expected = settings.MOCK_WEBHOOK_SECRET

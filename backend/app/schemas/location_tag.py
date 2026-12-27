@@ -1,4 +1,4 @@
-"""Schemas for LocationTag — user-proposed tags for locations."""
+"""Esquemas de LocationTag — etiquetas propuestas por usuarios para localizaciones."""
 
 from pydantic import BaseModel, ConfigDict
 from datetime import datetime

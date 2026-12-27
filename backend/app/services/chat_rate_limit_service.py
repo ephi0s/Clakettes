@@ -1,4 +1,7 @@
-"""Sliding-window chat rate limiting scoped to node and user, backed by the shared SQLite limiter."""
+"""Limitación de tasa de chat por ventana deslizante, acotada a nodo y usuario.
+
+Usa el limitador SQLite compartido como respaldo.
+"""
 
 import json
 import math

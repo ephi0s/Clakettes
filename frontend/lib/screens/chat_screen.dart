@@ -79,7 +79,7 @@ class _ChatScreenState extends State<ChatScreen> {
   final ChatService _chatService = ChatService(api: ApiService(), auth: AuthService());
   final ImagePicker _imagePicker = ImagePicker();
 
-  // E2EE state
+  // Estado E2EE
   final Map<int, Uint8List> _sharedKeys = {};
   Uint8List? _senderKey;
   bool _e2eeEnabled = false;
@@ -107,7 +107,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   // ---------------------------------------------------------------------------
-  // Initialisation
+  // Inicialización
   // ---------------------------------------------------------------------------
 
   /// Inicializa el servicio de chat y se suscribe a los streams de mensajes entrantes.
@@ -246,7 +246,7 @@ class _ChatScreenState extends State<ChatScreen> {
   bool get _isChannelChat => widget.channel != null;
 
   // ---------------------------------------------------------------------------
-  // Message processing pipeline (compression → E2EE → send)
+  // Pipeline de procesamiento de mensajes (compresión → E2EE → envío)
   // ---------------------------------------------------------------------------
 
   Uint8List? _e2eeKey(int targetId) {
@@ -288,7 +288,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   // ---------------------------------------------------------------------------
-  // Incoming messages
+  // Mensajes entrantes
   // ---------------------------------------------------------------------------
 
   /// Gestiona un mensaje entrante en directo, desempaquetando el contenido y
@@ -364,13 +364,13 @@ class _ChatScreenState extends State<ChatScreen> {
         channelId: widget.channel?.id,
         receiverId: _isChannelChat ? null : widget.currentUser?.id,
       );
-      // Process sender key messages, skip from display
+      // Procesar mensajes de clave de emisor y omitirlos de la vista
       for (final m in items) {
         if (m.messageType == 'e2ee_key' && ChatCrypto.isSenderKeyMessage(m.content) && _isChannelChat) {
           await _handleSenderKeyMessage(m);
         }
       }
-      // Unpack messages (secuencial: cada descifrado puede usar un isolate)
+      // Desempaquetar mensajes (secuencial: cada descifrado puede usar un isolate)
       final unpacked = <Message>[];
       for (final m in items.where((m) => m.messageType != 'e2ee_key')) {
         final unpackedContent = await _unpackContent(m.content, m.senderId);
@@ -439,7 +439,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   // ---------------------------------------------------------------------------
-  // Sending
+  // Envío
   // ---------------------------------------------------------------------------
 
   Future<void> _sendText() async {
@@ -737,7 +737,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   // ---------------------------------------------------------------------------
-  // Build
+  // Construcción de la UI
   // ---------------------------------------------------------------------------
 
   @override

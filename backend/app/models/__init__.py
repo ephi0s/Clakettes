@@ -1,4 +1,4 @@
-"""Convenience imports for all SQLAlchemy models."""
+"""Importaciones de conveniencia para todos los modelos SQLAlchemy."""
 
 from app.models.base import BaseModel
 from app.models.festival import Festival

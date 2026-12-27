@@ -1,4 +1,4 @@
-"""Registration service — business logic for registration forms, links, and festival registrations."""
+"""Servicio de inscripciones: lógica de negocio de formularios, enlaces e inscripciones a festivales."""
 
 import uuid
 
@@ -32,7 +32,7 @@ class RegistrationFormLinkService(
         return db_obj
 
     def regenerate(self, db: Session, link: RegistrationFormLink) -> RegistrationFormLink:
-        """Issue a fresh token for *link* and reset its usage counters."""
+        """Emite un token nuevo para *link* y reinicia sus contadores de uso."""
         link.token = uuid.uuid4().hex
         link.use_count = 0
         link.is_active = True
@@ -41,7 +41,7 @@ class RegistrationFormLinkService(
         return link
 
     def consume_link(self, db: Session, token: str) -> RegistrationFormLink | None:
-        """Mark a link as used (for unique links)."""
+        """Marca un enlace como usado (para enlaces únicos)."""
         link = (
             db.query(RegistrationFormLink)
             .filter(

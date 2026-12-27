@@ -1,10 +1,11 @@
-"""Router for profile badges (insignias).
+"""Router de insignias de perfil.
 
-Badge definitions are created by the platform admin team with an uploaded
-artwork image (SVG preferred). Platform badges are granted by central admins;
-festival merit badges (veteran, popular, role, special prize) are granted by
-the festival's management. Everything is gated behind the ``badges.enabled``
-setting, which is off by default — central admins always bypass the gate.
+Las definiciones de insignia las crea el equipo de administración de la
+plataforma con una imagen subida (se prefiere SVG). Las insignias de plataforma
+las concede la administración central; las insignias de mérito de festival
+(veterano, popular, rol, premio especial) las concede la organización del
+festival. Todo queda detrás del ajuste ``badges.enabled``, desactivado por
+defecto; la administración central siempre omite esa puerta.
 """
 
 from pathlib import Path

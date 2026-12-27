@@ -6,8 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Entrada almacenada en una caja de caché con firma HMAC de integridad.
 class _CacheEntry {
-  final String data; // JSON-encoded payload
-  final String signature; // HMAC-SHA256 of data
+  final String data; // Carga útil codificada en JSON
+  final String signature; // HMAC-SHA256 de data
   final int timestamp;
   final String? nodeOrigin;
 
@@ -55,7 +55,7 @@ class OfflineCacheService {
 
   static const String _secretKey = 'cache_hmac_secret';
 
-  // Box names for cached API responses
+  // Nombres de las cajas para respuestas de API cacheadas
   static const String _cacheBoxName = 'offline_cache';
   static const String _metaBoxName = 'cache_meta';
 
@@ -64,7 +64,7 @@ class OfflineCacheService {
   late String _hmacSecret;
 
   // ---------------------------------------------------------------------------
-  // Initialisation
+  // Inicialización
   // ---------------------------------------------------------------------------
 
   /// Inicializa el servicio: abre las cajas de Hive y carga o genera el secreto HMAC.
@@ -91,7 +91,7 @@ class OfflineCacheService {
   }
 
   // ---------------------------------------------------------------------------
-  // HMAC signing / verification
+  // Firma / verificación HMAC
   // ---------------------------------------------------------------------------
 
   String _sign(String data) {
@@ -103,7 +103,7 @@ class OfflineCacheService {
 
   bool _verify(String payload, String signature) {
     final expected = _sign(payload);
-    // Constant-time comparison to prevent timing attacks.
+    // Comparación en tiempo constante para evitar ataques de temporización.
     if (expected.length != signature.length) return false;
     int result = 0;
     for (int i = 0; i < expected.length; i++) {
@@ -118,7 +118,7 @@ class OfflineCacheService {
   }
 
   // ---------------------------------------------------------------------------
-  // Schema / integrity validation
+  // Validación de esquema / integridad
   // ---------------------------------------------------------------------------
 
   /// Valida que [json] cumpla el esquema esperado para [entityType].
@@ -160,7 +160,7 @@ class OfflineCacheService {
   }
 
   // ---------------------------------------------------------------------------
-  // Public API
+  // API pública
   // ---------------------------------------------------------------------------
 
   /// Cachea una respuesta de la API para [entityType].
@@ -191,7 +191,7 @@ class OfflineCacheService {
 
     final entry = _CacheEntry.fromJson(Map<String, dynamic>.from(raw));
 
-    // Integrity check: HMAC must match.
+    // Comprobación de integridad: el HMAC debe coincidir.
     if (!_verifyEntry(entry)) {
       _cacheBox.delete(entityType);
       return null;
@@ -199,7 +199,7 @@ class OfflineCacheService {
 
     final decoded = json.decode(entry.data);
 
-    // Schema validation for single entities.
+    // Validación de esquema para entidades individuales.
     if (decoded is Map<String, dynamic>) {
       final error = _validateEntitySchema(entityType, decoded);
       if (error != null) {
@@ -208,7 +208,7 @@ class OfflineCacheService {
       }
     }
 
-    // Schema validation for lists.
+    // Validación de esquema para listas.
     if (decoded is List) {
       for (final item in decoded) {
         if (item is Map<String, dynamic>) {

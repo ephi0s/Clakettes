@@ -67,7 +67,7 @@ class UserService(BaseService[User, UserCreate, UserUpdate]):
         return data
 
     def to_authenticated_public_response(self, user: User) -> dict:
-        """Public-safe dict for authenticated non-admin viewers — email never included."""
+        """Dict público seguro para espectadores autenticados no admin; el email nunca se incluye."""
         data = {
             "id": user.id,
             "username": user.username,

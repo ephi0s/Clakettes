@@ -1,4 +1,4 @@
-"""Service for linking locations to festivals."""
+"""Servicio para vincular ubicaciones a festivales."""
 
 from sqlalchemy.orm import Session
 from app.services.base_service import BaseService

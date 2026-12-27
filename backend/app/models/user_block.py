@@ -1,4 +1,4 @@
-"""UserBlock model — tracks users blocked by a user (RGPD / safety)."""
+"""Modelo UserBlock — bloqueos entre usuarios (RGPD / seguridad)."""
 
 from sqlalchemy import Column, Integer, Text, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import relationship

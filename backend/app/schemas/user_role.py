@@ -109,7 +109,7 @@ class UserParticipantTagsPage(PageBase):
     items: list[UserParticipantTagResponse]
 
 
-# Forward references
+# Referencias adelantadas
 from .role import RoleResponse  # noqa: E402
 from .festival import FestivalResponse  # noqa: E402
 from .participant_tag import ParticipantTagResponse  # noqa: E402

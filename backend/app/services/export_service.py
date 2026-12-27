@@ -1,8 +1,7 @@
-"""Export services — form responses (CSV), registrations (CSV/PDF), attendees (CSV), events (ICS/PDF).
+"""Servicios de exportación: respuestas (CSV), inscripciones (CSV/PDF), asistentes (CSV), eventos (ICS/PDF).
 
-CSV/ICS son stdlib puro (rápidos, sin dependencias). PDF usa reportlab con
-import perezoso dentro de _build_pdf para no pagar ~200 ms de import ni
-memoria en arranques/peticiones que solo exportan CSV/ICS.
+CSV/ICS son stdlib puro. PDF usa reportlab con import perezoso dentro de
+_build_pdf para no pagar el coste en arranques/peticiones que solo exportan CSV/ICS.
 """
 
 import csv
@@ -23,7 +22,7 @@ from app.enums import FormFieldType
 
 
 def _to_csv(headers: list[str], rows: list[list]) -> StringIO:
-    """Build a UTF-8 BOM CSV buffer from headers and rows."""
+    """Construye un buffer CSV con BOM UTF-8 a partir de cabeceras y filas."""
     csv_buffer = StringIO()
     csv_buffer.write("\ufeff")
     writer = csv.writer(csv_buffer)
@@ -35,14 +34,14 @@ def _to_csv(headers: list[str], rows: list[list]) -> StringIO:
 
 
 def _utc_format(dt: datetime) -> str:
-    """Format a datetime as an ICS UTC timestamp (YYYYMMDDTHHMMSSZ)."""
+    """Formatea un datetime como marca de tiempo UTC ICS (YYYYMMDDTHHMMSSZ)."""
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
     return dt.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
 
 def _ics_text(value) -> str:
-    """Escape ICS text value (backslash, semicolon, comma, newline)."""
+    """Escapa un valor de texto ICS (barra invertida, punto y coma, coma, salto de línea)."""
     return (
         str(value).replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\r", "").replace("\n", "\\n")
     )
@@ -52,13 +51,12 @@ ICS_MAX_LINE_OCTETS = 75
 
 
 def ics_fold(line: str) -> list[str]:
-    """Split one content line into folded lines of at most 75 octets each.
+    """Divide una línea de contenido en líneas plegadas de 75 octetos como máximo.
 
-    Folding counts octets, not characters, and never cuts inside a UTF-8
-    multi-byte sequence: a cut that would land on a continuation byte moves back
-    to the preceding character boundary. Every continuation carries a single
-    leading space, so the leading space is budgeted out of the 75 octets it
-    still leaves for content.
+    El plegado cuenta octetos, no caracteres, y nunca corta dentro de una secuencia
+    multibyte UTF-8: un corte que caiga en un byte de continuación retrocede hasta el
+    límite de carácter anterior. Cada continuación lleva un espacio inicial, así que
+    ese espacio se descuenta de los 75 octetos disponibles para contenido.
     """
     data = line.encode("utf-8")
     if len(data) <= ICS_MAX_LINE_OCTETS:
@@ -76,7 +74,7 @@ def ics_fold(line: str) -> list[str]:
 
 
 def ics_calendar_body(lines: list[str]) -> str:
-    """Join content lines into an iCalendar stream: folded, CRLF terminated."""
+    """Une líneas de contenido en un flujo iCalendar: plegadas y terminadas en CRLF."""
     physical: list[str] = []
     for line in lines:
         chunks = ics_fold(line)
@@ -86,7 +84,7 @@ def ics_calendar_body(lines: list[str]) -> str:
 
 
 def _pdf_text(value) -> str:
-    """Convert a value to Latin-1 text so reportlab standard fonts never fail."""
+    """Convierte un valor a texto Latin-1 para que las fuentes estándar de reportlab no fallen."""
     if value is None:
         return ""
     return str(value).encode("latin-1", errors="replace").decode("latin-1")
@@ -193,7 +191,7 @@ def load_event_for_attendee_export(db, event_id: int):
 
 
 def export_registrations_csv(festival) -> StringIO:
-    """CSV of FestivalRegistration rows for a festival."""
+    """CSV de filas FestivalRegistration de un festival."""
     headers = ["id", "username", "full_name", "email", "status", "created_at", "notes"]
     rows = []
     for reg in festival.registrations:
@@ -214,7 +212,7 @@ def export_registrations_csv(festival) -> StringIO:
 
 
 def export_attendees_csv(event) -> StringIO:
-    """CSV of EventAttendee rows for an event."""
+    """CSV de filas EventAttendee de un evento."""
     headers = ["id", "user", "guest_name", "email", "ticket_type", "status", "checked_in_at"]
     rows = []
     for att in event.attendees:
@@ -235,7 +233,7 @@ def export_attendees_csv(event) -> StringIO:
 
 
 def export_events_ics(festival) -> str:
-    """ICS calendar string with one VEVENT per Event of the festival."""
+    """Cadena de calendario ICS con un VEVENT por cada Event del festival."""
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
@@ -269,7 +267,7 @@ def export_events_ics(festival) -> str:
 
 
 def export_registrations_pdf(festival) -> bytes:
-    """PDF report with a table of FestivalRegistration rows for a festival."""
+    """Informe PDF con una tabla de filas FestivalRegistration de un festival."""
     headers = ["id", "username", "full_name", "email", "status", "created_at", "notes"]
     rows = []
     for reg in festival.registrations:
@@ -290,7 +288,7 @@ def export_registrations_pdf(festival) -> bytes:
 
 
 def export_events_pdf(festival) -> bytes:
-    """PDF report listing the Events of a festival."""
+    """Informe PDF con el listado de Events de un festival."""
     headers = ["title", "start_date", "end_date", "location", "event_type"]
     rows = []
     for event in festival.events:
@@ -307,7 +305,7 @@ def export_events_pdf(festival) -> bytes:
 
 
 def _build_pdf(title: str, subtitle: str, headers: list[str], rows: list[list]) -> bytes:
-    """Render a titled table report to PDF bytes."""
+    """Renderiza un informe tabular con título a bytes PDF."""
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4, landscape
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet

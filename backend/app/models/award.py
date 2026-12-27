@@ -1,4 +1,4 @@
-"""Award model — tracks prizes and awards won by users/films in festivals."""
+"""Modelo Award — premios otorgados a usuarios o películas en festivales."""
 
 import json
 
@@ -8,15 +8,15 @@ from app.models.base import BaseModel
 
 
 class Award(BaseModel):
-    """An award or prize given in a festival to a film or person.
+    """Premio otorgado en un festival a una película o a una persona.
 
-    Awards can be:
-    - Film awards: Best Short Film, Best Director, Best Actor, etc.
-    - Person awards: Honorary mention, special jury prize, etc.
-    - Tracked per festival and optionally per event.
+    Puede ser:
+    - Premio a película: mejor cortometraje, mejor dirección, mejor interpretación, etc.
+    - Premio a persona: mención honorífica, premio especial del jurado, etc.
+    - Se registra por festival y, opcionalmente, por evento.
 
-    Visibility can be controlled by the recipient (for person awards)
-    and by the festival (for official records).
+    La visibilidad la controla la persona premiada (en premios personales)
+    y el festival (en el registro oficial).
     """
 
     __tablename__ = "awards"

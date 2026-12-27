@@ -47,7 +47,7 @@ class RoleResponse(RoleBase):
 
 
 class RoleHierarchyResponse(BaseModel):
-    """Role with full hierarchy tree."""
+    """Rol con el árbol jerárquico completo."""
 
     role: RoleResponse
     children: list["RoleHierarchyResponse"] = []
@@ -88,7 +88,7 @@ class RolesPage(PageBase):
     items: list[RoleResponse]
 
 
-# Forward references
+# Referencias adelantadas
 from .role_group import RoleGroupResponse  # noqa: E402
 
 RoleResponse.model_rebuild()

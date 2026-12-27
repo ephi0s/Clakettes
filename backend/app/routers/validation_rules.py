@@ -1,4 +1,4 @@
-"""Router for validation rules and validation rule groups."""
+"""Router de reglas de validación y grupos de reglas de validación."""
 
 from fastapi import APIRouter, Query, Depends, HTTPException
 from sqlalchemy.orm import Session

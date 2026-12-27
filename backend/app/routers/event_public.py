@@ -1,4 +1,4 @@
-"""Router for event/gala management — tickets, seats, reservations, attendees."""
+"""Router de gestión de eventos/galas: entradas, asientos, reservas y asistentes."""
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session

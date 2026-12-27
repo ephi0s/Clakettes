@@ -1,4 +1,4 @@
-"""Registration service — business logic for registration forms, links, and festival registrations."""
+"""Servicio de inscripciones: lógica de negocio de formularios, enlaces e inscripciones a festivales."""
 
 from sqlalchemy.orm import Session
 from sqlalchemy import or_
@@ -69,7 +69,7 @@ class RegistrationFormService(BaseService[RegistrationForm, RegistrationFormCrea
         return db_obj
 
     def get_public_by_token(self, db: Session, token: str) -> RegistrationForm | None:
-        """Get a registration form via a valid public/unique link token."""
+        """Obtiene un formulario de inscripción mediante un token de enlace público/único válido."""
         link = (
             db.query(RegistrationFormLink)
             .filter(

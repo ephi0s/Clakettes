@@ -1,7 +1,7 @@
-"""Event service facade.
+"""Fachada del servicio de eventos.
 
-The implementation lives in ``app.services.event`` split by aggregate; this
-module keeps the historical import path working.
+La implementación vive en ``app.services.event`` dividida por agregado; este
+módulo mantiene funcionando la ruta de importación histórica.
 """
 
 from app.services.event import (

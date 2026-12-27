@@ -1,7 +1,7 @@
-"""Registration service facade.
+"""Fachada del servicio de inscripciones.
 
-The implementation lives in ``app.services.registration`` split by aggregate;
-this module keeps the historical import path working.
+La implementación vive en ``app.services.registration`` dividida por agregado;
+este módulo mantiene funcionando la ruta de importación histórica.
 """
 
 from app.services.registration import (

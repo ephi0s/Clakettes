@@ -1,4 +1,4 @@
-"""Service for user follows (social graph)."""
+"""Servicio de seguimiento entre usuarios (grafo social)."""
 
 from sqlalchemy.orm import Session
 

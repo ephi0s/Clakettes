@@ -1,4 +1,4 @@
-"""Conformance checks for third-party Clakettes federation nodes."""
+"""Comprobaciones de conformidad para nodos de federación Clakettes de terceros."""
 
 from __future__ import annotations
 

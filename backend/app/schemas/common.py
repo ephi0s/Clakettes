@@ -1,4 +1,4 @@
-"""Shared pagination base schema and media URL type."""
+"""Esquema base compartido de paginación y tipo de URL de medios."""
 
 from typing import Annotated
 

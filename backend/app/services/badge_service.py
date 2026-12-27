@@ -78,13 +78,13 @@ def _has_granular_role(db: Session, user_id: int, role: str, festival_id: int | 
 
 
 def check_eligibility(db: Session, badge: Badge, user_id: int) -> tuple[bool, str]:
-    """Evaluate a badge's JSON conditions for a user.
+    """Evalúa las condiciones JSON de una insignia para un usuario.
 
-    Supported descriptors: ``{"type": "manual"}`` (always eligible, granted at
-    someone's discretion), ``{"type": "veteran", "min_festivals": N}``,
+    Descriptores soportados: ``{"type": "manual"}`` (siempre elegible, se concede a
+    discreción), ``{"type": "veteran", "min_festivals": N}``,
     ``{"type": "role", "role": "<name>", "festival_id": <optional>}``,
-    ``{"type": "award", "festival_id": <optional>}``. Unknown types are not
-    auto-approved and require an admin override.
+    ``{"type": "award", "festival_id": <optional>}``. Los tipos desconocidos no se
+    aprueban automáticamente y requieren intervención de un admin.
     """
     conditions = badge.conditions or {"type": "manual"}
     ctype = conditions.get("type", "manual")

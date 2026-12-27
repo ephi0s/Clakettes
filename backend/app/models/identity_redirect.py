@@ -1,4 +1,4 @@
-"""Identity redirect for users migrated between federated nodes."""
+"""Redirección de identidad para usuarios migrados entre nodos federados."""
 
 from sqlalchemy import Column, DateTime, String
 from datetime import datetime, timezone

@@ -1,4 +1,4 @@
-"""Shared queries for time-aware role assignments (UserRole + Role)."""
+"""Consultas compartidas para asignaciones de rol con vigencia temporal (UserRole + Role)."""
 
 from datetime import datetime, timezone
 

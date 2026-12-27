@@ -1,4 +1,4 @@
-"""UserRole model — links users to roles with festival scope and approval workflow."""
+"""Modelo UserRole — vincula usuarios con roles, ámbito de festival y flujo de aprobación."""
 
 from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Boolean, Enum as SQLEnum, Text
 from sqlalchemy.orm import relationship
@@ -7,16 +7,16 @@ from app.enums import UserRoleStatus, UserRoleVisibility, TagVerificationStatus
 
 
 class UserRole(BaseModel):
-    """Assignment of a role to a user, optionally scoped to a festival.
+    """Asignación de un rol a un usuario, opcionalmente acotada a un festival.
 
-    Supports:
-    - Global roles (no festival_id): admin, producer, distributor, organism, sponsor
-    - Festival-scoped roles: organizer, jury, programmer, technician, volunteer, etc.
-    - Full workflow: proposed → invited → under_review → approved → active/expired
-    - Time-limited assignments with expiry
-    - Primary holder designation for shared roles
-    - Per-role visibility control
-    - Assignment tracking (who assigned, when, why)
+    Soporta:
+    - Roles globales (sin festival_id): admin, producer, distributor, organism, sponsor.
+    - Roles de festival: organizer, jury, programmer, technician, volunteer, etc.
+    - Flujo completo: proposed → invited → under_review → approved → active/expired.
+    - Asignaciones con caducidad.
+    - Titular principal en roles compartidos.
+    - Control de visibilidad por rol.
+    - Trazabilidad de asignación (quién, cuándo y por qué).
     """
 
     __tablename__ = "user_roles"
@@ -34,17 +34,17 @@ class UserRole(BaseModel):
         default=UserRoleVisibility.PUBLIC,
         nullable=False,
     )
-    is_primary = Column(Boolean, default=False)  # Primary holder among multiple
-    is_hidden = Column(Boolean, default=False)  # Legacy hidden flag (kept for compatibility)
+    is_primary = Column(Boolean, default=False)  # Titular principal entre varios
+    is_hidden = Column(Boolean, default=False)  # Flag legado de ocultación (se mantiene por compatibilidad)
     assigned_by = Column(Integer, ForeignKey("users.id"), nullable=True)
     approved_by = Column(Integer, ForeignKey("users.id"), nullable=True)
     approved_at = Column(DateTime, nullable=True)
-    start_date = Column(DateTime, nullable=True)  # When the role becomes effective
-    expires_at = Column(DateTime, nullable=True)  # Time-limited roles
-    invitation_note = Column(Text, nullable=True)  # Reason for invitation/assignment
+    start_date = Column(DateTime, nullable=True)  # Cuándo entra en vigor el rol
+    expires_at = Column(DateTime, nullable=True)  # Roles con límite temporal
+    invitation_note = Column(Text, nullable=True)  # Motivo de la invitación/asignación
     notes = Column(Text, nullable=True)
 
-    # Relationships
+    # Relaciones
     user = relationship("User", foreign_keys=[user_id], back_populates="user_roles")
     role = relationship("Role", back_populates="user_roles")
     festival = relationship("Festival", back_populates="user_roles")
@@ -57,10 +57,10 @@ class UserRole(BaseModel):
 
 
 class UserParticipantTag(BaseModel):
-    """Assignment of a participant tag to a user, optionally scoped to a festival.
+    """Asignación de una etiqueta de participante a un usuario, opcionalmente por festival.
 
-    A user (participant) can have multiple tags (director, actor, sound, etc.)
-    Tags can be global (platform-wide) or festival-specific.
+    Una persona puede tener varias etiquetas (dirección, interpretación, sonido, etc.).
+    Las etiquetas pueden ser globales (plataforma) o específicas de festival.
     """
 
     __tablename__ = "user_participant_tags"
@@ -80,7 +80,7 @@ class UserParticipantTag(BaseModel):
     verified_by = Column(Integer, ForeignKey("users.id"), nullable=True)
     verified_at = Column(DateTime, nullable=True)
 
-    # Relationships
+    # Relaciones
     user = relationship("User", foreign_keys=[user_id], back_populates="user_participant_tags")
     tag = relationship("ParticipantTag", back_populates="user_tags")
     festival = relationship("Festival", back_populates="user_participant_tags")

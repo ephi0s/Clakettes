@@ -1,4 +1,4 @@
-"""NodePolicy model — federation allowlist/blocklist per instance."""
+"""Modelo NodePolicy — lista de permitidos/bloqueados de federación por instancia."""
 
 from sqlalchemy import Column, String, Boolean
 from app.models.base import BaseModel

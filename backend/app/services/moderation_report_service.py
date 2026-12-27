@@ -1,4 +1,4 @@
-"""Service for federated moderation report propagation."""
+"""Servicio de propagación federada de reportes de moderación."""
 
 from sqlalchemy.orm import Session
 from app.models.moderation_report import ModerationReport

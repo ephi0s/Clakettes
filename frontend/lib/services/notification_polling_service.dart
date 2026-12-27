@@ -28,7 +28,7 @@ class NotificationPollingService {
       final count = await _api.getUnreadNotificationCount();
       unreadCount.value = count;
     } catch (_) {
-      // Silently ignore network errors during polling
+      // Ignorar en silencio los errores de red durante el sondeo
     }
   }
 }

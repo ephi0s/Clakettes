@@ -1,4 +1,4 @@
-"""Channel and membership models for community rooms and private groups."""
+"""Modelos de canal y membresía para salas comunitarias y grupos privados."""
 
 from sqlalchemy import Column, Integer, String, Text, Boolean, ForeignKey, DateTime, func, CheckConstraint
 from sqlalchemy.orm import relationship
@@ -6,11 +6,11 @@ from app.models.base import BaseModel
 
 
 class Channel(BaseModel):
-    """A chat channel — either a public community or a private room (max 20 members).
+    """Canal de chat: comunidad pública o sala privada (máx. 20 miembros).
 
-    Types:
-        - community: Open to all members of the festival / platform.
-        - private:  Invite-only rooms capped at ``max_members`` (default 20).
+    Tipos:
+        - community: abierto a los miembros del festival o de la plataforma.
+        - private: salas solo por invitación, limitadas por ``max_members`` (20 por defecto).
     """
 
     __tablename__ = "channels"
@@ -30,7 +30,7 @@ class Channel(BaseModel):
 
 
 class ChannelMember(BaseModel):
-    """Membership and role within a channel."""
+    """Membresía y rol dentro de un canal."""
 
     __tablename__ = "channel_members"
     __table_args__ = (CheckConstraint("role IN ('admin', 'moderator', 'member')", name="ck_channel_member_role"),)

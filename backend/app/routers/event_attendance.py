@@ -1,4 +1,4 @@
-"""Router for event/gala management — tickets, seats, reservations, attendees."""
+"""Router de gestión de eventos/galas: entradas, asientos, reservas y asistentes."""
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
@@ -155,7 +155,7 @@ def delete_reservation(
 
 
 # ===========================
-# Attendees
+# Asistentes
 # ===========================
 
 
@@ -276,7 +276,7 @@ def delete_attendee(
 
 
 # ===========================
-# VIP/Guest Assignment
+# Asignación VIP/invitados
 # ===========================
 
 
@@ -301,7 +301,7 @@ def assign_vip(
 
 
 # ===========================
-# User's own registrations
+# Inscripciones propias del usuario
 # ===========================
 
 

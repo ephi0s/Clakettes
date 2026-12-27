@@ -1,4 +1,4 @@
-"""Chat REST + WebSocket router with channel and E2EE support."""
+"""Router REST + WebSocket de chat con soporte de canales y E2EE."""
 
 import logging
 from typing import Literal
@@ -36,7 +36,7 @@ channel_service = ChannelService()
 group_service = GroupService()
 
 # ---------------------------------------------------------------------------
-# REST endpoints
+# Endpoints REST
 # ---------------------------------------------------------------------------
 
 
@@ -121,7 +121,7 @@ async def create_message(
     db_msg = service.create(db, message)
     backend = chat_backend_registry.backend
 
-    # Broadcast to channel members if this is a channel message.
+    # Difunde a los miembros del canal si es un mensaje de canal.
     if db_msg.channel_id:
         members = channel_service.get_members(db, db_msg.channel_id)
         for member in members:
@@ -215,7 +215,7 @@ def delete_message(
 
 
 # ---------------------------------------------------------------------------
-# Group endpoints
+# Endpoints de grupos
 # ---------------------------------------------------------------------------
 
 
@@ -324,7 +324,7 @@ def update_group_member_role(
 
 
 # ---------------------------------------------------------------------------
-# WebSocket endpoint
+# Endpoint WebSocket
 # ---------------------------------------------------------------------------
 
 
@@ -338,8 +338,8 @@ async def _get_user_from_token(token: str, db: Session) -> UserModel | None:
 
 @router.websocket("/ws")
 async def chat_websocket(ws: WebSocket, token: str = Query(None), db: Session = Depends(get_db)):
-    # Prefer Sec-WebSocket-Protocol header over query param to avoid
-    # token leakage in URLs (proxy logs, browser history, etc.).
+    # Se prefiere la cabecera Sec-WebSocket-Protocol frente al query param para evitar
+    # fugas del token en URLs (logs de proxy, historial del navegador, etc.).
     protocols = ws.headers.get("sec-websocket-protocol", "")
     if protocols:
         token = protocols.split(", ")[0].strip()

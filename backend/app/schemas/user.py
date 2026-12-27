@@ -92,14 +92,14 @@ class UserResponse(UserBase):
 
 
 class UserWithRolesResponse(UserResponse):
-    """User with festival-scoped roles and tags for a specific festival."""
+    """Usuario con roles y etiquetas de un festival concreto."""
 
     festival_roles: list["UserRoleResponse"] = []
     festival_tags: list["UserParticipantTagResponse"] = []
 
 
 class UserPublicResponse(BaseModel):
-    """Public-safe user response — only includes fields the user has made public."""
+    """Respuesta pública segura: solo incluye campos que el usuario ha hecho públicos."""
 
     id: int
     username: str
@@ -127,7 +127,7 @@ class UsersPublicPage(PageBase):
     items: list[UserPublicResponse]
 
 
-# Forward references
+# Referencias adelantadas
 from .user_role import UserRoleResponse, UserParticipantTagResponse  # noqa: E402
 
 UserResponse.model_rebuild()

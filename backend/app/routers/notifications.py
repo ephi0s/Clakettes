@@ -1,4 +1,4 @@
-"""Notifications router — list, unread count, mark as read, delete."""
+"""Router de notificaciones: listar, conteo de no leídas, marcar como leídas y borrar."""
 
 from fastapi import APIRouter, Query, Depends, HTTPException
 from sqlalchemy.orm import Session

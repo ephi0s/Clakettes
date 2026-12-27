@@ -1,4 +1,4 @@
-"""Event service — business logic for events, tickets, seats, and attendee management."""
+"""Servicio de eventos: lógica de negocio de eventos, entradas, butacas y gestión de asistentes."""
 
 from datetime import datetime, timezone
 
@@ -204,10 +204,10 @@ class EventService(BaseService[Event, EventCreate, EventUpdate]):
         }
 
     def update(self, db: Session, id: int, obj_in: EventUpdate) -> Event | None:
-        """Partial update.
+        """Actualización parcial.
 
-        ``visible_role_ids`` is a computed property on the model, so it is
-        excluded here and applied separately via :meth:`set_visible_roles`.
+        ``visible_role_ids`` es una propiedad calculada del modelo, así que se excluye
+        aquí y se aplica por separado mediante :meth:`set_visible_roles`.
         """
         data = obj_in.model_dump(exclude_unset=True)
         role_ids = data.pop("visible_role_ids", None)
@@ -226,10 +226,10 @@ class EventService(BaseService[Event, EventCreate, EventUpdate]):
         return db_obj
 
     def set_visible_roles(self, db: Session, event: Event, role_ids: list[int] | None) -> Event:
-        """Replace the roles allowed to see *event*.
+        """Sustituye los roles autorizados a ver *event*.
 
-        Ids that do not exist are ignored; an empty list means no role holder can
-        see the event, which is the safe reading of ``ROLES`` with no selection.
+        Los IDs que no existen se ignoran; una lista vacía significa que ningún titular
+        de rol puede ver el evento, que es la lectura segura de ``ROLES`` sin selección.
         """
         if role_ids is None:
             return event

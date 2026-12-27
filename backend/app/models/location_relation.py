@@ -1,4 +1,4 @@
-"""LocationRelation — proximity, tag, or suggested links between locations."""
+"""LocationRelation — vínculos entre localizaciones por cercanía, etiquetas o sugerencia."""
 
 from sqlalchemy import Column, Integer, String, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import relationship
@@ -6,7 +6,7 @@ from app.models.base import BaseModel
 
 
 class LocationRelation(BaseModel):
-    """Relates two locations by proximity, shared tags, or user suggestion."""
+    """Relaciona dos localizaciones por proximidad, etiquetas compartidas o sugerencia de usuario."""
 
     __tablename__ = "location_relations"
 

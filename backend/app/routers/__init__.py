@@ -1,4 +1,4 @@
-"""API routers.
+"""Routers de la API.
 
-Modules are imported directly by ``app.main``; no re-exports are needed here.
+``app.main`` importa los módulos directamente; aquí no hacen falta reexportaciones.
 """

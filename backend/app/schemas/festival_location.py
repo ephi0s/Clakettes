@@ -1,4 +1,4 @@
-"""Schemas for FestivalLocation — festival-location associations."""
+"""Esquemas de FestivalLocation — asociaciones festival-localización."""
 
 from pydantic import BaseModel, ConfigDict
 from datetime import datetime

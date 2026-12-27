@@ -104,7 +104,7 @@ def modify_registration(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Allow upper hierarchy to modify any registration they manage."""
+    """Permite a la jerarquía superior modificar cualquier inscripción que gestione."""
     existing = get_or_404(db, FestivalRegistration, registration_id, "Registration")
     require_festival_admin(db, current_user, existing.festival_id)
     result = reg_service.modify_registration(db, registration_id, reg, modified_by=current_user.id)

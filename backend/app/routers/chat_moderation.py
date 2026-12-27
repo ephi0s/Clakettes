@@ -1,4 +1,4 @@
-"""Chat moderation endpoints scoped under /api/chat/moderation."""
+"""Endpoints de moderación de chat bajo /api/chat/moderation."""
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session

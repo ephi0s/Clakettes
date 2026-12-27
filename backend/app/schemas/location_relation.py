@@ -1,4 +1,4 @@
-"""Schemas for LocationRelation — links between locations."""
+"""Esquemas de LocationRelation — vínculos entre localizaciones."""
 
 from pydantic import BaseModel, ConfigDict
 from datetime import datetime

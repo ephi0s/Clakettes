@@ -1,4 +1,4 @@
-"""Notification service — CRUD and unread count for in-app notifications."""
+"""Servicio de notificaciones: CRUD y conteo de no leídas para notificaciones in-app."""
 
 from sqlalchemy.orm import Session
 from sqlalchemy import func

@@ -1,7 +1,8 @@
-"""AuditLog model — append-only record of sensitive actions (RGPD art. 5.2).
+"""Modelo AuditLog — registro solo de anexión de acciones sensibles (RGPD art. 5.2).
 
-Rows are never deleted by user erasure so accountability survives the
-right to be forgotten; they reference anonymized user ids afterwards.
+Las filas no se borran al eliminar una cuenta para que la trazabilidad
+sobreviva al derecho al olvido; después pasan a referenciar identificadores
+anonimizados.
 """
 
 from sqlalchemy import Column, Integer, String, Text, ForeignKey
@@ -9,9 +10,9 @@ from app.models.base import BaseModel
 
 
 class AuditLog(BaseModel):
-    """Who did what, to whom, when and from where.
+    """Quién hizo qué, a quién, cuándo y desde dónde.
 
-    Actions (dot-namespaced): ``user.erase``, ``user.export``,
+    Acciones (con espacio de nombres por puntos): ``user.erase``, ``user.export``,
     ``user.role.assign``, ``user.role.update``, ``user.role.remove``,
     ``user.tag.assign``, ``user.tag.remove``, ``dav.token.issue``,
     ``dav.token.revoke``.
