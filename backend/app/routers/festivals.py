@@ -103,7 +103,7 @@ def create_festival_shortfilm(
 def get_festival_shortfilm(festival_id: int, shortfilm_id: int, db: Session = Depends(get_db)):
     film = get_or_404(db, ShortFilm, shortfilm_id, "Short film")
     if film.festival_id != festival_id:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Short film not found in festival")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Cortometraje no encontrado en el festival")
     return film
 
 
@@ -117,9 +117,9 @@ def update_festival_shortfilm(
 ):
     film = get_or_404(db, ShortFilm, shortfilm_id, "Short film")
     if film.festival_id != festival_id:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Short film not found in festival")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Cortometraje no encontrado en el festival")
     if not can_edit_shortfilm(db, current_user, film):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
     return shortfilm_service.update(db, shortfilm_id, shortfilm)
 
 
@@ -132,9 +132,9 @@ def delete_festival_shortfilm(
 ):
     film = get_or_404(db, ShortFilm, shortfilm_id, "Short film")
     if film.festival_id != festival_id:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Short film not found in festival")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Cortometraje no encontrado en el festival")
     if not can_delete_shortfilm(db, current_user, film):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
     shortfilm_service.delete(db, shortfilm_id)
     return {"message": "Short film deleted"}
 
@@ -148,10 +148,10 @@ def update_festival(
 ):
     existing = get_or_404(db, Festival, festival_id, "Festival")
     if not can_edit_festival(db, current_user, existing):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
     updated = service.update(db, festival_id, festival)
     if not updated:
-        raise HTTPException(status_code=404, detail="Festival not found")
+        raise HTTPException(status_code=404, detail="Festival no encontrado")
     return updated
 
 
@@ -159,10 +159,10 @@ def update_festival(
 def delete_festival(festival_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     existing = get_or_404(db, Festival, festival_id, "Festival")
     if not can_delete_festival(db, current_user, existing):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
     deleted = service.delete(db, festival_id)
     if not deleted:
-        raise HTTPException(status_code=404, detail="Festival not found")
+        raise HTTPException(status_code=404, detail="Festival no encontrado")
     return {"message": "Festival deleted"}
 
 
@@ -175,7 +175,7 @@ async def upload_festival_image(
 ):
     existing = get_or_404(db, Festival, festival_id, "Festival")
     if not can_edit_festival(db, current_user, existing):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
     url = await _save_file(file, "festivals", ALLOWED_IMAGE_TYPES, MAX_IMAGE_SIZE)
     images = list(existing.images or [])
     images.append(url)
@@ -189,10 +189,10 @@ def delete_festival_image(
 ):
     existing = get_or_404(db, Festival, festival_id, "Festival")
     if not can_edit_festival(db, current_user, existing):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
     images = list(existing.images or [])
     if url not in images:
-        raise HTTPException(status_code=404, detail="Image not found")
+        raise HTTPException(status_code=404, detail="Imagen no encontrada")
     images.remove(url)
     updated = service.update(db, festival_id, FestivalUpdate(images=images))
     return updated
@@ -213,7 +213,7 @@ def add_festival_location(
 ):
     existing = get_or_404(db, Festival, festival_id, "Festival")
     if not can_edit_festival(db, current_user, existing):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
     location = get_or_404(db, Location, data.location_id, "Location")
     try:
         festival_location_service.link(db, festival_id, data.location_id)
@@ -231,8 +231,8 @@ def remove_festival_location(
 ):
     existing = get_or_404(db, Festival, festival_id, "Festival")
     if not can_edit_festival(db, current_user, existing):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
     removed = festival_location_service.unlink(db, festival_id, location_id)
     if not removed:
-        raise HTTPException(status_code=404, detail="Location not linked to this festival")
+        raise HTTPException(status_code=404, detail="La ubicación no está vinculada a este festival")
     return {"message": "Location removed from festival"}

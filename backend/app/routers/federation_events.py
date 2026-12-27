@@ -99,7 +99,7 @@ def _peer_token(domain):
 def _require_trusted_node(db, domain):
     node = NodePeeringService().get_by_domain(db, domain)
     if node is None or not node.allowed or getattr(node, "revoked_at", None) is not None:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="peer node not trusted")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="El nodo par no es de confianza")
     return node
 
 
@@ -125,10 +125,10 @@ async def _request_peer(request, db):
 
     verified = await get_current_federation_peer(request)
     if verified is None or verified.get("iss") != issuer:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="invalid federation peer token")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token de par de federación no válido")
     claimed = verified.get("issuer_node") or issuer
     if claimed != issuer:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="peer node mismatch")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="El nodo par no coincide")
     return issuer
 
 
@@ -190,10 +190,10 @@ async def stream_events(
     bearer = authorization[7:].strip() if authorization.startswith("Bearer ") else ""
     token_to_validate = bearer or token
     if not token_to_validate:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing bearer token")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Falta el token bearer")
     result = validate_access_token(db, token_to_validate)
     if result is None:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token inválido o caducado")
 
     sub_id, queue = event_bus.subscribe(topic)
     replayed = event_bus.replay(topic, since)
@@ -240,23 +240,23 @@ async def publish_event(
         raw = await request.body()
         signature = request.headers.get("x-clakettes-signature")
         if not signature or not hmac.compare_digest(_event_signature(raw), signature):
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="invalid event signature")
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Firma de evento no válida")
         _require_trusted_node(db, peer_domain)
         try:
             payload = json.loads(raw)
         except (ValueError, TypeError):
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="invalid payload")
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Carga útil no válida")
         if payload.get("issuer") not in (None, peer_domain):
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="issuer mismatch")
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="El emisor no coincide")
         if body.node and body.node != peer_domain:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="node mismatch")
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="El nodo no coincide")
         body.node = peer_domain
     else:
         auth = request.headers.get("authorization", "")
         if not auth.startswith("Bearer "):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Could not validate credentials",
+                detail="No se pudieron validar las credenciales",
                 headers={"WWW-Authenticate": "Bearer"},
             )
         current_user = await get_current_user(token=auth[7:].strip(), db=db)

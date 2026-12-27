@@ -24,7 +24,7 @@ def _check_reset_rate_limit(user_id: int):
     if not _reset_limiter.check(f"reset:{user_id}", 3, 300):
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Too many reset attempts. Try again in 5 minutes.",
+            detail="Demasiados intentos de restablecimiento. Inténtalo de nuevo en 5 minutos.",
         )
 
 
@@ -67,12 +67,15 @@ def reset_database(
 ):
     require_admin(current_user, db)
     if settings.is_production:
-        raise HTTPException(status_code=403, detail="Database reset is disabled in production")
+        raise HTTPException(
+            status_code=403,
+            detail="El restablecimiento de la base de datos está deshabilitado en producción",
+        )
     _check_reset_rate_limit(current_user.id)
     if body.confirm != "yes":
-        raise HTTPException(status_code=400, detail="Send confirm=yes to proceed")
+        raise HTTPException(status_code=400, detail="Envía confirm=yes para continuar")
     if not verify_password(body.password, current_user.password_hash):
-        raise HTTPException(status_code=403, detail="Invalid password — re-authentication required")
+        raise HTTPException(status_code=403, detail="Contraseña inválida: se requiere volver a autenticarse")
 
     actor_id = current_user.id
     result = admin_service.reset_database(db)

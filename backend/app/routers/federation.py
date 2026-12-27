@@ -146,7 +146,7 @@ def federation_manifest():
 def update_report_status(report_id: int, status: str, db: Session = Depends(get_db)):
     r = report_service.update_status(db, report_id, status)
     if not r:
-        raise HTTPException(status_code=404, detail="Report not found")
+        raise HTTPException(status_code=404, detail="Informe no encontrado")
     return {"id": r.id, "status": r.status}
 
 
@@ -208,7 +208,7 @@ async def propagate_erase(request: Request, user_ref: str, db: Session = Depends
         .first()
     )
     if user is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuario no encontrado")
 
     await _authorize_user_ref_access(request, db, user, user_ref, "erase")
 
@@ -239,7 +239,10 @@ async def propagate_erase(request: Request, user_ref: str, db: Session = Depends
             },
         )
     except Exception:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="event bus unavailable")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="El bus de eventos no está disponible",
+        )
 
     propagated = []
     failed = []
@@ -280,7 +283,7 @@ async def export_bundle(user_ref: str, request: Request, db: Session = Depends(g
         .first()
     )
     if user is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuario no encontrado")
     await _authorize_user_ref_access(request, db, user, user_ref, "export")
     try:
         return portability_service.create_bundle(db, user)
@@ -351,13 +354,13 @@ def verify_bundle(bundle: dict):
 @router.post("/publish")
 async def publish_event(event: dict, request: Request):
     if not isinstance(event, dict) or not event:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="event must be a non-empty object")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="event debe ser un objeto no vacío")
     event_type = event.get("type")
     if not isinstance(event_type, str) or not event_type.strip():
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="event.type required")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Se requiere event.type")
     data = event.get("data", {})
     if not isinstance(data, dict):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="event.data must be an object")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="event.data debe ser un objeto")
 
     origin = None
     peer = getattr(request.state, "peer_node", None)
@@ -368,11 +371,11 @@ async def publish_event(event: dict, request: Request):
         if federated_peer is not None:
             origin = federated_peer.get("issuer_node") or federated_peer.get("iss")
     if not isinstance(origin, str) or not origin.strip():
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="origin node required")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Se requiere el nodo de origen")
 
     topic = event.get("topic")
     if topic is not None and (not isinstance(topic, str) or not topic.strip()):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="event.topic must be a string")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="event.topic debe ser una cadena")
     if not topic:
         parts = [node_topic(origin)]
         entity = event.get("entity")
@@ -384,7 +387,10 @@ async def publish_event(event: dict, request: Request):
     try:
         envelope = event_bus.publish(topic, {"type": event_type, "node": origin, "data": data})
     except Exception:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="event bus unavailable")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="El bus de eventos no está disponible",
+        )
 
     return {
         "published": True,
@@ -439,7 +445,7 @@ async def recover_node(body: NodeRecoverIn, request: Request, db: Session = Depe
 @router.post("/bridge")
 async def bridge_chat(message: dict, request: Request, db: Session = Depends(get_db)):
     if not isinstance(message, dict) or not message:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="message must be a non-empty object")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="message debe ser un objeto no vacío")
 
     origin = None
     peer = getattr(request.state, "peer_node", None)
@@ -450,7 +456,7 @@ async def bridge_chat(message: dict, request: Request, db: Session = Depends(get
         if federated_peer is not None:
             origin = federated_peer.get("issuer_node") or federated_peer.get("iss")
     if not isinstance(origin, str) or not origin.strip():
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="origin node required")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Se requiere el nodo de origen")
 
     target_node = message.get("target_node")
     if target_node is None:
@@ -460,14 +466,14 @@ async def bridge_chat(message: dict, request: Request, db: Session = Depends(get
 
     content = message.get("content")
     if not isinstance(content, str) or not content.strip():
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="content required")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Se requiere content")
 
     channel_id = message.get("channel_id")
     if channel_id is not None and (not isinstance(channel_id, int) or isinstance(channel_id, bool)):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="channel_id must be an integer")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="channel_id debe ser un entero")
     receiver_id = message.get("receiver_id")
     if receiver_id is not None and (not isinstance(receiver_id, int) or isinstance(receiver_id, bool)):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="receiver_id must be an integer")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="receiver_id debe ser un entero")
 
     body = federation_chat_bridge.OutboundEnvelope(
         target_node=target_node,
@@ -480,9 +486,15 @@ async def bridge_chat(message: dict, request: Request, db: Session = Depends(get
     except HTTPException:
         raise
     except Exception:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="chat bridge unavailable")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="El puente de chat no está disponible",
+        )
     if result.get("status") != "sent":
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="chat bridge unavailable")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="El puente de chat no está disponible",
+        )
     return result
 
 
@@ -513,9 +525,12 @@ async def federation_register(body: NodeRegisterIn, request: Request, db: Sessio
     from app.security import is_safe_peer_domain
 
     if not is_safe_peer_domain(body.node_domain):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="invalid node domain")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Dominio de nodo no válido")
     if not re.fullmatch(r"[0-9a-fA-F]{64}", body.fingerprint_sha256 or ""):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="fingerprint must be SHA-256 hex")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="La huella debe ser un SHA-256 en hexadecimal",
+        )
 
     if settings.is_production:
         authorized = False
@@ -534,7 +549,7 @@ async def federation_register(body: NodeRegisterIn, request: Request, db: Sessio
             authorized = True
         if not authorized:
             raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED, detail="peer or admin authentication required"
+                status_code=status.HTTP_401_UNAUTHORIZED, detail="Se requiere autenticación de par o de administrador"
             )
 
     node = NodePeeringService().register_or_update(
@@ -580,10 +595,10 @@ async def federation_sync(payload: dict, request: Request):
     node_domain = await _resolve_peer_node(request, claimed)
     since = payload.get("since", 0) if isinstance(payload, dict) else 0
     if isinstance(since, bool) or not isinstance(since, int) or since < 0:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="since must be a non-negative integer")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="since debe ser un entero no negativo")
     topic = payload.get("topic") if isinstance(payload, dict) else None
     if topic is not None and (not isinstance(topic, str) or not topic.strip()):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="topic must be a string")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="topic debe ser una cadena")
     topic = topic or node_topic(node_domain)
     return {
         "synced": True,
@@ -628,7 +643,7 @@ def federation_whoami(peer: dict | None = Depends(get_current_federation_peer)):
     if peer is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Federation peer identity required",
+            detail="Se requiere identidad de par de federación",
         )
     return {
         "node": peer.get("issuer_node") or peer.get("iss"),
@@ -640,17 +655,21 @@ def federation_whoami(peer: dict | None = Depends(get_current_federation_peer)):
 @router.post("/import")
 async def federation_import(payload: dict, request: Request, db: Session = Depends(get_db)):
     if not isinstance(payload, dict):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="bundle must be an object")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="bundle debe ser un objeto")
     origin = payload.get("origin_domain")
     if not isinstance(origin, str) or not origin.strip():
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="bundle.origin_domain required")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Se requiere bundle.origin_domain")
     await _resolve_peer_node(request, origin)
     try:
         return portability_service.import_bundle(db, payload)
     except ValueError:
-        raise AppError(status.HTTP_400_BAD_REQUEST, "Invalid bundle: integrity check failed", code="invalid_bundle")
+        raise AppError(
+            status.HTTP_400_BAD_REQUEST,
+            "Paquete no válido: falló la comprobación de integridad",
+            code="invalid_bundle",
+        )
     except PermissionError:
-        raise AppError(status.HTTP_403_FORBIDDEN, "Origin node not allowed", code="origin_not_allowed")
+        raise AppError(status.HTTP_403_FORBIDDEN, "Nodo de origen no permitido", code="origin_not_allowed")
 
 
 @router.post("/dedup")
@@ -665,7 +684,7 @@ async def federation_dedup(payload: dict, request: Request, db: Session = Depend
         or not message_ids
         or not all(isinstance(mid, str) and mid.strip() for mid in message_ids)
     ):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="message_id or message_ids required")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Se requiere message_id o message_ids")
     queue = federation_chat_bridge.queue
     results = [{"message_id": mid, "duplicate": queue.get_by_message_id(db, mid) is not None} for mid in message_ids]
     return {
@@ -757,7 +776,7 @@ def resolve_user(ref: str, request: Request, db: Session = Depends(get_db)):
     _require_peer(request)
     user = db.query(User).filter((User.uuid == ref) | (User.did == ref) | (User.handle == ref)).first()
     if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
     return {"id": user.id, "uuid": user.uuid, "did": user.did, "handle": user.handle, "username": user.username}
 
 
@@ -768,7 +787,7 @@ def webfinger(resource: str, request: Request, db: Session = Depends(get_db)):
     handle = resource.split("acct:")[-1]
     user = db.query(User).filter((User.handle == handle) | (User.username == handle.split("@")[0])).first()
     if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
     return {"subject": resource, "links": [{"rel": "self", "href": f"/api/users/{user.id}"}]}
 
 
@@ -787,7 +806,7 @@ def peers_verify(body: PeerVerifyIn, db: Session = Depends(get_db)):
     """
     service = NodePeeringService()
     if not body.certificate_chain:
-        raise HTTPException(status_code=400, detail="certificate_chain required")
+        raise HTTPException(status_code=400, detail="Se requiere certificate_chain")
 
     cert_pem = body.certificate_chain[0]
     from app.mtls import cert_fingerprint_sha256
@@ -841,7 +860,7 @@ def federation_issue_token(body: FederationTokenIn, request: Request, db: Sessio
     if peer is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="mTLS peer identity required",
+            detail="Se requiere identidad mTLS del par",
         )
     token = federation_token_service.create_token(
         body.subject,

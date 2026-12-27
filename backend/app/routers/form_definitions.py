@@ -171,7 +171,7 @@ def update_page(
     require_form_admin(db, current_user, form)
     existing = page_service.get(db, page_id)
     if not existing or existing.form_id != form_id:
-        raise HTTPException(status_code=404, detail="Page not found in form")
+        raise HTTPException(status_code=404, detail="Página no encontrada en el formulario")
     updated = page_service.update(db, page_id, page)
     return updated
 
@@ -187,7 +187,7 @@ def delete_page(
     require_form_admin(db, current_user, form)
     existing = page_service.get(db, page_id)
     if not existing or existing.form_id != form_id:
-        raise HTTPException(status_code=404, detail="Page not found in form")
+        raise HTTPException(status_code=404, detail="Página no encontrada en el formulario")
     page_service.delete(db, page_id)
     return {"message": "Page deleted"}
 
@@ -204,7 +204,7 @@ def create_field(
     require_form_admin(db, current_user, form)
     page = page_service.get(db, page_id)
     if not page or page.form_id != form_id:
-        raise HTTPException(status_code=404, detail="Page not found in form")
+        raise HTTPException(status_code=404, detail="Página no encontrada en el formulario")
     options_data = field.options or []
     field_dict = field.model_dump(exclude={"options"})
     field_dict["page_id"] = page_id
@@ -286,7 +286,7 @@ def delete_form_link(
     require_form_admin(db, current_user, form)
     existing = link_service.get(db, link_id)
     if not existing or existing.form_id != form_id:
-        raise HTTPException(status_code=404, detail="Link not found")
+        raise HTTPException(status_code=404, detail="Enlace no encontrado")
     link_service.delete(db, link_id)
     return {"message": "Link deleted"}
 
@@ -295,7 +295,7 @@ def delete_form_link(
 def get_public_form(token: str, db: Session = Depends(get_db)):
     form = form_service.get_public_form(db, token)
     if not form:
-        raise HTTPException(status_code=404, detail="Form not found or link expired")
+        raise HTTPException(status_code=404, detail="Formulario no encontrado o enlace caducado")
     return form
 
 
@@ -308,13 +308,16 @@ def submit_public_response(
 ):
     form = form_service.get_by_token(db, token)
     if not form:
-        raise HTTPException(status_code=404, detail="Form not found or link invalid")
+        raise HTTPException(status_code=404, detail="Formulario no encontrado o enlace no válido")
     if form.require_auth and not current_user:
-        raise HTTPException(status_code=401, detail="Authentication required")
+        raise HTTPException(status_code=401, detail="Se requiere autenticación")
     user_id = current_user.id if current_user else None
     result = response_service.submit_response(db, form.id, user_id, response.field_values, link_token=token)
     if not result:
-        raise HTTPException(status_code=400, detail="Could not submit response. Form may be full or inactive.")
+        raise HTTPException(
+            status_code=400,
+            detail="No se pudo enviar la respuesta. El formulario puede estar completo o inactivo.",
+        )
     return result
 
 
@@ -377,7 +380,10 @@ def approve_response(
     require_form_admin(db, current_user, form)
     result = response_service.approve_response(db, response_id, reviewer_id=current_user.id)
     if not result:
-        raise HTTPException(status_code=400, detail="Could not approve. Response may not be in draft status.")
+        raise HTTPException(
+            status_code=400,
+            detail="No se pudo aprobar. Es posible que la respuesta no esté en estado borrador.",
+        )
     return result
 
 
@@ -393,7 +399,10 @@ def reject_response(
     require_form_admin(db, current_user, form)
     result = response_service.reject_response(db, response_id, reviewer_id=current_user.id, reason=reason)
     if not result:
-        raise HTTPException(status_code=400, detail="Could not reject. Response may not be in draft status.")
+        raise HTTPException(
+            status_code=400,
+            detail="No se pudo rechazar. Es posible que la respuesta no esté en estado borrador.",
+        )
     return result
 
 

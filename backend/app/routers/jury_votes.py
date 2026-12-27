@@ -117,7 +117,7 @@ async def votes_by_juror(
 
     # Solo admin puede ver votos ajenos
     if current_user is None or (current_user.id != juror_id and not is_admin(current_user)):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
     votes = service.list_for_festival(db, festival_id, juror_id=juror_id)
     return [{"shortfilm_id": v.shortfilm_id, "score": v.score} for v in votes]
 
@@ -131,7 +131,7 @@ async def anonymous_votes(
     from app.routers.permissions import is_admin
 
     if current_user is None or not is_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin only")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Solo administradores")
     votes = service.list_for_festival(db, festival_id, include_anonymous=True)
     return [
         {

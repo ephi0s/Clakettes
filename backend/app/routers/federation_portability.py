@@ -44,9 +44,13 @@ def import_bundle(
     try:
         return service.import_bundle(db, bundle.model_dump())
     except ValueError:
-        raise AppError(status.HTTP_400_BAD_REQUEST, "Invalid bundle: integrity check failed", code="invalid_bundle")
+        raise AppError(
+            status.HTTP_400_BAD_REQUEST,
+            "Paquete no válido: falló la comprobación de integridad",
+            code="invalid_bundle",
+        )
     except PermissionError:
-        raise AppError(status.HTTP_403_FORBIDDEN, "Origin node not allowed", code="origin_not_allowed")
+        raise AppError(status.HTTP_403_FORBIDDEN, "Nodo de origen no permitido", code="origin_not_allowed")
 
 
 @router.post("/festivals/{festival_id}/migrate")
@@ -82,5 +86,5 @@ def migrate_user(
 def get_redirect(old_ref: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     redirect = service.get_redirect(db, old_ref)
     if redirect is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Redirect not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Redirección no encontrada")
     return redirect

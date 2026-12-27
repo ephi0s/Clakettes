@@ -39,7 +39,7 @@ def mark_notification_read(
 ):
     notif = service.mark_as_read(db, notification_id, current_user.id)
     if not notif:
-        raise HTTPException(status_code=404, detail="Notification not found")
+        raise HTTPException(status_code=404, detail="Notificación no encontrada")
     return notif
 
 
@@ -60,6 +60,6 @@ def delete_notification(
 ):
     notif = service.get(db, notification_id)
     if not notif or notif.user_id != current_user.id:
-        raise HTTPException(status_code=404, detail="Notification not found")
+        raise HTTPException(status_code=404, detail="Notificación no encontrada")
     service.delete(db, notification_id)
     return {"message": "Notification deleted"}

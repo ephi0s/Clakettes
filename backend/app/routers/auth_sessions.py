@@ -30,7 +30,7 @@ def _check_refresh_rate_limit(request: Request) -> None:
         return
     ip = client_ip(request)
     if not _refresh_limiter.check(f"refresh:{ip}", 20, 60):
-        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many requests")
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Demasiadas solicitudes")
 
 
 @router.post("/refresh", response_model=TokenRefreshResponse)
@@ -41,13 +41,13 @@ def refresh_token(request: Request, body: TokenRefreshRequest, db: Session = Dep
     if not session:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired refresh token",
+            detail="Token de actualización inválido o caducado",
         )
     if is_expired(session.expires_at):
         auth_session_service.revoke_session(db, session.id)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Refresh token expired",
+            detail="El token de actualización ha caducado",
         )
     new_access, new_refresh = rotate_refresh_token(db, session)
     return TokenRefreshResponse(access_token=new_access, refresh_token=new_refresh)
@@ -83,7 +83,7 @@ def revoke_user_session(
 ):
     session = auth_session_service.get(db, session_id)
     if not session or session.user_id != current_user.id:
-        raise HTTPException(status_code=404, detail="Session not found")
+        raise HTTPException(status_code=404, detail="Sesión no encontrada")
     auth_session_service.revoke_session(db, session_id)
 
 

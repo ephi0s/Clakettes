@@ -143,7 +143,7 @@ class TestShortFilmLocation:
         svc = ShortFilmLocationService()
         data = ShortFilmLocationCreate(location_id=create_location.id)
         svc.create_link(db_session, create_shortfilm.id, data, create_location.added_by)
-        with pytest.raises(ValueError, match="already linked"):
+        with pytest.raises(ValueError, match="ya está vinculada"):
             svc.create_link(db_session, create_shortfilm.id, data, create_location.added_by)
 
 
@@ -194,7 +194,7 @@ class TestLocationRelation:
         svc = LocationRelationService()
         data = LocationRelationCreate(related_location_id=create_location_2.id, relation_type="proximity")
         svc.create_relation(db_session, create_location.id, data, create_location.added_by)
-        with pytest.raises(ValueError, match="already exists"):
+        with pytest.raises(ValueError, match="ya existe"):
             svc.create_relation(db_session, create_location.id, data, create_location.added_by)
 
     def test_suggest_proximity(self, db_session, create_location, create_location_2):

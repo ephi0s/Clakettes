@@ -234,7 +234,7 @@ class FestivalRegistrationService(
         if not reg or reg.status != RegistrationStatus.PENDING:
             return None
         if reg.payment_status != PaymentStatus.PAID.value:
-            raise AppError(409, "Payment required for this registration", code="payment_required")
+            raise AppError(409, "Se requiere pago para esta inscripción", code="payment_required")
         reg.status = RegistrationStatus.APPROVED.value
         reg.approved_by = approved_by
         reg.approved_at = datetime.now(timezone.utc)

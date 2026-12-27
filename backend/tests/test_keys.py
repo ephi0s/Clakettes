@@ -97,7 +97,7 @@ class TestGetPublicKey:
         other_user, _ = create_user(username="nokey", email="nokey@example.com")
         response = client.get(f"/api/users/{other_user.id}/public-key", headers=headers)
         assert response.status_code == 404
-        assert "no public key" in response.json()["detail"].lower()
+        assert "clave pública" in response.json()["detail"].lower()
 
     def test_get_requires_auth(self, client, auth_headers):
         headers, user = auth_headers

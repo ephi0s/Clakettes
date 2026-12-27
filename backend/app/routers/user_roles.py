@@ -46,7 +46,7 @@ async def list_user_roles(
 ):
     get_or_404(db, User, user_id, "User")
     if user_id != current_user.id and not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="You can only view your own roles")
+        raise HTTPException(status_code=403, detail="Solo puedes ver tus propios roles")
     show_hidden = include_hidden if is_admin(current_user) else False
     result = user_role_service.get_by_user_paginated(db, user_id, page, size, festival_id, show_hidden)
     enriched = []
@@ -75,7 +75,7 @@ async def assign_user_role(
     existing = user_role_service.get_by_user(db, user_id)
     for r in existing:
         if r.role_id == ur.role_id and r.festival_id == ur.festival_id:
-            raise HTTPException(status_code=400, detail="User already has this role in this scope")
+            raise HTTPException(status_code=400, detail="El usuario ya tiene este rol en este ámbito")
     create_data = UserRoleCreate(**data)
     created = user_role_service.create(db, create_data)
     audit_service.log(
@@ -101,7 +101,7 @@ async def update_user_role(
     get_or_404(db, User, user_id, "User")
     existing = user_role_service.get(db, ur_id)
     if not existing or existing.user_id != user_id:
-        raise HTTPException(status_code=404, detail="User role not found")
+        raise HTTPException(status_code=404, detail="Rol de usuario no encontrado")
     require_role_scope_admin(db, current_user, existing.festival_id)
     updated = user_role_service.update(db, ur_id, ur)
     audit_service.log(
@@ -126,7 +126,7 @@ async def remove_user_role(
     get_or_404(db, User, user_id, "User")
     existing = user_role_service.get(db, ur_id)
     if not existing or existing.user_id != user_id:
-        raise HTTPException(status_code=404, detail="User role not found")
+        raise HTTPException(status_code=404, detail="Rol de usuario no encontrado")
     require_role_scope_admin(db, current_user, existing.festival_id)
     user_role_service.delete(db, ur_id)
     audit_service.log(
@@ -153,7 +153,7 @@ async def list_user_participant_tags(
     get_or_404(db, User, user_id, "User")
     if user_id != current_user.id and not is_admin(current_user):
         if not festival_id or not can_manage_festival(db, current_user, festival_id):
-            raise HTTPException(status_code=403, detail="You can only view your own participant tags")
+            raise HTTPException(status_code=403, detail="Solo puedes ver tus propias etiquetas de participación")
     result = user_participant_tag_service.get_by_user_paginated(
         db, user_id, page, size, festival_id, verification_status
     )
@@ -176,7 +176,7 @@ async def verify_user_participant_tag(
     get_or_404(db, User, user_id, "User")
     existing = user_participant_tag_service.get(db, upt_id)
     if not existing or existing.user_id != user_id:
-        raise HTTPException(status_code=404, detail="User tag not found")
+        raise HTTPException(status_code=404, detail="Etiqueta de usuario no encontrada")
     require_role_scope_admin(db, current_user, existing.festival_id)
     updated = user_participant_tag_service.set_verification(
         db,
@@ -218,16 +218,16 @@ async def request_participant_tag_verification(
     get_or_404(db, User, user_id, "User")
     existing = user_participant_tag_service.get(db, upt_id)
     if not existing or existing.user_id != user_id:
-        raise HTTPException(status_code=404, detail="User tag not found")
+        raise HTTPException(status_code=404, detail="Etiqueta de usuario no encontrada")
     if user_id != current_user.id and not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="You can only request verification of your own tags")
+        raise HTTPException(status_code=403, detail="Solo puedes solicitar la verificación de tus propias etiquetas")
     from app.enums import TagVerificationStatus
 
     if existing.verification_status == TagVerificationStatus.VERIFIED.value:
-        raise HTTPException(status_code=400, detail="Tag is already verified")
+        raise HTTPException(status_code=400, detail="La etiqueta ya está verificada")
     method = body.method.value
     if method == "document" and not body.document_url:
-        raise HTTPException(status_code=400, detail="A document is required for document verification")
+        raise HTTPException(status_code=400, detail="Se requiere un documento para la verificación documental")
     updated = user_participant_tag_service.request_verification(db, existing, method, body.document_url, body.notes)
     audit_service.log(
         db,
@@ -261,7 +261,7 @@ async def assign_user_participant_tag(
     data["assigned_by"] = current_user.id
     existing = user_participant_tag_service.get_by_user_and_tag(db, user_id, upt.tag_id, upt.festival_id)
     if existing:
-        raise HTTPException(status_code=400, detail="User already has this tag in this scope")
+        raise HTTPException(status_code=400, detail="El usuario ya tiene esta etiqueta en este ámbito")
     create_data = UserParticipantTagCreate(**data)
     created = user_participant_tag_service.create(db, create_data)
     audit_service.log(
@@ -286,7 +286,7 @@ async def remove_user_participant_tag(
     get_or_404(db, User, user_id, "User")
     existing = user_participant_tag_service.get(db, upt_id)
     if not existing or existing.user_id != user_id:
-        raise HTTPException(status_code=404, detail="User tag not found")
+        raise HTTPException(status_code=404, detail="Etiqueta de usuario no encontrada")
     require_role_scope_admin(db, current_user, existing.festival_id)
     user_participant_tag_service.delete(db, upt_id)
     audit_service.log(

@@ -126,6 +126,6 @@ def unauthorized() -> Response:
 
     return JSONResponse(
         status_code=401,
-        content={"detail": "Unauthorized"},
+        content={"detail": "No autorizado"},
         headers={"WWW-Authenticate": f'Basic realm="{constants.REALM}"'},
     )

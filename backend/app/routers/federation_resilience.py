@@ -33,7 +33,7 @@ def _resolve_peer(request: Request, node: str | None, db: Session) -> TrustedNod
     if not domain:
         domain = node
     if not domain:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="node required")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Se requiere el nodo")
     target = peering.get_by_domain(db, domain)
     if target is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Nodo no encontrado")

@@ -90,7 +90,7 @@ def update_award(
     require_festival_admin(db, current_user, existing.festival_id)
     result = award_service.update_with_verification(db, award_id, award, current_user.id)
     if not result:
-        raise HTTPException(status_code=404, detail="Award not found")
+        raise HTTPException(status_code=404, detail="Premio no encontrado")
     return result
 
 
@@ -104,7 +104,7 @@ def delete_award(
     require_festival_admin(db, current_user, existing.festival_id)
     result = award_service.delete(db, award_id)
     if not result:
-        raise HTTPException(status_code=404, detail="Award not found")
+        raise HTTPException(status_code=404, detail="Premio no encontrado")
     return {"message": "Award deleted"}
 
 
@@ -144,7 +144,7 @@ def get_public_profile_by_token(
 
     alias = alias_service.get_by_token(db, token)
     if not alias:
-        raise HTTPException(status_code=404, detail="Profile not found")
+        raise HTTPException(status_code=404, detail="Perfil no encontrado")
 
     user = alias.user
     festivals_to_show = []

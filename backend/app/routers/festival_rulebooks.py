@@ -30,14 +30,14 @@ def _check_event_belongs(db: Session, festival_id: int, event_id: int | None):
         return
     event = get_or_404(db, Event, event_id, "Event")
     if event.festival_id != festival_id:
-        raise HTTPException(status_code=400, detail="Event does not belong to this festival")
+        raise HTTPException(status_code=400, detail="El evento no pertenece a este festival")
 
 
 def _check_document_present(file_url: str | None, external_url: str | None):
     if not file_url and not external_url:
         raise HTTPException(
             status_code=422,
-            detail="Either file_url or external_url must be provided",
+            detail="Se debe proporcionar file_url o external_url",
         )
 
 
@@ -58,7 +58,7 @@ def get_rulebook(festival_id: int, rulebook_id: int, db: Session = Depends(get_d
     _get_festival_or_404(db, festival_id)
     rulebook = rulebook_service.get(db, rulebook_id)
     if not rulebook or rulebook.festival_id != festival_id:
-        raise HTTPException(status_code=404, detail="Rulebook not found")
+        raise HTTPException(status_code=404, detail="Bases no encontradas")
     return rulebook
 
 
@@ -72,7 +72,7 @@ def create_rulebook(
     festival = _get_festival_or_404(db, festival_id)
     require_festival_admin(db, current_user, festival_id)
     if not can_edit_festival(db, current_user, festival):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
     _check_event_belongs(db, festival_id, data.event_id)
     _check_document_present(data.file_url, data.external_url)
     payload = data.model_dump()
@@ -99,7 +99,7 @@ async def upload_rulebook(
     festival = _get_festival_or_404(db, festival_id)
     require_festival_admin(db, current_user, festival_id)
     if not can_edit_festival(db, current_user, festival):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
     _check_event_belongs(db, festival_id, event_id)
     try:
         data = FestivalRulebookCreate(
@@ -142,10 +142,10 @@ def update_rulebook(
     festival = _get_festival_or_404(db, festival_id)
     require_festival_admin(db, current_user, festival_id)
     if not can_edit_festival(db, current_user, festival):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
     rulebook = rulebook_service.get(db, rulebook_id)
     if not rulebook or rulebook.festival_id != festival_id:
-        raise HTTPException(status_code=404, detail="Rulebook not found")
+        raise HTTPException(status_code=404, detail="Bases no encontradas")
     if data.event_id is not None:
         _check_event_belongs(db, festival_id, data.event_id)
     update_data = data.model_dump(exclude_unset=True)
@@ -155,7 +155,7 @@ def update_rulebook(
     if not rulebook.file_url and not rulebook.external_url:
         raise HTTPException(
             status_code=422,
-            detail="Either file_url or external_url must be provided",
+            detail="Se debe proporcionar file_url o external_url",
         )
     db.commit()
     db.refresh(rulebook)
@@ -172,10 +172,10 @@ def delete_rulebook(
     festival = _get_festival_or_404(db, festival_id)
     require_festival_admin(db, current_user, festival_id)
     if not can_edit_festival(db, current_user, festival):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
     rulebook = rulebook_service.get(db, rulebook_id)
     if not rulebook or rulebook.festival_id != festival_id:
-        raise HTTPException(status_code=404, detail="Rulebook not found")
+        raise HTTPException(status_code=404, detail="Bases no encontradas")
     db.delete(rulebook)
     db.commit()
     return {"message": "Rulebook deleted"}

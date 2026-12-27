@@ -59,7 +59,7 @@ class BaseService(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
             db.commit()
         except IntegrityError as e:
             db.rollback()
-            raise AppError(409, "Resource already exists or violates constraints", code="conflict") from e
+            raise AppError(409, "El recurso ya existe o viola restricciones", code="conflict") from e
         db.refresh(db_obj)
         return db_obj
 
@@ -79,7 +79,7 @@ class BaseService(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
             db.commit()
         except IntegrityError as e:
             db.rollback()
-            raise AppError(409, "Update violates constraints", code="conflict") from e
+            raise AppError(409, "La actualización viola restricciones", code="conflict") from e
         db.refresh(db_obj)
         return db_obj
 

@@ -148,7 +148,7 @@ def get_post(
 ):
     post = get_or_404(db, Post, post_id, "Post")
     if not _can_view_hidden(db, current_user, post):
-        raise HTTPException(status_code=404, detail="Post not found")
+        raise HTTPException(status_code=404, detail="Publicación no encontrada")
     return _to_response(db, post)
 
 
@@ -161,7 +161,7 @@ def update_post(
 ):
     existing = get_or_404(db, Post, post_id, "Post")
     if existing.author_id != current_user.id and not _can_moderate_scope(db, current_user, existing):
-        raise HTTPException(status_code=403, detail="Not allowed to edit this post")
+        raise HTTPException(status_code=403, detail="No tienes permiso para editar esta publicación")
     updated = post_service.update(db, post_id, post)
     return _to_response(db, updated)
 
@@ -174,7 +174,7 @@ def delete_post(
 ):
     existing = get_or_404(db, Post, post_id, "Post")
     if existing.author_id != current_user.id and not _can_moderate_scope(db, current_user, existing):
-        raise HTTPException(status_code=403, detail="Not allowed to delete this post")
+        raise HTTPException(status_code=403, detail="No tienes permiso para eliminar esta publicación")
     post_service.delete(db, post_id)
     return {"message": "Post deleted"}
 
@@ -202,9 +202,9 @@ def create_reply(
 ):
     parent = get_or_404(db, Post, post_id, "Post")
     if parent.parent_post_id is not None:
-        raise HTTPException(status_code=400, detail="Cannot reply to a reply")
+        raise HTTPException(status_code=400, detail="No se puede responder a una respuesta")
     if not parent.allow_replies and not _can_moderate_scope(db, current_user, parent):
-        raise HTTPException(status_code=403, detail="Replies are disabled for this post")
+        raise HTTPException(status_code=403, detail="Las respuestas están deshabilitadas para esta publicación")
     created = post_service.create_wall_post(
         db,
         post,
@@ -225,7 +225,7 @@ def moderate_post(
 ):
     existing = get_or_404(db, Post, post_id, "Post")
     if not _can_moderate_scope(db, current_user, existing):
-        raise HTTPException(status_code=403, detail="Not allowed to moderate this post")
+        raise HTTPException(status_code=403, detail="No tienes permiso para moderar esta publicación")
     update_data = moderation.model_dump(exclude_unset=True)
     for field, value in update_data.items():
         setattr(existing, field, value)

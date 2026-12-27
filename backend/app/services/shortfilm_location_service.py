@@ -35,7 +35,7 @@ class ShortFilmLocationService(BaseService[ShortFilmLocation, ShortFilmLocationC
             .first()
         )
         if existing:
-            raise ValueError("Location already linked to this film")
+            raise ValueError("La ubicación ya está vinculada a esta película")
 
         obj_data = data.model_dump()
         obj_data["shortfilm_id"] = shortfilm_id

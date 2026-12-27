@@ -111,7 +111,7 @@ def can_delete_shortfilm(db: Session, deleter: User, shortfilm: ShortFilm) -> bo
 def require_admin(user: User, db: Session | None = None) -> None:
     """Lanza 403 salvo que *user* sea admin global."""
     if not is_admin(user, db):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin only")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Solo administradores")
 
 
 def can_manage_festival(db: Session, user: User, festival_id: int | None) -> bool:
@@ -126,7 +126,7 @@ def can_manage_festival(db: Session, user: User, festival_id: int | None) -> boo
 def require_festival_admin(db: Session, user: User, festival_id: int | None) -> None:
     """Lanza 403 salvo que *user* pueda gestionar el festival *festival_id*."""
     if not can_manage_festival(db, user, festival_id):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
 
 
 def can_manage_role_scope(db: Session, user: User, festival_id: int | None) -> bool:
@@ -142,7 +142,7 @@ def can_manage_role_scope(db: Session, user: User, festival_id: int | None) -> b
 def require_role_scope_admin(db: Session, user: User, festival_id: int | None) -> None:
     """Lanza 403 salvo que *user* pueda asignar roles en el ámbito dado."""
     if not can_manage_role_scope(db, user, festival_id):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
 
 
 def can_manage_form(db: Session, user: User, form) -> bool:
@@ -159,7 +159,7 @@ def can_manage_form(db: Session, user: User, form) -> bool:
 def require_form_admin(db: Session, user: User, form) -> None:
     """Lanza 403 salvo que *user* pueda gestionar el formulario dado."""
     if not can_manage_form(db, user, form):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
 
 
 def can_manage_channel(db: Session, user: User, channel) -> bool:
@@ -184,7 +184,7 @@ def can_manage_channel(db: Session, user: User, channel) -> bool:
 def require_channel_admin(db: Session, user: User, channel) -> None:
     """Lanza 403 salvo que *user* pueda gestionar el canal dado."""
     if not can_manage_channel(db, user, channel):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
 
 
 def is_channel_member(db: Session, user_id: int, channel) -> bool:
@@ -209,11 +209,11 @@ def require_channel_member(db: Session, user: User, channel) -> None:
         return
     if is_channel_member(db, user.id, channel):
         return
-    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member of this channel")
+    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No eres miembro de este canal")
 
 
 def require_location_admin(db: Session, user: User, location) -> None:
     """Lanza 403 salvo que *user* sea admin global o creador de la localización."""
     if is_admin(user) or location.added_by == user.id:
         return
-    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")

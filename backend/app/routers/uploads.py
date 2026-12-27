@@ -66,25 +66,25 @@ async def _save_file(file: UploadFile, subfolder: str, allowed_types: set, max_s
     if content_type not in allowed_types:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"File type '{content_type}' not allowed. Use JPEG, PNG, WebP, GIF, PDF or MP4.",
+            detail=f"Tipo de archivo '{content_type}' no permitido. Usa JPEG, PNG, WebP, GIF, PDF o MP4.",
         )
     if file.size is not None and file.size > max_size:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail=f"File too large (max {max_size // (1024 * 1024)}MB)",
+            detail=f"Archivo demasiado grande (máx. {max_size // (1024 * 1024)} MB)",
         )
     folder = UPLOAD_DIR / subfolder
     folder.mkdir(parents=True, exist_ok=True)
     if not _has_valid_magic(content_type, header):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="File content does not match file type",
+            detail="El contenido del archivo no coincide con el tipo de archivo",
         )
     ext = Path(file.filename or "file").suffix.lower() or ".bin"
     if ext in {".html", ".htm", ".svg", ".js", ".php", ".phtml"}:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="File extension not allowed",
+            detail="Extensión de archivo no permitida",
         )
     filename = f"{uuid.uuid4().hex}{ext}"
     file_path = folder / filename
@@ -100,7 +100,7 @@ async def _save_file(file: UploadFile, subfolder: str, allowed_types: set, max_s
                 tmp_path.unlink(missing_ok=True)
                 raise HTTPException(
                     status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-                    detail=f"File too large (max {max_size // (1024 * 1024)}MB)",
+                    detail=f"Archivo demasiado grande (máx. {max_size // (1024 * 1024)} MB)",
                 )
             f.write(chunk)
     try:
@@ -110,7 +110,7 @@ async def _save_file(file: UploadFile, subfolder: str, allowed_types: set, max_s
         raise
     except Exception:
         tmp_path.unlink(missing_ok=True)
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="File could not be processed")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No se pudo procesar el archivo")
     tmp_path.replace(file_path)
     return f"/uploads/{subfolder}/{filename}"
 

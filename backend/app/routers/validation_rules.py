@@ -49,7 +49,7 @@ def create_validation_rule(
 def get_validation_rule(rule_id: int, db: Session = Depends(get_db)):
     rule = validation_rule_service.get(db, rule_id)
     if not rule:
-        raise HTTPException(status_code=404, detail="Validation rule not found")
+        raise HTTPException(status_code=404, detail="Regla de validación no encontrada")
     return rule
 
 
@@ -63,7 +63,7 @@ def update_validation_rule(
     require_admin(current_user, db)
     updated = validation_rule_service.update(db, rule_id, rule)
     if not updated:
-        raise HTTPException(status_code=404, detail="Validation rule not found")
+        raise HTTPException(status_code=404, detail="Regla de validación no encontrada")
     return updated
 
 
@@ -76,7 +76,7 @@ def delete_validation_rule(
     require_admin(current_user, db)
     deleted = validation_rule_service.delete(db, rule_id)
     if not deleted:
-        raise HTTPException(status_code=404, detail="Validation rule not found")
+        raise HTTPException(status_code=404, detail="Regla de validación no encontrada")
     return {"message": "Validation rule deleted"}
 
 

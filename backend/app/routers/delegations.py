@@ -51,7 +51,7 @@ def list_delegations(
             current_user.id,
         )
     ):
-        raise HTTPException(status_code=403, detail="Not enough permissions")
+        raise HTTPException(status_code=403, detail="Permisos insuficientes")
     return delegation_service.get_all_paginated(db, page, size, delegator_id, delegate_id, status)
 
 
@@ -62,7 +62,7 @@ def create_delegation(
     current_user: User = Depends(get_current_user),
 ):
     if obj.delegator_id != current_user.id and not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="You can only create delegations on your own behalf")
+        raise HTTPException(status_code=403, detail="Solo puedes crear delegaciones en tu propio nombre")
     return delegation_service.create(db, obj)
 
 
@@ -75,10 +75,10 @@ def update_delegation(
 ):
     existing = get_or_404(db, RoleDelegation, delegation_id, "Delegation")
     if existing.delegator_id != current_user.id and not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="You can only update your own delegations")
+        raise HTTPException(status_code=403, detail="Solo puedes actualizar tus propias delegaciones")
     updated = delegation_service.update(db, delegation_id, obj)
     if not updated:
-        raise HTTPException(status_code=404, detail="Delegation not found")
+        raise HTTPException(status_code=404, detail="Delegación no encontrada")
     return updated
 
 
@@ -91,7 +91,7 @@ def revoke_delegation(
 ):
     existing = get_or_404(db, RoleDelegation, delegation_id, "Delegation")
     if existing.delegator_id != current_user.id and not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="You can only revoke your own delegations")
+        raise HTTPException(status_code=403, detail="Solo puedes revocar tus propias delegaciones")
     return delegation_service.revoke(db, delegation_id, current_user.id, reason)
 
 
@@ -104,7 +104,7 @@ def get_user_active_delegations(
 ):
     """Obtiene delegaciones activas de un usuario. Dirección: 'received' o 'given'."""
     if current_user is not None and user_id != current_user.id and not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Not enough permissions")
+        raise HTTPException(status_code=403, detail="Permisos insuficientes")
     if direction == "received":
         return delegation_service.get_active_by_delegate(db, user_id)
     return delegation_service.get_active_by_delegator(db, user_id)
@@ -120,7 +120,7 @@ def list_role_transitions(
     current_user: User = Depends(get_current_user),
 ):
     if user_id is not None and user_id != current_user.id and not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Not enough permissions")
+        raise HTTPException(status_code=403, detail="Permisos insuficientes")
     return transition_service.get_all_paginated(db, page, size, user_id, transition_type)
 
 
@@ -131,7 +131,7 @@ def create_role_transition(
     current_user: User = Depends(get_current_user),
 ):
     if obj.user_id != current_user.id and not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="You can only create transitions for yourself")
+        raise HTTPException(status_code=403, detail="Solo puedes crear transiciones para ti mismo")
     return transition_service.create(db, obj)
 
 
@@ -144,7 +144,7 @@ def get_user_role_transitions(
     current_user: User = Depends(get_current_user),
 ):
     if user_id != current_user.id and not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Not enough permissions")
+        raise HTTPException(status_code=403, detail="Permisos insuficientes")
     get_or_404(db, User, user_id, "User")
     return transition_service.get_all_paginated(db, page, size, user_id=user_id)
 
@@ -158,7 +158,7 @@ def check_user_role_eligibility(
 ):
     """Comprueba si se puede asignar un rol a un usuario (dependencias y conflictos)."""
     if user_id != current_user.id and not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Not enough permissions")
+        raise HTTPException(status_code=403, detail="Permisos insuficientes")
     get_or_404(db, User, user_id, "User")
     get_or_404(db, Role, role_id, "Role")
     return {

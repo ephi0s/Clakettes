@@ -151,7 +151,7 @@ class PortabilityService:
 
     def import_bundle(self, db: Session, bundle: dict) -> dict:
         if not self.verify_bundle(bundle):
-            raise ValueError("invalid bundle")
+            raise ValueError("paquete no válido")
         origin = str(bundle.get("origin_domain") or "")
         if not self.policy_service.is_allowed(db, origin):
             raise PermissionError("origin node not allowed")
@@ -320,7 +320,7 @@ class PortabilityService:
         checksum_after = self._festival_integrity(festival, remaining)
         if checksum_before != checksum_after:
             db.rollback()
-            raise ValueError("integrity check failed")
+            raise ValueError("falló la comprobación de integridad")
 
         db.add(
             MigrationAudit(

@@ -15,7 +15,7 @@ class PostBase(BaseModel):
     @classmethod
     def validate_embed_type(cls, v):
         if v is not None and v not in EMBED_TYPES:
-            raise ValueError(f"embed_type must be one of {sorted(EMBED_TYPES)}")
+            raise ValueError(f"embed_type debe ser uno de {sorted(EMBED_TYPES)}")
         return v
 
 
@@ -33,7 +33,7 @@ class PostUpdate(BaseModel):
     @classmethod
     def validate_embed_type(cls, v):
         if v is not None and v not in EMBED_TYPES:
-            raise ValueError(f"embed_type must be one of {sorted(EMBED_TYPES)}")
+            raise ValueError(f"embed_type debe ser uno de {sorted(EMBED_TYPES)}")
         return v
 
 

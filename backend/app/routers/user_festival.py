@@ -23,9 +23,9 @@ def join_festival(
     festival = get_or_404(db, Festival, festival_id, "Festival")
     allowed_roles = {"attendee"}
     if role is not None and not is_admin(current_user) and role not in allowed_roles:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Role not allowed for self join")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Rol no permitido para autoinscripción")
     if user_festival_service.is_member(db, current_user.id, festival_id):
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Already a member of this festival")
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Ya eres miembro de este festival")
     user_festival_service.join_festival(db, current_user.id, festival_id, role)
     return {"message": f"Joined festival '{festival.name}'"}
 
@@ -33,7 +33,7 @@ def join_festival(
 @router.delete("/{festival_id}/leave")
 def leave_festival(festival_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     if not user_festival_service.leave_festival(db, current_user.id, festival_id):
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not a member of this festival")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No eres miembro de este festival")
     return {"message": "Left festival"}
 
 
@@ -42,7 +42,7 @@ def list_festival_members(
     festival_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
     if not festival_service.get(db, festival_id):
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Festival not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Festival no encontrado")
     members = user_festival_service.get_festival_members(db, festival_id)
     return {"festival_id": festival_id, "members": members, "total": len(members)}
 
@@ -50,6 +50,6 @@ def list_festival_members(
 @router.get("/user/{user_id}/festivals")
 def list_user_festivals(user_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     if not user_service.get(db, user_id):
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuario no encontrado")
     festivals = user_festival_service.get_user_festivals(db, user_id)
     return {"user_id": user_id, "festivals": festivals, "total": len(festivals)}

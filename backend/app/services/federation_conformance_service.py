@@ -121,7 +121,8 @@ class FederationConformanceService:
             return self._result("user_resolution", "Resolución de usuarios", "low", True, "user_resolved")
         if status in (401, 403):
             return self._result("user_resolution", "Resolución de usuarios", "low", True, "user_endpoint_protected")
-        if status == 404 and "user" in str(data.get("detail", "")).lower():
+        detail = str(data.get("detail", "")).lower()
+        if status == 404 and ("user" in detail or "usuario" in detail):
             return self._result("user_resolution", "Resolución de usuarios", "low", True, "user_endpoint_present")
         return self._result("user_resolution", "Resolución de usuarios", "low", False, "user_endpoint_missing")
 
@@ -134,7 +135,8 @@ class FederationConformanceService:
             return self._result("webfinger", "WebFinger", "low", True, "webfinger_resolved")
         if status in (401, 403):
             return self._result("webfinger", "WebFinger", "low", True, "webfinger_protected")
-        if status == 404 and "user" in str(data.get("detail", "")).lower():
+        detail = str(data.get("detail", "")).lower()
+        if status == 404 and ("user" in detail or "usuario" in detail):
             return self._result("webfinger", "WebFinger", "low", True, "webfinger_endpoint_present")
         return self._result("webfinger", "WebFinger", "low", False, "webfinger_missing")
 

@@ -74,9 +74,9 @@ def delete_my_account(request: Request, db: Session = Depends(get_db), current_u
 @router.post("/", response_model=UserResponse, status_code=201)
 def create_user(user: UserCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     if service.get_by_username(db, user.username):
-        raise HTTPException(status_code=400, detail="Username already registered")
+        raise HTTPException(status_code=400, detail="El nombre de usuario ya está registrado")
     if service.get_by_email(db, user.email):
-        raise HTTPException(status_code=400, detail="Email already registered")
+        raise HTTPException(status_code=400, detail="El correo electrónico ya está registrado")
     if not is_admin(current_user):
         user = user.model_copy(update={"role": "user"})
     return service.create(db, user)
@@ -103,14 +103,14 @@ def update_user(
 ):
     target_user = get_or_404(db, User, user_id, "User")
     if not can_edit_user(db, current_user, target_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
 
     is_other_user = current_user.id != user_id
     if not is_admin(current_user):
         user = user.model_copy(update={"role": target_user.role})
     updated = service.update(db, user_id, user)
     if not updated:
-        raise HTTPException(status_code=404, detail="User not found")
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
 
     if is_other_user and current_user.role in ("admin", "organizer"):
         editor_name = current_user.full_name or current_user.username
@@ -132,7 +132,10 @@ def delete_user(
 ):
     target_user = get_or_404(db, User, user_id, "User")
     if not can_delete_user(db, current_user, target_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins and organizers can delete users")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Solo los administradores y organizadores pueden eliminar usuarios",
+        )
     try:
         summary = service.erase_personal_data(db, target_user)
     except ValueError as exc:

@@ -116,7 +116,7 @@ def test_add_member_raises_400_if_channel_full(db_session, create_user):
     with pytest.raises(HTTPException) as exc:
         svc.add_member(db_session, channel.id, extra.id)
     assert exc.value.status_code == 400
-    assert "full" in str(exc.value.detail).lower()
+    assert "lleno" in str(exc.value.detail).lower()
 
 
 def test_add_member_raises_404_if_channel_not_found(db_session, create_user):

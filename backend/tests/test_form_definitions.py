@@ -1199,7 +1199,7 @@ class TestPublicFormSubmitLimit:
             headers=headers,
         )
         assert second.status_code == 400
-        assert "full" in second.json()["detail"].lower()
+        assert "completo" in second.json()["detail"].lower()
 
 
 # =============================================================================

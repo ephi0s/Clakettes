@@ -58,13 +58,13 @@ def list_messages(
     if group_id is not None:
         group = group_service.get(db, group_id)
         if not group or not group.is_active:
-            raise HTTPException(status_code=404, detail="Group not found")
+            raise HTTPException(status_code=404, detail="Grupo no encontrado")
         role = group_service.get_member_role(db, group_id, current_user.id)
         if role is None and not is_admin(current_user):
-            raise HTTPException(status_code=403, detail="Not a member of this group")
+            raise HTTPException(status_code=403, detail="No eres miembro de este grupo")
     if group_id is None and channel_id is None:
         if sender_id is not None and receiver_id is not None and current_user.id not in (sender_id, receiver_id):
-            raise HTTPException(status_code=403, detail="Not a participant of this conversation")
+            raise HTTPException(status_code=403, detail="No eres participante de esta conversación")
         if sender_id is not None and sender_id != current_user.id and receiver_id is None:
             receiver_id = current_user.id
         if receiver_id is not None and receiver_id != current_user.id and sender_id is None:
@@ -102,14 +102,14 @@ async def create_message(
         if not allowed:
             raise HTTPException(
                 status_code=429,
-                detail="Chat rate limit exceeded",
+                detail="Se ha superado el límite de mensajes del chat",
                 headers={"Retry-After": str(retry_after)},
             )
     if message.receiver_id is not None and (
         user_block_service.is_blocked(db, message.receiver_id, current_user.id)
         or user_block_service.is_blocked(db, current_user.id, message.receiver_id)
     ):
-        raise HTTPException(status_code=403, detail="Messaging is blocked between these users")
+        raise HTTPException(status_code=403, detail="La mensajería está bloqueada entre estos usuarios")
     message.sender_id = current_user.id
     if message.channel_id is not None:
         channel = get_or_404(db, Channel, message.channel_id, "Channel")
@@ -117,7 +117,10 @@ async def create_message(
         if getattr(channel, "channel_type", None) == "broadcast":
             role = channel_service.get_member_role(db, channel.id, current_user.id)
             if role not in ("admin", "moderator") and not is_admin(current_user):
-                raise HTTPException(status_code=403, detail="Only admins can post in broadcast channels")
+                raise HTTPException(
+                    status_code=403,
+                    detail="Solo los administradores pueden publicar en canales de difusión",
+                )
     db_msg = service.create(db, message)
     backend = chat_backend_registry.backend
 
@@ -188,7 +191,7 @@ async def mark_message_read(
 ):
     message = get_or_404(db, Message, message_id, "Message")
     if not is_admin(current_user) and message.sender_id != current_user.id and message.receiver_id != current_user.id:
-        raise HTTPException(status_code=403, detail="Not a participant of this conversation")
+        raise HTTPException(status_code=403, detail="No eres participante de esta conversación")
 
     service.mark_as_read(db, message_id)
 
@@ -207,10 +210,10 @@ def delete_message(
 ):
     message = get_or_404(db, Message, message_id, "Message")
     if message.sender_id != current_user.id and not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Only the sender can delete this message")
+        raise HTTPException(status_code=403, detail="Solo el remitente puede eliminar este mensaje")
     deleted = service.delete(db, message_id)
     if not deleted:
-        raise HTTPException(status_code=404, detail="Message not found")
+        raise HTTPException(status_code=404, detail="Mensaje no encontrado")
     return {"message": "Message deleted"}
 
 
@@ -246,10 +249,10 @@ def get_group(
 ):
     group = group_service.get(db, group_id)
     if not group or not group.is_active:
-        raise HTTPException(status_code=404, detail="Group not found")
+        raise HTTPException(status_code=404, detail="Grupo no encontrado")
     role = group_service.get_member_role(db, group_id, current_user.id)
     if role is None and not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Not a member of this group")
+        raise HTTPException(status_code=403, detail="No eres miembro de este grupo")
     group.member_count = group_service.get_member_count(db, group_id)
     return group
 
@@ -262,10 +265,10 @@ def delete_group(
 ):
     role = group_service.get_member_role(db, group_id, current_user.id)
     if role != "admin":
-        raise HTTPException(status_code=403, detail="Only group admins can delete the group")
+        raise HTTPException(status_code=403, detail="Solo los administradores del grupo pueden eliminar el grupo")
     result = group_service.soft_delete(db, group_id)
     if not result:
-        raise HTTPException(status_code=404, detail="Group not found")
+        raise HTTPException(status_code=404, detail="Grupo no encontrado")
 
 
 @router.get("/groups/{group_id}/members", response_model=list[GroupMemberResponse])
@@ -276,10 +279,10 @@ def list_group_members(
 ):
     group = group_service.get(db, group_id)
     if not group or not group.is_active:
-        raise HTTPException(status_code=404, detail="Group not found")
+        raise HTTPException(status_code=404, detail="Grupo no encontrado")
     role = group_service.get_member_role(db, group_id, current_user.id)
     if role is None and not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Not a member of this group")
+        raise HTTPException(status_code=403, detail="No eres miembro de este grupo")
     return group_service.get_members(db, group_id)
 
 
@@ -292,7 +295,7 @@ def add_group_member(
 ):
     role = group_service.get_member_role(db, group_id, current_user.id)
     if role not in ("admin", "moderator"):
-        raise HTTPException(status_code=403, detail="Only admins and moderators can add members")
+        raise HTTPException(status_code=403, detail="Solo los administradores y moderadores pueden añadir miembros")
     return group_service.add_member(db, group_id, user_id)
 
 
@@ -305,7 +308,7 @@ def remove_group_member(
 ):
     role = group_service.get_member_role(db, group_id, current_user.id)
     if role not in ("admin", "moderator") and current_user.id != user_id:
-        raise HTTPException(status_code=403, detail="Not authorized to remove this member")
+        raise HTTPException(status_code=403, detail="No tienes autorización para eliminar a este miembro")
     group_service.remove_member(db, group_id, user_id)
 
 
@@ -319,7 +322,7 @@ def update_group_member_role(
 ):
     admin_role = group_service.get_member_role(db, group_id, current_user.id)
     if admin_role != "admin":
-        raise HTTPException(status_code=403, detail="Only group admins can change roles")
+        raise HTTPException(status_code=403, detail="Solo los administradores del grupo pueden cambiar roles")
     return group_service.update_member_role(db, group_id, user_id, role)
 
 

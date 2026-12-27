@@ -98,7 +98,7 @@ class StripePaymentProvider(PaymentProvider):
         """Devuelve el evento de Stripe si ``signature`` es válida; en caso contrario, None."""
         stripe = self._client()
         if not settings.STRIPE_WEBHOOK_SECRET:
-            raise ProviderNotConfigured("STRIPE_WEBHOOK_SECRET is not set")
+            raise ProviderNotConfigured("STRIPE_WEBHOOK_SECRET no está configurado")
         try:
             event = stripe.Webhook.construct_event(payload, signature, settings.STRIPE_WEBHOOK_SECRET)
         except (ValueError, stripe.error.SignatureVerificationError):

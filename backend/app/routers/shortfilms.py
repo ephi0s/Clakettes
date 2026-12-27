@@ -58,10 +58,10 @@ def update_shortfilm(
 ):
     existing = get_or_404(db, ShortFilm, shortfilm_id, "Short film")
     if not can_edit_shortfilm(db, current_user, existing):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
     updated = service.update(db, shortfilm_id, shortfilm)
     if not updated:
-        raise HTTPException(status_code=404, detail="Short film not found")
+        raise HTTPException(status_code=404, detail="Cortometraje no encontrado")
     return updated
 
 
@@ -69,8 +69,8 @@ def update_shortfilm(
 def delete_shortfilm(shortfilm_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     existing = get_or_404(db, ShortFilm, shortfilm_id, "Short film")
     if not can_delete_shortfilm(db, current_user, existing):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
     deleted = service.delete(db, shortfilm_id)
     if not deleted:
-        raise HTTPException(status_code=404, detail="Short film not found")
+        raise HTTPException(status_code=404, detail="Cortometraje no encontrado")
     return {"message": "Short film deleted"}

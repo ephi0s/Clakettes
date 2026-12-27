@@ -55,7 +55,7 @@ class UserPrivacyService:
         if user.role == "admin":
             remaining = db.query(User).filter(User.role == "admin", User.is_active, User.id != user.id).count()
             if remaining == 0:
-                raise ValueError("Cannot erase the last active admin account")
+                raise ValueError("No se puede eliminar la última cuenta de administrador activa")
 
         uid = user.id
         summary = {}

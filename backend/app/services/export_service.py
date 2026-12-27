@@ -98,7 +98,7 @@ def export_form_responses_csv(db: Session, form_id: int) -> StringIO:
         .first()
     )
     if not form:
-        raise ValueError("Form not found")
+        raise ValueError("Formulario no encontrado")
 
     fields: list[FormField] = []
     for page in form.pages:

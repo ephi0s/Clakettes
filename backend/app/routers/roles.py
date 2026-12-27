@@ -43,7 +43,7 @@ def list_roles(
 def create_role(role: RoleCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     require_admin(current_user, db)
     if role_service.get_by_name(db, role.name):
-        raise HTTPException(status_code=400, detail="Role already exists")
+        raise HTTPException(status_code=400, detail="El rol ya existe")
     return role_service.create(db, role)
 
 
@@ -69,7 +69,7 @@ def update_role(
     get_or_404(db, Role, role_id, "Role")
     updated = role_service.update(db, role_id, role)
     if not updated:
-        raise HTTPException(status_code=404, detail="Role not found")
+        raise HTTPException(status_code=404, detail="Rol no encontrado")
     return updated
 
 
@@ -79,7 +79,7 @@ def delete_role(role_id: int, db: Session = Depends(get_db), current_user: User 
     get_or_404(db, Role, role_id, "Role")
     deleted = role_service.delete(db, role_id)
     if not deleted:
-        raise HTTPException(status_code=404, detail="Role not found")
+        raise HTTPException(status_code=404, detail="Rol no encontrado")
     return {"message": "Role deleted"}
 
 
@@ -136,7 +136,7 @@ def update_festival_role(
     get_or_404(db, Festival, festival_id, "Festival")
     existing = festival_role_service.get(db, fr_id)
     if not existing or existing.festival_id != festival_id:
-        raise HTTPException(status_code=404, detail="Festival role not found")
+        raise HTTPException(status_code=404, detail="Rol de festival no encontrado")
     require_festival_admin(db, current_user, festival_id)
     updated = festival_role_service.update(db, fr_id, fr)
     return updated
@@ -152,7 +152,7 @@ def delete_festival_role(
     get_or_404(db, Festival, festival_id, "Festival")
     existing = festival_role_service.get(db, fr_id)
     if not existing or existing.festival_id != festival_id:
-        raise HTTPException(status_code=404, detail="Festival role not found")
+        raise HTTPException(status_code=404, detail="Rol de festival no encontrado")
     require_festival_admin(db, current_user, festival_id)
     festival_role_service.delete(db, fr_id)
     return {"message": "Festival role removed"}
@@ -188,7 +188,7 @@ def delete_role_dependency(
 ):
     require_admin(current_user, db)
     if not festival_role_service.remove_dependency(db, dependency_id):
-        raise HTTPException(status_code=404, detail="Dependency not found")
+        raise HTTPException(status_code=404, detail="Dependencia no encontrada")
     return {"message": "Dependency deleted"}
 
 
@@ -222,7 +222,7 @@ def delete_role_conflict(
 ):
     require_admin(current_user, db)
     if not festival_role_service.remove_conflict(db, conflict_id):
-        raise HTTPException(status_code=404, detail="Conflict not found")
+        raise HTTPException(status_code=404, detail="Conflicto no encontrado")
     return {"message": "Conflict deleted"}
 
 

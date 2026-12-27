@@ -114,7 +114,7 @@ async def enforce_chat_rate_limit(request: Request, current_user=Depends(get_cur
     if not allowed:
         raise AppError(
             429,
-            "Chat rate limit exceeded",
+            "Se ha superado el límite de mensajes del chat",
             code="rate_limited",
             headers={"Retry-After": str(retry_after)},
         )

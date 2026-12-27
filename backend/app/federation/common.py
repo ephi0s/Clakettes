@@ -65,7 +65,7 @@ async def _fetch_peer_jwks(issuer: str) -> dict:
 
     domain = issuer.strip().lower() if isinstance(issuer, str) else ""
     if not is_safe_peer_domain(domain):
-        raise ValueError("invalid federation issuer")
+        raise ValueError("emisor de federación no válido")
 
     db = SessionLocal()
     try:
@@ -73,14 +73,14 @@ async def _fetch_peer_jwks(issuer: str) -> dict:
     finally:
         db.close()
     if node is None or not node.allowed or getattr(node, "revoked_at", None) is not None:
-        raise ValueError("federation issuer is not a trusted node")
+        raise ValueError("el emisor de federación no es un nodo de confianza")
 
     jwks_url = f"https://{domain}/api/federation/.well-known/jwks.json"
     async with httpx.AsyncClient(follow_redirects=False, trust_env=False) as client:
         response = await client.get(jwks_url, timeout=10)
         response.raise_for_status()
         if len(response.content) > 1024 * 1024:
-            raise ValueError("JWKS response too large")
+            raise ValueError("la respuesta JWKS es demasiado grande")
         return response.json()
 
 
@@ -93,7 +93,7 @@ def _check_federation_rate_limit(request: Request):
     if not _federation_limiter.check(f"federation:{ip}", 60, 60):
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Too many federation requests. Try again later.",
+            detail="Demasiadas solicitudes de federación. Inténtalo de nuevo más tarde.",
         )
 
 
@@ -109,14 +109,14 @@ def _require_peer(request: Request) -> TrustedNode | None:
     if peer is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="mTLS peer identity required",
+            detail="Se requiere identidad mTLS del par",
         )
     return peer
 
 
 def _require_admin(current_user: User):
     if current_user.role != "admin":
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin only")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Solo administradores")
 
 
 async def get_current_federation_peer(request: Request) -> dict | None:
@@ -177,14 +177,14 @@ async def _resolve_peer_node(request: Request, claimed: str | None = None) -> st
         elif settings.is_production:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="verified peer identity required",
+                detail="Se requiere identidad verificada del par",
             )
     claimed = claimed.strip() if isinstance(claimed, str) else ""
     if domain and claimed and domain != claimed:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No puede actuar en nombre de otro nodo")
     node = domain or claimed
     if not node:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="node required")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Se requiere el nodo")
     return node
 
 
@@ -233,5 +233,5 @@ async def _authorize_user_ref_access(request: Request, db: Session, user: User, 
 
     raise HTTPException(
         status_code=status.HTTP_403_FORBIDDEN,
-        detail=f"Not allowed to {action} this user",
+        detail="No tienes permiso para realizar esta acción sobre este usuario",
     )

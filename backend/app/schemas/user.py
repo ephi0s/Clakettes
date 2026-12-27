@@ -8,7 +8,7 @@ BCRYPT_MAX_BYTES = 72
 def _check_bcrypt_length(value: str | None) -> str | None:
     """bcrypt rechaza entradas de más de 72 bytes; validar antes evita un 500."""
     if value is not None and len(value.encode("utf-8")) > BCRYPT_MAX_BYTES:
-        raise ValueError("Password must be at most 72 bytes")
+        raise ValueError("La contraseña debe tener como máximo 72 bytes")
     return value
 
 
@@ -39,7 +39,7 @@ class UserCreate(UserBase):
     @classmethod
     def validate_password(cls, v):
         if len(v) < 8:
-            raise ValueError("Password must be at least 8 characters")
+            raise ValueError("La contraseña debe tener al menos 8 caracteres")
         return _check_bcrypt_length(v)
 
 
@@ -76,7 +76,7 @@ class UserUpdate(BaseModel):
     @classmethod
     def validate_password(cls, v):
         if v is not None and len(v) < 8:
-            raise ValueError("Password must be at least 8 characters")
+            raise ValueError("La contraseña debe tener al menos 8 caracteres")
         return _check_bcrypt_length(v)
 
 

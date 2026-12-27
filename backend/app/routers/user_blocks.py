@@ -22,7 +22,7 @@ user_block_service = UserBlockService()
 
 def require_owner_or_admin(db: Session, current_user: User, target: User) -> None:
     if current_user.id != target.id and not can_edit_user(db, current_user, target):
-        raise HTTPException(status_code=403, detail="Not allowed")
+        raise HTTPException(status_code=403, detail="No permitido")
 
 
 @router.post("/users/{user_id}/blocks/", response_model=UserBlockResponse, status_code=201)
@@ -36,7 +36,7 @@ def block_user(
     get_or_404(db, User, body.blocked_id, "User")
     require_owner_or_admin(db, current_user, target)
     if body.blocked_id == user_id:
-        raise HTTPException(status_code=400, detail="Cannot block yourself")
+        raise HTTPException(status_code=400, detail="No puedes bloquearte a ti mismo")
     return user_block_service.block(db, user_id, body.blocked_id, body.reason)
 
 
@@ -51,7 +51,7 @@ def unblock_user(
     require_owner_or_admin(db, current_user, target)
     ok = user_block_service.unblock(db, user_id, blocked_id)
     if not ok:
-        raise HTTPException(status_code=404, detail="Block not found")
+        raise HTTPException(status_code=404, detail="Bloqueo no encontrado")
     return {"message": "Unblocked"}
 
 

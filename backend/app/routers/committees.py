@@ -79,7 +79,7 @@ def update_committee(
     require_festival_admin(db, current_user, committee.festival_id)
     updated = committee_service.update(db, committee_id, obj)
     if not updated:
-        raise HTTPException(status_code=404, detail="Committee not found")
+        raise HTTPException(status_code=404, detail="Comité no encontrado")
     return updated
 
 
@@ -93,7 +93,7 @@ def delete_committee(
     require_festival_admin(db, current_user, committee.festival_id)
     deleted = committee_service.delete(db, committee_id)
     if not deleted:
-        raise HTTPException(status_code=404, detail="Committee not found")
+        raise HTTPException(status_code=404, detail="Comité no encontrado")
     return {"message": "Committee deleted"}
 
 
@@ -122,7 +122,7 @@ def add_committee_member(
     data["committee_id"] = committee_id
     existing = committee_member_service.get_membership(db, committee_id, data["user_id"])
     if existing:
-        raise HTTPException(status_code=400, detail="User already a member of this committee")
+        raise HTTPException(status_code=400, detail="El usuario ya es miembro de este comité")
     create_data = CommitteeMemberCreate(**data)
     return committee_member_service.create(db, create_data)
 
@@ -139,7 +139,7 @@ def update_committee_member(
     require_festival_admin(db, current_user, committee.festival_id)
     updated = committee_member_service.update(db, member_id, obj)
     if not updated:
-        raise HTTPException(status_code=404, detail="Member not found")
+        raise HTTPException(status_code=404, detail="Miembro no encontrado")
     return updated
 
 
@@ -154,5 +154,5 @@ def remove_committee_member(
     require_festival_admin(db, current_user, committee.festival_id)
     deleted = committee_member_service.delete(db, member_id)
     if not deleted:
-        raise HTTPException(status_code=404, detail="Member not found")
+        raise HTTPException(status_code=404, detail="Miembro no encontrado")
     return {"message": "Member removed"}

@@ -83,7 +83,7 @@ class ChannelService(BaseService[Channel, ChannelCreate, ChannelUpdate]):
         """Añade un usuario a un canal. Lanza 400 si el canal está lleno (salas privadas)."""
         channel = self.get(db, channel_id)
         if not channel:
-            raise AppError(404, "Channel not found", code="channel_not_found")
+            raise AppError(404, "Canal no encontrado", code="channel_not_found")
 
         # Comprueba si ya es miembro
         existing = (
@@ -96,7 +96,7 @@ class ChannelService(BaseService[Channel, ChannelCreate, ChannelUpdate]):
         )
         if existing:
             if existing.is_active:
-                raise AppError(400, "User is already a member", code="already_member")
+                raise AppError(400, "El usuario ya es miembro", code="already_member")
             existing.is_active = True
             existing.role = role
             db.commit()
@@ -107,7 +107,7 @@ class ChannelService(BaseService[Channel, ChannelCreate, ChannelUpdate]):
         if channel.max_members is not None:
             count = self.get_member_count(db, channel_id)
             if count >= channel.max_members:
-                raise AppError(400, f"Channel is full (max {channel.max_members} members)", code="channel_full")
+                raise AppError(400, f"El canal está lleno (máx. {channel.max_members} miembros)", code="channel_full")
 
         member = ChannelMember(
             channel_id=channel_id,
@@ -131,7 +131,7 @@ class ChannelService(BaseService[Channel, ChannelCreate, ChannelUpdate]):
             .first()
         )
         if not member:
-            raise AppError(404, "Membership not found", code="membership_not_found")
+            raise AppError(404, "Membresía no encontrada", code="membership_not_found")
         member.is_active = False
         db.commit()
 
@@ -181,7 +181,7 @@ class ChannelService(BaseService[Channel, ChannelCreate, ChannelUpdate]):
             .first()
         )
         if not member:
-            raise AppError(404, "Membership not found", code="membership_not_found")
+            raise AppError(404, "Membresía no encontrada", code="membership_not_found")
         member.role = role
         db.commit()
         db.refresh(member)

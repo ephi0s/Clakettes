@@ -21,7 +21,7 @@ class FestivalRulebookBase(BaseModel):
     @classmethod
     def validate_category(cls, v: str) -> str:
         if v not in _VALID_CATEGORIES:
-            raise ValueError(f"Invalid category '{v}'. Valid: {sorted(_VALID_CATEGORIES)}")
+            raise ValueError(f"Categoría '{v}' no válida. Válidas: {sorted(_VALID_CATEGORIES)}")
         return v
 
 
@@ -42,7 +42,7 @@ class FestivalRulebookUpdate(BaseModel):
     @classmethod
     def validate_category(cls, v: str | None) -> str | None:
         if v is not None and v not in _VALID_CATEGORIES:
-            raise ValueError(f"Invalid category '{v}'. Valid: {sorted(_VALID_CATEGORIES)}")
+            raise ValueError(f"Categoría '{v}' no válida. Válidas: {sorted(_VALID_CATEGORIES)}")
         return v
 
 

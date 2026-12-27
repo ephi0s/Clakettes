@@ -55,7 +55,7 @@ def create_location(
 def get_location(location_id: int, db: Session = Depends(get_db)):
     location = service.get_with_details(db, location_id)
     if not location:
-        raise HTTPException(status_code=404, detail="Location not found")
+        raise HTTPException(status_code=404, detail="Ubicación no encontrada")
     return location
 
 
@@ -70,7 +70,7 @@ def update_location(
     require_location_admin(db, current_user, existing)
     updated = service.update(db, location_id, location)
     if not updated:
-        raise HTTPException(status_code=404, detail="Location not found")
+        raise HTTPException(status_code=404, detail="Ubicación no encontrada")
     return updated
 
 
@@ -82,7 +82,7 @@ def update_location_badge(
     current_user: User = Depends(get_current_user),
 ):
     if not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Admin only")
+        raise HTTPException(status_code=403, detail="Solo administradores")
     get_or_404(db, Location, location_id, "Location")
     updated = service.update(db, location_id, LocationUpdate(badge=badge))
     return updated
@@ -98,5 +98,5 @@ def delete_location(
     require_location_admin(db, current_user, existing)
     deleted = service.delete(db, location_id)
     if not deleted:
-        raise HTTPException(status_code=404, detail="Location not found")
+        raise HTTPException(status_code=404, detail="Ubicación no encontrada")
     return {"message": "Location deleted"}

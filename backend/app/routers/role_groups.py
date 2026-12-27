@@ -51,7 +51,7 @@ def create_role_group(
 def get_role_group(group_id: int, db: Session = Depends(get_db)):
     group = role_group_service.get(db, group_id)
     if not group:
-        raise HTTPException(status_code=404, detail="Role group not found")
+        raise HTTPException(status_code=404, detail="Grupo de roles no encontrado")
     return group
 
 
@@ -65,7 +65,7 @@ def update_role_group(
     require_admin(current_user, db)
     existing = role_group_service.get(db, group_id)
     if not existing:
-        raise HTTPException(status_code=404, detail="Role group not found")
+        raise HTTPException(status_code=404, detail="Grupo de roles no encontrado")
     return role_group_service.update(db, group_id, obj)
 
 
@@ -78,7 +78,7 @@ def delete_role_group(
     require_admin(current_user, db)
     deleted = role_group_service.delete(db, group_id)
     if not deleted:
-        raise HTTPException(status_code=404, detail="Role group not found")
+        raise HTTPException(status_code=404, detail="Grupo de roles no encontrado")
     return {"message": "Role group deleted"}
 
 
@@ -91,7 +91,7 @@ def list_group_memberships(
 ):
     group = role_group_service.get(db, group_id)
     if not group:
-        raise HTTPException(status_code=404, detail="Role group not found")
+        raise HTTPException(status_code=404, detail="Grupo de roles no encontrado")
     return role_group_membership_service.get_by_group_paginated(db, group_id, page, size)
 
 
@@ -105,10 +105,10 @@ def create_group_membership(
     require_admin(current_user, db)
     group = role_group_service.get(db, group_id)
     if not group:
-        raise HTTPException(status_code=404, detail="Role group not found")
+        raise HTTPException(status_code=404, detail="Grupo de roles no encontrado")
     role_obj = role_service.get(db, obj.role_id)
     if not role_obj:
-        raise HTTPException(status_code=404, detail="Role not found")
+        raise HTTPException(status_code=404, detail="Rol no encontrado")
     data = obj.model_dump()
     data["group_id"] = group_id
     create_data = RoleGroupMembershipCreate(**data)
@@ -125,7 +125,7 @@ def update_group_membership(
     require_admin(current_user, db)
     updated = role_group_membership_service.update(db, membership_id, obj)
     if not updated:
-        raise HTTPException(status_code=404, detail="Membership not found")
+        raise HTTPException(status_code=404, detail="Membresía no encontrada")
     return updated
 
 
@@ -138,5 +138,5 @@ def delete_group_membership(
     require_admin(current_user, db)
     deleted = role_group_membership_service.delete(db, membership_id)
     if not deleted:
-        raise HTTPException(status_code=404, detail="Membership not found")
+        raise HTTPException(status_code=404, detail="Membresía no encontrada")
     return {"message": "Membership deleted"}

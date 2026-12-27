@@ -86,14 +86,14 @@ def _strip_video_mutagen(path: Path, content_type: str) -> None:
         if media.tags:
             media.delete()
     else:
-        raise AppError(422, "WebM uploads require ffmpeg for metadata removal", code="webm_requires_ffmpeg")
+        raise AppError(422, "Las subidas WebM requieren ffmpeg para eliminar metadatos", code="webm_requires_ffmpeg")
 
 
 def _strip_video(path: Path, content_type: str) -> None:
     if _strip_video_ffmpeg(path):
         return
     if shutil.which("ffmpeg"):
-        raise AppError(422, "Video metadata could not be removed", code="video_metadata_removal_failed")
+        raise AppError(422, "No se pudieron eliminar los metadatos del vídeo", code="video_metadata_removal_failed")
     logger.warning("ffmpeg not found, using mutagen fallback for %s", path.name)
     _strip_video_mutagen(path, content_type)
 

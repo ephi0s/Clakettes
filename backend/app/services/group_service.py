@@ -31,7 +31,7 @@ VALID_MEMBER_ROLES = ("admin", "moderator", "member")
 
 def _validate_member_role(role: str) -> None:
     if role not in VALID_MEMBER_ROLES:
-        raise AppError(422, "Invalid group member role", code="invalid_role")
+        raise AppError(422, "Rol de miembro de grupo no válido", code="invalid_role")
 
 
 class GroupService(BaseService[Group, GroupCreate, GroupUpdate]):
@@ -86,7 +86,7 @@ class GroupService(BaseService[Group, GroupCreate, GroupUpdate]):
         _validate_member_role(role)
         group = self.get(db, group_id)
         if not group:
-            raise AppError(404, "Group not found", code="group_not_found")
+            raise AppError(404, "Grupo no encontrado", code="group_not_found")
 
         existing = (
             db.query(GroupMember)
@@ -98,7 +98,7 @@ class GroupService(BaseService[Group, GroupCreate, GroupUpdate]):
         )
         if existing:
             if existing.is_active:
-                raise AppError(400, "User is already a member", code="already_member")
+                raise AppError(400, "El usuario ya es miembro", code="already_member")
             existing.is_active = True
             existing.role = role
             db.commit()
@@ -108,7 +108,7 @@ class GroupService(BaseService[Group, GroupCreate, GroupUpdate]):
         if group.max_members is not None:
             count = self.get_member_count(db, group_id)
             if count >= group.max_members:
-                raise AppError(400, f"Group is full (max {group.max_members} members)", code="group_full")
+                raise AppError(400, f"El grupo está lleno (máx. {group.max_members} miembros)", code="group_full")
 
         member = GroupMember(
             group_id=group_id,
@@ -131,7 +131,7 @@ class GroupService(BaseService[Group, GroupCreate, GroupUpdate]):
             .first()
         )
         if not member:
-            raise AppError(404, "Membership not found", code="membership_not_found")
+            raise AppError(404, "Membresía no encontrada", code="membership_not_found")
         member.is_active = False
         db.commit()
 
@@ -178,7 +178,7 @@ class GroupService(BaseService[Group, GroupCreate, GroupUpdate]):
             .first()
         )
         if not member:
-            raise AppError(404, "Membership not found", code="membership_not_found")
+            raise AppError(404, "Membresía no encontrada", code="membership_not_found")
         member.role = role
         db.commit()
         db.refresh(member)

@@ -82,10 +82,10 @@ def create_reservation(
 ):
     get_or_404(db, Event, event_id, "Event")
     if reservation.event_id != event_id:
-        raise HTTPException(status_code=400, detail="event_id does not match the URL")
+        raise HTTPException(status_code=400, detail="event_id no coincide con la URL")
     result = reservation_service.create_with_attendees(db, current_user.id, reservation)
     if not result:
-        raise HTTPException(status_code=400, detail="Could not create reservation")
+        raise HTTPException(status_code=400, detail="No se pudo crear la reserva")
     return result
 
 
@@ -102,7 +102,7 @@ def update_reservation(
         require_festival_admin(db, current_user, event.festival_id)
     updated = reservation_service.update(db, reservation_id, reservation)
     if not updated:
-        raise HTTPException(status_code=404, detail="Reservation not found")
+        raise HTTPException(status_code=404, detail="Reserva no encontrada")
     return updated
 
 
@@ -118,7 +118,7 @@ def confirm_reservation(
         require_festival_admin(db, current_user, event.festival_id)
     result = reservation_service.confirm(db, reservation_id)
     if not result:
-        raise HTTPException(status_code=400, detail="Could not confirm reservation")
+        raise HTTPException(status_code=400, detail="No se pudo confirmar la reserva")
     return {"message": "Reservation confirmed", "reservation": result}
 
 
@@ -134,7 +134,7 @@ def cancel_reservation(
         require_festival_admin(db, current_user, event.festival_id)
     result = reservation_service.cancel(db, reservation_id)
     if not result:
-        raise HTTPException(status_code=400, detail="Could not cancel reservation")
+        raise HTTPException(status_code=400, detail="No se pudo cancelar la reserva")
     return {"message": "Reservation cancelled", "reservation": result}
 
 
@@ -150,7 +150,7 @@ def delete_reservation(
         require_festival_admin(db, current_user, event.festival_id)
     result = reservation_service.delete(db, reservation_id)
     if not result:
-        raise HTTPException(status_code=404, detail="Reservation not found")
+        raise HTTPException(status_code=404, detail="Reserva no encontrada")
     return {"message": "Reservation deleted"}
 
 
@@ -185,7 +185,7 @@ def create_attendee(
     if attendee.seat_id:
         seat = get_or_404(db, EventSeat, attendee.seat_id, "Seat")
         if seat.status != SeatStatus.AVAILABLE.value:
-            raise HTTPException(status_code=400, detail="Seat is not available")
+            raise HTTPException(status_code=400, detail="El asiento no está disponible")
     return attendee_service.create_with_seat(db, attendee, event_id, current_user.id)
 
 
@@ -215,7 +215,7 @@ def update_attendee(
         require_festival_admin(db, current_user, event.festival_id)
     updated = attendee_service.update(db, attendee_id, attendee)
     if not updated:
-        raise HTTPException(status_code=404, detail="Attendee not found")
+        raise HTTPException(status_code=404, detail="Asistente no encontrado")
     return updated
 
 
@@ -231,7 +231,7 @@ def check_in_attendee(
         require_festival_admin(db, current_user, event.festival_id)
     result = attendee_service.check_in(db, attendee_id)
     if not result:
-        raise HTTPException(status_code=404, detail="Attendee not found")
+        raise HTTPException(status_code=404, detail="Asistente no encontrado")
     return {"message": "Check-in successful", "attendee": result}
 
 
@@ -249,7 +249,7 @@ def export_event_attendees_csv(
 ):
     event = load_event_for_attendee_export(db, event_id)
     if event is None:
-        raise HTTPException(status_code=404, detail="Event not found")
+        raise HTTPException(status_code=404, detail="Evento no encontrado")
     require_festival_admin(db, current_user, event.festival_id)
     csv_buffer = export_attendees_csv(event)
     return StreamingResponse(
@@ -271,7 +271,7 @@ def delete_attendee(
         require_festival_admin(db, current_user, event.festival_id)
     result = attendee_service.delete_with_seat_release(db, attendee_id)
     if not result:
-        raise HTTPException(status_code=404, detail="Attendee not found")
+        raise HTTPException(status_code=404, detail="Asistente no encontrado")
     return {"message": "Attendee removed"}
 
 
@@ -296,7 +296,7 @@ def assign_vip(
     if seat_id:
         seat = get_or_404(db, EventSeat, seat_id, "Seat")
         if seat.status != SeatStatus.AVAILABLE.value:
-            raise HTTPException(status_code=400, detail="Seat is not available")
+            raise HTTPException(status_code=400, detail="El asiento no está disponible")
     return attendee_service.assign_vip(db, event_id, user_id, current_user.id, seat_id, ticket_type_id, is_hidden)
 
 
@@ -318,5 +318,5 @@ def get_my_reservation(
 ):
     reservation = reservation_service.get_by_user_and_event(db, current_user.id, event_id)
     if not reservation:
-        raise HTTPException(status_code=404, detail="No reservation found")
+        raise HTTPException(status_code=404, detail="No se encontró ninguna reserva")
     return reservation

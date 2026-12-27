@@ -39,8 +39,8 @@ def revoke_location_tag(
     current_user: User = Depends(get_current_user),
 ):
     if not is_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin only")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Solo administradores")
     tag = tag_service.revoke_tag(db, tag_id)
     if not tag:
-        raise HTTPException(status_code=404, detail="Tag not found")
+        raise HTTPException(status_code=404, detail="Etiqueta no encontrada")
     return {"message": "Tag revoked"}

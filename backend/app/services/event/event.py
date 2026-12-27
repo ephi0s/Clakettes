@@ -73,7 +73,7 @@ class EventService(BaseService[Event, EventCreate, EventUpdate]):
         }
         invalid = [film_id for film_id in shortfilm_ids if film_id not in valid]
         if invalid:
-            raise ValueError(f"Short films do not belong to festival {festival_id}: {invalid}")
+            raise ValueError(f"Los cortometrajes no pertenecen al festival {festival_id}: {invalid}")
 
     def set_screenings(self, db: Session, event: Event, shortfilm_ids: list[int]) -> Event:
         from app.models.event_screening import EventScreening
@@ -90,7 +90,7 @@ class EventService(BaseService[Event, EventCreate, EventUpdate]):
             }
             invalid = [i for i in wanted if i not in found]
             if invalid:
-                raise ValueError(f"Short films do not belong to festival {event.festival_id}: {invalid}")
+                raise ValueError(f"Los cortometrajes no pertenecen al festival {event.festival_id}: {invalid}")
             wanted = [i for i in wanted if i in found]
         previous = {
             row.shortfilm_id: {

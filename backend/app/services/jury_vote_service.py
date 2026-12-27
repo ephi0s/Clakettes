@@ -103,20 +103,20 @@ class JuryVoteService:
         - La obra no debe estar descalificada en el cribado del festival.
         """
         if not (0 <= score <= 10):
-            raise ValueError("Score must be between 0 and 10")
+            raise ValueError("La puntuación debe estar entre 0 y 10")
         if not self._is_jury_or_above(db, juror_id, festival_id):
             raise PermissionError("User is not a jury member for this festival")
         if self._already_voted(db, festival_id, juror_id, shortfilm_id):
-            raise ValueError("Juror already voted for this shortfilm in this festival")
+            raise ValueError("El jurado ya ha votado este cortometraje en este festival")
         # Verificar que el festival y el shortfilm existan
         festival = db.query(Festival).filter(Festival.id == festival_id).first()
         if festival is None:
-            raise ValueError("Festival not found")
+            raise ValueError("Festival no encontrado")
         shortfilm = db.query(ShortFilm).filter(ShortFilm.id == shortfilm_id).first()
         if shortfilm is None:
-            raise ValueError("ShortFilm not found")
+            raise ValueError("Cortometraje no encontrado")
         if shortfilm.festival_id != festival_id:
-            raise ValueError("ShortFilm does not belong to this festival")
+            raise ValueError("El cortometraje no pertenece a este festival")
         # Elegibilidad por cribado: no votar obras descalificadas.
         eligible, reason = self._is_eligible_for_voting(db, festival_id, shortfilm_id)
         if not eligible:

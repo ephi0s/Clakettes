@@ -28,7 +28,7 @@ def add_location(
 ):
     shortfilm = get_or_404(db, ShortFilm, shortfilm_id, "Short film")
     if not can_edit_shortfilm(db, current_user, shortfilm):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
     try:
         return service.create_link(db, shortfilm_id, data, current_user.id)
     except ValueError as e:
@@ -45,10 +45,10 @@ def update_location(
 ):
     shortfilm = get_or_404(db, ShortFilm, shortfilm_id, "Short film")
     if not can_edit_shortfilm(db, current_user, shortfilm):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
     updated = service.update_link(db, sfloc_id, data)
     if not updated:
-        raise HTTPException(status_code=404, detail="Film-location link not found")
+        raise HTTPException(status_code=404, detail="Enlace película-ubicación no encontrado")
     return updated
 
 
@@ -61,8 +61,8 @@ def remove_location(
 ):
     shortfilm = get_or_404(db, ShortFilm, shortfilm_id, "Short film")
     if not can_edit_shortfilm(db, current_user, shortfilm):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
     deleted = service.delete(db, sfloc_id)
     if not deleted:
-        raise HTTPException(status_code=404, detail="Film-location link not found")
+        raise HTTPException(status_code=404, detail="Enlace película-ubicación no encontrado")
     return {"message": "Location removed from film"}

@@ -82,7 +82,7 @@ def _validate_visibility_scope(value: str | None) -> str | None:
     if value not in _VALID_VISIBILITY_SCOPES:
         raise HTTPException(
             status_code=422,
-            detail=f"Invalid visibility_scope '{value}'. Expected one of: {sorted(_VALID_VISIBILITY_SCOPES)}",
+            detail=f"visibility_scope '{value}' no válido. Valores esperados: {sorted(_VALID_VISIBILITY_SCOPES)}",
         )
     return value
 
@@ -121,7 +121,7 @@ def export_festival_events_ics(
 ):
     festival = load_festival_for_export(db, festival_id)
     if festival is None:
-        raise HTTPException(status_code=404, detail="Festival not found")
+        raise HTTPException(status_code=404, detail="Festival no encontrado")
     require_festival_admin(db, current_user, festival_id)
     ics_content = export_events_ics(festival)
     return StreamingResponse(
@@ -145,7 +145,10 @@ def create_event(
         db, festival_id, event.venue, _to_naive_utc(event.start_date), _to_naive_utc(event.end_date)
     )
     if conflict:
-        raise HTTPException(status_code=409, detail=f"Schedule conflict with event {conflict.id} in '{event.venue}'")
+        raise HTTPException(
+            status_code=409,
+            detail=f"Conflicto de horario con el evento {conflict.id} en '{event.venue}'",
+        )
     created = event_service.create(db, event, festival_id=festival_id, created_by=current_user.id)
     return event_service.set_visible_roles(db, created, event.visible_role_ids)
 
@@ -173,10 +176,13 @@ def update_event(
         db, existing.festival_id, new_venue, new_start, new_end, exclude_event_id=event_id
     )
     if conflict:
-        raise HTTPException(status_code=409, detail=f"Schedule conflict with event {conflict.id} in '{new_venue}'")
+        raise HTTPException(
+            status_code=409,
+            detail=f"Conflicto de horario con el evento {conflict.id} en '{new_venue}'",
+        )
     updated = event_service.update(db, event_id, event)
     if not updated:
-        raise HTTPException(status_code=404, detail="Event not found")
+        raise HTTPException(status_code=404, detail="Evento no encontrado")
     return updated
 
 
@@ -190,7 +196,7 @@ def delete_event(
     require_festival_admin(db, current_user, existing.festival_id)
     result = event_service.delete(db, event_id)
     if not result:
-        raise HTTPException(status_code=404, detail="Event not found")
+        raise HTTPException(status_code=404, detail="Evento no encontrado")
     return {"message": "Event deleted"}
 
 
@@ -321,7 +327,7 @@ def set_screening_status(
     require_festival_admin(db, current_user, event.festival_id)
     row = event_service.set_screening_status(db, event_id, shortfilm_id, body.status.value, body.status_reason)
     if not row:
-        raise HTTPException(status_code=404, detail="Screening not found")
+        raise HTTPException(status_code=404, detail="Proyección no encontrada")
     return {
         "event_id": event_id,
         "shortfilm_id": shortfilm_id,
@@ -351,7 +357,7 @@ def set_screening_notes(
         current_user.id,
     )
     if not row:
-        raise HTTPException(status_code=404, detail="Screening not found")
+        raise HTTPException(status_code=404, detail="Proyección no encontrada")
     return {
         "event_id": event_id,
         "shortfilm_id": shortfilm_id,

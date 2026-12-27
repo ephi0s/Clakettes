@@ -46,7 +46,7 @@ def create_participant_tag(
 ):
     require_admin(current_user, db)
     if tag_service.get_by_name(db, tag.name):
-        raise HTTPException(status_code=400, detail="Tag already exists")
+        raise HTTPException(status_code=400, detail="La etiqueta ya existe")
     return tag_service.create(db, tag)
 
 
@@ -66,7 +66,7 @@ def update_participant_tag(
     require_admin(current_user, db)
     updated = tag_service.update(db, tag_id, tag)
     if not updated:
-        raise HTTPException(status_code=404, detail="Tag not found")
+        raise HTTPException(status_code=404, detail="Etiqueta no encontrada")
     return updated
 
 
@@ -79,7 +79,7 @@ def delete_participant_tag(
     require_admin(current_user, db)
     deleted = tag_service.delete(db, tag_id)
     if not deleted:
-        raise HTTPException(status_code=404, detail="Tag not found")
+        raise HTTPException(status_code=404, detail="Etiqueta no encontrada")
     return {"message": "Tag deleted"}
 
 
@@ -115,7 +115,7 @@ def create_festival_participant_tag(
     data["festival_id"] = festival_id
     existing = festival_tag_service.get_by_festival_and_tag(db, festival_id, fpt.tag_id)
     if existing:
-        raise HTTPException(status_code=400, detail="Festival tag already configured")
+        raise HTTPException(status_code=400, detail="La etiqueta del festival ya está configurada")
     create_data = FestivalParticipantTagCreate(**data)
     return festival_tag_service.create(db, create_data)
 
@@ -131,7 +131,7 @@ def update_festival_participant_tag(
     get_or_404(db, Festival, festival_id, "Festival")
     existing = festival_tag_service.get(db, fpt_id)
     if not existing or existing.festival_id != festival_id:
-        raise HTTPException(status_code=404, detail="Festival tag not found")
+        raise HTTPException(status_code=404, detail="Etiqueta de festival no encontrada")
     require_festival_admin(db, current_user, festival_id)
     updated = festival_tag_service.update(db, fpt_id, fpt)
     return updated
@@ -147,7 +147,7 @@ def delete_festival_participant_tag(
     get_or_404(db, Festival, festival_id, "Festival")
     existing = festival_tag_service.get(db, fpt_id)
     if not existing or existing.festival_id != festival_id:
-        raise HTTPException(status_code=404, detail="Festival tag not found")
+        raise HTTPException(status_code=404, detail="Etiqueta de festival no encontrada")
     require_festival_admin(db, current_user, festival_id)
     festival_tag_service.delete(db, fpt_id)
     return {"message": "Festival tag removed"}

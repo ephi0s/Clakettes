@@ -22,7 +22,7 @@ def follow_user(
     current_user: User = Depends(get_current_user),
 ):
     if user_id == current_user.id:
-        raise HTTPException(status_code=400, detail="Cannot follow yourself")
+        raise HTTPException(status_code=400, detail="No puedes seguirte a ti mismo")
     get_or_404(db, User, user_id, "User")
     return follow_service.follow(db, current_user.id, user_id)
 

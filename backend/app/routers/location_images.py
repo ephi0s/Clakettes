@@ -62,5 +62,5 @@ def delete_location_image(
     require_location_admin(db, current_user, location)
     removed = image_service.remove_image(db, image_id)
     if not removed:
-        raise HTTPException(status_code=404, detail="Image not found")
+        raise HTTPException(status_code=404, detail="Imagen no encontrada")
     return {"message": "Image removed"}

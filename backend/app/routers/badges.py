@@ -57,14 +57,14 @@ def _require_feature(db: Session, user: User | None) -> None:
         return
     if setting_service.is_badges_enabled(db):
         return
-    raise HTTPException(status_code=403, detail="Badges are disabled")
+    raise HTTPException(status_code=403, detail="Las insignias están deshabilitadas")
 
 
 def _validate_conditions_shape(conditions: dict | None) -> None:
     if conditions is None:
         return
     if conditions.get("type") not in {"manual", "veteran", "role", "award", "popular"}:
-        raise HTTPException(status_code=422, detail="Unknown condition type")
+        raise HTTPException(status_code=422, detail="Tipo de condición desconocido")
 
 
 def _check_svg(data: bytes) -> bool:
@@ -183,13 +183,13 @@ async def upload_badge_image(
     badge = get_or_404(db, Badge, badge_id, "Badge")
     ext = Path(file.filename or "").suffix.lower()
     if ext not in BADGE_ALLOWED:
-        raise HTTPException(status_code=400, detail="Image must be SVG (preferred), PNG, JPG or WebP")
+        raise HTTPException(status_code=400, detail="La imagen debe ser SVG (preferido), PNG, JPG o WebP")
     data = await file.read()
     if not data or len(data) > BADGE_MAX_SIZE:
-        raise HTTPException(status_code=413, detail="Image too large (max 2 MB)")
+        raise HTTPException(status_code=413, detail="La imagen es demasiado grande (máx. 2 MB)")
     valid = _check_svg(data) if ext == ".svg" else _check_raster(data, ext)
     if not valid:
-        raise HTTPException(status_code=400, detail="Invalid image content")
+        raise HTTPException(status_code=400, detail="Contenido de imagen no válido")
     BADGE_DIR.mkdir(parents=True, exist_ok=True)
     filename = f"{uuid.uuid4().hex}{ext}"
     (BADGE_DIR / filename).write_bytes(data)
@@ -223,10 +223,10 @@ def assign_badge(
     _require_feature(db, current_user)
     badge = get_or_404(db, Badge, badge_id, "Badge")
     if not badge.is_active:
-        raise HTTPException(status_code=422, detail="Badge is not active")
+        raise HTTPException(status_code=422, detail="La insignia no está activa")
     targets = [payload.target_user_id is not None, payload.target_festival_id is not None]
     if sum(targets) != 1:
-        raise HTTPException(status_code=422, detail="Exactly one target (user or festival) is required")
+        raise HTTPException(status_code=422, detail="Se requiere exactamente un destino (usuario o festival)")
     if payload.target_user_id is not None:
         get_or_404(db, User, payload.target_user_id, "User")
     if payload.target_festival_id is not None:
@@ -238,15 +238,18 @@ def assign_badge(
     else:
         grant_festival_id = badge.festival_id or payload.grant_festival_id
         if grant_festival_id is None:
-            raise HTTPException(status_code=422, detail="grant_festival_id is required for festival badges")
+            raise HTTPException(status_code=422, detail="Se requiere grant_festival_id para insignias de festival")
         get_or_404(db, Festival, grant_festival_id, "Festival")
         if not (is_admin(current_user) or can_manage_festival(db, current_user, grant_festival_id)):
-            raise HTTPException(status_code=403, detail="Only the festival management can grant this badge")
+            raise HTTPException(
+                status_code=403,
+                detail="Solo la organización del festival puede conceder esta insignia",
+            )
 
     if badge.require_conditions and payload.target_user_id is not None:
         eligible, reason = check_eligibility(db, badge, payload.target_user_id)
         if not eligible and not (payload.force and is_admin(current_user)):
-            raise HTTPException(status_code=422, detail=f"Conditions not met: {reason}")
+            raise HTTPException(status_code=422, detail=f"No se cumplen las condiciones: {reason}")
 
     return badge_service.grant(
         db,
@@ -271,7 +274,7 @@ def delete_assignment(
     if not allowed and assignment.grant_festival_id is not None:
         allowed = can_manage_festival(db, current_user, assignment.grant_festival_id)
     if not allowed:
-        raise HTTPException(status_code=403, detail="Not allowed to remove this badge")
+        raise HTTPException(status_code=403, detail="No tienes permiso para eliminar esta insignia")
     db.delete(assignment)
     db.commit()
     return {"message": "Badge assignment deleted"}

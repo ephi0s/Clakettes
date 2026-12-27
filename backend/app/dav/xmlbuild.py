@@ -51,7 +51,7 @@ def sub_xml(parent: Element, qname: str, inner_xml: str) -> None:
     try:
         fragment = ET.fromstring(f"<root>{inner_xml}</root>")
     except ET.ParseError as exc:
-        raise ValueError(f"Invalid XML fragment: {exc}") from exc
+        raise ValueError(f"Fragmento XML no válido: {exc}") from exc
     target = el(qname)
     for item in list(fragment):
         target.append(item)
@@ -106,7 +106,7 @@ def parse_body(body: bytes | None) -> Element | None:
     try:
         root = ET.fromstring(data)
     except ET.ParseError as exc:
-        raise ValueError("malformed xml") from exc
+        raise ValueError("XML mal formado") from exc
     return root
 
 
@@ -146,4 +146,4 @@ def request_depth(request: Request) -> int:
         return 1
     if depth_stripped == "infinity":
         return 2**31 - 1
-    raise ValueError("invalid depth")
+    raise ValueError("profundidad no válida")

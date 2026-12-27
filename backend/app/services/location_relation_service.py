@@ -30,7 +30,7 @@ class LocationRelationService(BaseService[LocationRelation, LocationRelationCrea
             .first()
         )
         if existing:
-            raise ValueError("Relation already exists")
+            raise ValueError("La relación ya existe")
         db_obj = LocationRelation(
             location_id=location_id,
             related_location_id=data.related_location_id,

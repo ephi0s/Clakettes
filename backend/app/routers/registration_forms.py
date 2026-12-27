@@ -81,7 +81,7 @@ def get_registration_form(
     get_or_404(db, Festival, festival_id, "Festival")
     form = form_service.get(db, form_id)
     if not form or form.festival_id != festival_id:
-        raise HTTPException(status_code=404, detail="Form not found in this festival")
+        raise HTTPException(status_code=404, detail="Formulario no encontrado en este festival")
     return form
 
 
@@ -148,7 +148,7 @@ def update_registration_form(
     get_or_404(db, Festival, festival_id, "Festival")
     existing = get_or_404(db, RegistrationForm, form_id, "Form")
     if existing.festival_id != festival_id:
-        raise HTTPException(status_code=404, detail="Form not found in this festival")
+        raise HTTPException(status_code=404, detail="Formulario no encontrado en este festival")
     require_festival_admin(db, current_user, festival_id)
     updated = form_service.update(db, form_id, form)
     return updated
@@ -164,7 +164,7 @@ def delete_registration_form(
     get_or_404(db, Festival, festival_id, "Festival")
     existing = get_or_404(db, RegistrationForm, form_id, "Form")
     if existing.festival_id != festival_id:
-        raise HTTPException(status_code=404, detail="Form not found in this festival")
+        raise HTTPException(status_code=404, detail="Formulario no encontrado en este festival")
     require_festival_admin(db, current_user, festival_id)
     form_service.delete(db, form_id)
     return {"message": "Registration form deleted"}
@@ -175,7 +175,7 @@ def get_public_form_by_token(token: str, db: Session = Depends(get_db)):
     """Accede a un formulario de inscripción mediante token público/único (sin auth)."""
     form = form_service.get_public_by_token(db, token)
     if not form:
-        raise HTTPException(status_code=404, detail="Form not found or link expired")
+        raise HTTPException(status_code=404, detail="Formulario no encontrado o enlace caducado")
     return form
 
 
@@ -188,11 +188,14 @@ def register_via_public_link(
 ):
     """Se inscribe en un festival mediante un enlace público/único."""
     if not current_user:
-        raise HTTPException(status_code=401, detail="Authentication required to complete registration")
+        raise HTTPException(status_code=401, detail="Se requiere autenticación para completar la inscripción")
     registration.link_token = token
     result = reg_service.register_user(db, current_user.id, registration)
     if not result:
-        raise HTTPException(status_code=400, detail="Could not complete registration. Link may be invalid or expired.")
+        raise HTTPException(
+            status_code=400,
+            detail="No se pudo completar la inscripción. El enlace puede ser inválido o haber caducado.",
+        )
     return result
 
 
@@ -268,7 +271,7 @@ def regenerate_registration_form_link(
 def _get_link_or_404(db, form_id: int, link_id: int):
     link = link_service.get(db, link_id)
     if not link or link.form_id != form_id:
-        raise HTTPException(status_code=404, detail="Link not found")
+        raise HTTPException(status_code=404, detail="Enlace no encontrado")
     return link
 
 
@@ -356,7 +359,7 @@ def update_registration_form_section(
     form = get_or_404(db, RegistrationForm, form_id, "Form")
     existing = section_service.get(db, section_id)
     if not existing or existing.form_id != form_id:
-        raise HTTPException(status_code=404, detail="Section not found in form")
+        raise HTTPException(status_code=404, detail="Sección no encontrada en el formulario")
     require_festival_admin(db, current_user, form.festival_id)
     updated = section_service.update_with_relations(db, section_id, section)
     return updated
@@ -372,7 +375,7 @@ def delete_registration_form_section(
     form = get_or_404(db, RegistrationForm, form_id, "Form")
     existing = section_service.get(db, section_id)
     if not existing or existing.form_id != form_id:
-        raise HTTPException(status_code=404, detail="Section not found in form")
+        raise HTTPException(status_code=404, detail="Sección no encontrada en el formulario")
     require_festival_admin(db, current_user, form.festival_id)
     section_service.delete(db, section_id)
     return {"message": "Section deleted"}

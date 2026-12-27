@@ -90,7 +90,7 @@ class TestRolesCreate:
         client.post("/api/roles/", json={"name": "dupe", "display_name": "First"}, headers=headers)
         response = client.post("/api/roles/", json={"name": "dupe", "display_name": "Second"}, headers=headers)
         assert response.status_code == 400
-        assert "already exists" in response.text.lower()
+        assert "ya existe" in response.text.lower()
 
 
 class TestRolesGet:
@@ -797,7 +797,7 @@ class TestFestivalParticipantTagsCreate:
             headers=admin_h,
         )
         assert response.status_code == 400
-        assert "already configured" in response.text.lower()
+        assert "ya está configurada" in response.text.lower()
 
     def test_create_festival_not_found(self, client, auth_headers):
         headers, _ = auth_headers
@@ -1073,7 +1073,7 @@ class TestUserRolesAssign:
             headers=admin_h,
         )
         assert response.status_code == 400
-        assert "already has this role" in response.text.lower()
+        assert "ya tiene este rol" in response.text.lower()
 
     def test_assign_user_not_found(self, client, auth_headers):
         headers, _ = auth_headers
@@ -1328,7 +1328,7 @@ class TestUserParticipantTagsAssign:
             headers=admin_h,
         )
         assert response.status_code == 400
-        assert "already has this tag" in response.text.lower()
+        assert "ya tiene esta etiqueta" in response.text.lower()
 
     def test_assign_user_not_found(self, client, auth_headers):
         headers, _ = auth_headers
@@ -2835,7 +2835,7 @@ class TestCommitteeMembersAdd:
             headers=admin_h,
         )
         assert response.status_code == 400
-        assert "already a member" in response.text.lower()
+        assert "ya es miembro" in response.text.lower()
 
     def test_add_committee_not_found(self, client, auth_headers):
         headers, _ = auth_headers
@@ -3540,7 +3540,7 @@ class TestRoleDependencyAndConflictWrites:
         assert client.delete(f"/api/role-dependencies/{created['id']}", headers=headers).status_code == 200
         response = client.delete(f"/api/role-dependencies/{created['id']}", headers=headers)
         assert response.status_code == 404
-        assert "not found" in response.text.lower()
+        assert "no encontrad" in response.text.lower()
 
     def test_delete_dependency_not_found(self, client, admin_headers):
         headers, _ = admin_headers
@@ -3645,7 +3645,7 @@ class TestRoleDependencyAndConflictWrites:
         assert client.delete(f"/api/role-conflicts/{created['id']}", headers=headers).status_code == 200
         response = client.delete(f"/api/role-conflicts/{created['id']}", headers=headers)
         assert response.status_code == 404
-        assert "not found" in response.text.lower()
+        assert "no encontrad" in response.text.lower()
 
     def test_delete_conflict_not_found(self, client, admin_headers):
         headers, _ = admin_headers

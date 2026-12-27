@@ -175,7 +175,7 @@ async def get_current_user(
     """Dependencia FastAPI: valida el bearer token y devuelve el usuario o 401."""
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Could not validate credentials",
+        detail="No se pudieron validar las credenciales",
         headers={"WWW-Authenticate": "Bearer"},
     )
     result = validate_access_token(db, token)

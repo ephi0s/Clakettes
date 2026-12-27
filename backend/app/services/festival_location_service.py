@@ -30,7 +30,7 @@ class FestivalLocationService(BaseService[FestivalLocation, FestivalLocationCrea
             .first()
         )
         if existing:
-            raise ValueError("Location already linked to this festival")
+            raise ValueError("La ubicación ya está vinculada a este festival")
         db_obj = FestivalLocation(festival_id=festival_id, location_id=location_id)
         db.add(db_obj)
         db.commit()

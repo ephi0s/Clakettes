@@ -86,7 +86,7 @@ def delete_channel(
     require_channel_admin(db, current_user, channel)
     result = service.soft_delete(db, channel_id)
     if not result:
-        raise HTTPException(status_code=404, detail="Channel not found")
+        raise HTTPException(status_code=404, detail="Canal no encontrado")
     return {"message": "Channel deactivated"}
 
 

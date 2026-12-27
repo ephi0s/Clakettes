@@ -55,7 +55,7 @@ def export_festival_registrations_csv(
 ):
     festival = load_festival_for_export(db, festival_id)
     if festival is None:
-        raise HTTPException(status_code=404, detail="Festival not found")
+        raise HTTPException(status_code=404, detail="Festival no encontrado")
     require_festival_admin(db, current_user, festival_id)
     csv_buffer = export_registrations_csv(festival)
     return StreamingResponse(
@@ -73,7 +73,7 @@ def export_festival_registrations_pdf(
 ):
     festival = load_festival_for_export(db, festival_id)
     if festival is None:
-        raise HTTPException(status_code=404, detail="Festival not found")
+        raise HTTPException(status_code=404, detail="Festival no encontrado")
     require_festival_admin(db, current_user, festival_id)
     pdf_bytes = export_registrations_pdf(festival)
     return Response(
@@ -93,7 +93,7 @@ def list_user_registrations(
 ):
     get_or_404(db, User, user_id, "User")
     if user_id != current_user.id and not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Not enough permissions")
+        raise HTTPException(status_code=403, detail="Permisos insuficientes")
     return reg_service.get_by_user_paginated(db, user_id, page, size)
 
 
@@ -109,7 +109,7 @@ def modify_registration(
     require_festival_admin(db, current_user, existing.festival_id)
     result = reg_service.modify_registration(db, registration_id, reg, modified_by=current_user.id)
     if not result:
-        raise HTTPException(status_code=404, detail="Registration not found")
+        raise HTTPException(status_code=404, detail="Inscripción no encontrada")
     return result
 
 
@@ -123,7 +123,10 @@ def approve_registration(
     require_festival_admin(db, current_user, existing.festival_id)
     result = reg_service.approve_registration(db, registration_id, approved_by=current_user.id)
     if not result:
-        raise HTTPException(status_code=400, detail="Could not approve. Registration may not be pending.")
+        raise HTTPException(
+            status_code=400,
+            detail="No se pudo aprobar. Es posible que la inscripción no esté pendiente.",
+        )
     return result
 
 
@@ -138,7 +141,10 @@ def reject_registration(
     require_festival_admin(db, current_user, existing.festival_id)
     result = reg_service.reject_registration(db, registration_id, rejected_by=current_user.id, reason=reason)
     if not result:
-        raise HTTPException(status_code=400, detail="Could not reject. Registration may not be pending.")
+        raise HTTPException(
+            status_code=400,
+            detail="No se pudo rechazar. Es posible que la inscripción no esté pendiente.",
+        )
     return result
 
 
@@ -153,7 +159,7 @@ def mark_registration_paid(
     require_festival_admin(db, current_user, existing.festival_id)
     result = reg_service.mark_paid(db, existing, method=payment.method, transaction_id=payment.transaction_id)
     if not result:
-        raise HTTPException(status_code=404, detail="Registration not found")
+        raise HTTPException(status_code=404, detail="Inscripción no encontrada")
     return result
 
 
@@ -167,7 +173,7 @@ def mark_registration_refunded(
     require_festival_admin(db, current_user, existing.festival_id)
     result = reg_service.mark_refunded(db, existing)
     if not result:
-        raise HTTPException(status_code=404, detail="Registration not found")
+        raise HTTPException(status_code=404, detail="Inscripción no encontrada")
     return result
 
 
@@ -179,6 +185,6 @@ def cancel_registration(
 ):
     existing = get_or_404(db, FestivalRegistration, registration_id, "Registration")
     if existing.user_id != current_user.id and not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Not enough permissions")
+        raise HTTPException(status_code=403, detail="Permisos insuficientes")
     reg_service.delete(db, registration_id)
     return {"message": "Registration cancelled"}

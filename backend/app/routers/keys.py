@@ -27,5 +27,5 @@ def get_public_key(
 ):
     key_entry = user_key_service.get_by_user(db, user_id)
     if not key_entry:
-        raise HTTPException(status_code=404, detail="User has no public key")
+        raise HTTPException(status_code=404, detail="El usuario no tiene clave pública")
     return key_entry

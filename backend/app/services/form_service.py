@@ -90,7 +90,7 @@ class FormDefinitionService(BaseService[FormDefinition, FormDefinitionCreate, Fo
             .first()
         )
         if not original:
-            raise ValueError("Form not found")
+            raise ValueError("Formulario no encontrado")
 
         title = new_title if new_title else f"{original.title} (Copy)"
         now = datetime.now(timezone.utc)

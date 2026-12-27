@@ -77,7 +77,7 @@ class EventAttendeeService(BaseService[EventAttendee, EventAttendeeCreate, Event
         invited_by: int,
     ) -> EventAttendee:
         if obj_in.seat_id and not claim_seat(db, obj_in.seat_id, event_id):
-            raise AppError(409, "Seat is not available", code="seat_unavailable")
+            raise AppError(409, "El asiento no está disponible", code="seat_unavailable")
 
         data = obj_in.model_dump()
         data["event_id"] = event_id

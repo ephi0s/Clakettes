@@ -87,7 +87,7 @@ def update_ticket_type(
     require_festival_admin(db, current_user, event.festival_id)
     updated = ticket_type_service.update(db, tt_id, tt)
     if not updated:
-        raise HTTPException(status_code=404, detail="Ticket type not found")
+        raise HTTPException(status_code=404, detail="Tipo de entrada no encontrado")
     return updated
 
 
@@ -102,7 +102,7 @@ def delete_ticket_type(
     require_festival_admin(db, current_user, event.festival_id)
     result = ticket_type_service.delete(db, tt_id)
     if not result:
-        raise HTTPException(status_code=404, detail="Ticket type not found")
+        raise HTTPException(status_code=404, detail="Tipo de entrada no encontrado")
     return {"message": "Ticket type deleted"}
 
 
@@ -159,7 +159,7 @@ def update_seat(
     require_festival_admin(db, current_user, event.festival_id)
     updated = seat_service.update(db, seat_id, seat)
     if not updated:
-        raise HTTPException(status_code=404, detail="Seat not found")
+        raise HTTPException(status_code=404, detail="Asiento no encontrado")
     return updated
 
 
@@ -174,7 +174,7 @@ def release_seat(
     require_festival_admin(db, current_user, event.festival_id)
     result = seat_service.release_seat(db, seat_id)
     if not result:
-        raise HTTPException(status_code=404, detail="Seat not found")
+        raise HTTPException(status_code=404, detail="Asiento no encontrado")
     return {"message": "Seat released", "seat": result}
 
 
@@ -189,5 +189,5 @@ def delete_seat(
     require_festival_admin(db, current_user, event.festival_id)
     result = seat_service.delete(db, seat_id)
     if not result:
-        raise HTTPException(status_code=404, detail="Seat not found")
+        raise HTTPException(status_code=404, detail="Asiento no encontrado")
     return {"message": "Seat deleted"}

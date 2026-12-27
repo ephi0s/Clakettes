@@ -23,7 +23,7 @@ class ShortFilmBase(BaseModel):
     @classmethod
     def validate_contest_type(cls, v: str) -> str:
         if v not in _VALID_CONTEST_TYPES:
-            raise ValueError(f"Invalid contest type '{v}'. Valid: {sorted(_VALID_CONTEST_TYPES)}")
+            raise ValueError(f"Tipo de certamen '{v}' no válido. Válidos: {sorted(_VALID_CONTEST_TYPES)}")
         return v
 
 
@@ -45,7 +45,7 @@ class FestivalShortFilmCreate(BaseModel):
     @classmethod
     def validate_contest_type(cls, v: str) -> str:
         if v not in _VALID_CONTEST_TYPES:
-            raise ValueError(f"Invalid contest type '{v}'. Valid: {sorted(_VALID_CONTEST_TYPES)}")
+            raise ValueError(f"Tipo de certamen '{v}' no válido. Válidos: {sorted(_VALID_CONTEST_TYPES)}")
         return v
 
 
@@ -63,7 +63,7 @@ class ShortFilmUpdate(BaseModel):
     @classmethod
     def validate_contest_type(cls, v: str | None) -> str | None:
         if v is not None and v not in _VALID_CONTEST_TYPES:
-            raise ValueError(f"Invalid contest type '{v}'. Valid: {sorted(_VALID_CONTEST_TYPES)}")
+            raise ValueError(f"Tipo de certamen '{v}' no válido. Válidos: {sorted(_VALID_CONTEST_TYPES)}")
         return v
 
 

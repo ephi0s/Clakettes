@@ -272,7 +272,7 @@ def _time_range(root: Element) -> tuple[datetime, datetime] | None:
             start = datetime.strptime(start_value, UTC_BASIC_FORMAT)
             end = datetime.strptime(end_value, UTC_BASIC_FORMAT)
             if start >= end:
-                raise ValueError("time-range start must precede end")
+                raise ValueError("el inicio del rango temporal debe ser anterior al fin")
             return start, end
     return None
 

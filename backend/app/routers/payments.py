@@ -45,7 +45,7 @@ def _require_payment_access(db: Session, current_user: User, obj) -> None:
         event = db.query(Event).filter(Event.id == obj.event_id).first()
         if event and _manages_festival(db, current_user, event.festival_id):
             return
-    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
 
 
 @router.post("/payments/checkout", response_model=PaymentResponse, status_code=201)
@@ -58,21 +58,21 @@ def checkout(
     from app.models.registration import FestivalRegistration
 
     if body.registration_id is None and body.event_id is None:
-        raise HTTPException(status_code=422, detail="registration_id or event_id required")
+        raise HTTPException(status_code=422, detail="Se requiere registration_id o event_id")
 
     if body.registration_id is not None:
         reg = db.query(FestivalRegistration).filter(FestivalRegistration.id == body.registration_id).first()
         if reg is None:
-            raise HTTPException(status_code=404, detail="Registration not found")
+            raise HTTPException(status_code=404, detail="Inscripción no encontrada")
         if reg.user_id != current_user.id and not _manages_festival(db, current_user, reg.festival_id):
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
         amount = float(getattr(reg.form, "fee_amount", None) or 0)
     else:
         event = db.query(Event).filter(Event.id == body.event_id).first()
         if event is None:
-            raise HTTPException(status_code=404, detail="Event not found")
+            raise HTTPException(status_code=404, detail="Evento no encontrado")
         if not _manages_festival(db, current_user, event.festival_id):
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enough permissions")
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
         amount = float(body.amount or 0)
 
     return payment_service.create_checkout(db, body, amount=amount)
@@ -114,7 +114,10 @@ def confirm_payment(
     obj = get_or_404(db, Payment, payment_id, "Payment")
     _require_payment_access(db, current_user, obj)
     if body is not None and not is_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Provider response requires admin")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="La respuesta del proveedor requiere un administrador",
+        )
     try:
         return payment_service.confirm(db, obj, response=body)
     except PaymentConfirmationError as exc:
@@ -133,7 +136,7 @@ def refund_payment(payment_id: int, db: Session = Depends(get_db), current_user:
         if reg:
             require_festival_admin(db, current_user, reg.festival_id)
     elif not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Not enough permissions")
+        raise HTTPException(status_code=403, detail="Permisos insuficientes")
     return payment_service.refund(db, obj)
 
 
@@ -145,14 +148,14 @@ def mock_webhook(body: dict, request: Request, db: Session = Depends(get_db)):
     expected = settings.MOCK_WEBHOOK_SECRET
     provided = request.headers.get("x-webhook-secret", "")
     if not expected or not hmac.compare_digest(provided, expected):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Invalid webhook secret")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Secreto de webhook no válido")
     ref = body.get("provider_ref")
     pay_status = body.get("status", "paid")
     if not ref:
-        raise HTTPException(status_code=422, detail="provider_ref required")
+        raise HTTPException(status_code=422, detail="Se requiere provider_ref")
     obj = db.query(payment_service.model).filter(payment_service.model.provider_ref == ref).first()
     if not obj:
-        raise HTTPException(status_code=404, detail="Payment not found")
+        raise HTTPException(status_code=404, detail="Pago no encontrado")
     if pay_status == "paid":
         return payment_service.confirm(db, obj)
     obj.status = "failed"
@@ -171,14 +174,14 @@ async def stripe_webhook(request: Request, db: Session = Depends(get_db)):
     except ProviderNotConfigured as exc:
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
     if event is None:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid Stripe webhook signature")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Firma de webhook de Stripe no válida")
     obj = event.get("object") or {}
     ref = str(obj.get("id") or "")
     payment = (
         db.query(Payment).filter(Payment.provider == "stripe", Payment.provider_ref == ref).first() if ref else None
     )
     if payment is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Payment not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Pago no encontrado")
     new_status = "paid" if obj.get("payment_status") == "paid" else "pending"
     payment = payment_service.apply_webhook_status(db, payment, new_status)
     return WebhookResponse(received=True, status=payment.status)
@@ -201,13 +204,13 @@ async def redsys_webhook(request: Request, db: Session = Depends(get_db)):
     except ProviderNotConfigured as exc:
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
     if payload is None:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid Redsys webhook signature")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Firma de webhook de Redsys no válida")
     order = str(payload.get("Ds_Order") or payload.get("DS_MERCHANT_ORDER") or "")
     payment = (
         db.query(Payment).filter(Payment.provider == "redsys", Payment.provider_ref == order).first() if order else None
     )
     if payment is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Payment not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Pago no encontrado")
     new_status = "paid" if redsys.is_paid(payload) else "pending"
     payment = payment_service.apply_webhook_status(db, payment, new_status)
     return WebhookResponse(received=True, status=payment.status)

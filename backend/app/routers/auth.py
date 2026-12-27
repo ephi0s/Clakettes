@@ -23,7 +23,7 @@ def _check_rate_limit(ip: str):
     if not _login_limiter.check(f"login:{ip}", 5, 300):
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Too many login attempts. Try again later.",
+            detail="Demasiados intentos de inicio de sesión. Inténtalo de nuevo más tarde.",
         )
 
 
@@ -37,12 +37,12 @@ def login(user_login: UserLogin, request: Request, db: Session = Depends(get_db)
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect username or password",
+            detail="Usuario o contraseña incorrectos",
         )
     if not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Account is deactivated",
+            detail="La cuenta está desactivada",
         )
     _login_limiter.reset(f"login:{ip}")
 

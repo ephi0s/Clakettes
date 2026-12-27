@@ -25,7 +25,7 @@ user_alias_service = UserAliasService()
 def require_self_or_admin(db: Session, current_user: User, user_id: int) -> None:
     """Lanza 403 salvo que *current_user* sea el dueño del recurso o admin."""
     if user_id != current_user.id and not is_admin(current_user, db):
-        raise HTTPException(status_code=403, detail="Not allowed")
+        raise HTTPException(status_code=403, detail="No permitido")
 
 
 @router.get("/users/{user_id}/aliases/", response_model=UserAliasesPage)
@@ -69,7 +69,7 @@ def update_user_alias(
     require_self_or_admin(db, current_user, target.id)
     existing = user_alias_service.get(db, alias_id)
     if not existing or existing.user_id != user_id:
-        raise HTTPException(status_code=404, detail="Alias not found")
+        raise HTTPException(status_code=404, detail="Alias no encontrado")
     updated = user_alias_service.update(db, alias_id, alias)
     return updated
 
@@ -85,6 +85,6 @@ def delete_user_alias(
     require_self_or_admin(db, current_user, target.id)
     existing = user_alias_service.get(db, alias_id)
     if not existing or existing.user_id != user_id:
-        raise HTTPException(status_code=404, detail="Alias not found")
+        raise HTTPException(status_code=404, detail="Alias no encontrado")
     user_alias_service.delete(db, alias_id)
     return {"message": "Alias deleted"}
