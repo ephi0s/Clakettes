@@ -32,13 +32,15 @@ class AppLocalizations {
   /// Las claves que falten en el idioma del dispositivo se resuelven una a una
   /// con `app_en.arb`, en vez de caer al texto de la clave.
   Future<bool> load() async {
-    final english = json.decode(
-        await rootBundle.loadString('assets/l10n/app_en.arb')) as Map<String, dynamic>;
+    final english =
+        json.decode(await rootBundle.loadString('assets/l10n/app_en.arb'))
+            as Map<String, dynamic>;
     Map<String, dynamic> localized = <String, dynamic>{};
     if (locale.languageCode != 'en') {
       try {
         localized = json.decode(await rootBundle
-            .loadString('assets/l10n/app_${locale.languageCode}.arb')) as Map<String, dynamic>;
+                .loadString('assets/l10n/app_${locale.languageCode}.arb'))
+            as Map<String, dynamic>;
       } catch (e) {
         localized = <String, dynamic>{};
       }
@@ -377,6 +379,23 @@ class AppLocalizations {
   String get displayNameRequired => translate('displayNameRequired');
   String get tryDifferentSearch => translate('tryDifferentSearch');
   String get capacity => translate('capacity');
+  String get price => translate('price');
+  String get reservations => translate('reservations');
+  String get attendees => translate('attendees');
+  String get checkIn => translate('checkIn');
+  String get ticketCode => translate('ticketCode');
+  String get checkInByCode => translate('checkInByCode');
+  String get copyCode => translate('copyCode');
+  String get assignVip => translate('assignVip');
+  String get addGuest => translate('addGuest');
+  String get showHidden => translate('showHidden');
+  String get attendeeCounts => translate('attendeeCounts');
+  String get noReservations => translate('noReservations');
+  String get noAttendees => translate('noAttendees');
+  String get guestName => translate('guestName');
+  String get userId => translate('userId');
+  String get seatId => translate('seatId');
+  String get ticketTypeId => translate('ticketTypeId');
   String get category => translate('category');
   String get formTitle => translate('formTitle');
   String get optionalDescription => translate('optionalDescription');
@@ -810,6 +829,7 @@ class AppLocalizations {
   String get paymentsTitle => translate('paymentsTitle');
   String get paymentsProcessing => translate('paymentsProcessing');
   String get paymentsPayMock => translate('paymentsPayMock');
+  String get payReservation => translate('payReservation');
   String get paymentsMockHint => translate('paymentsMockHint');
   String get paymentsRefundMock => translate('paymentsRefundMock');
   String get paymentsMockResult => translate('paymentsMockResult');

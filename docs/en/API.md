@@ -178,6 +178,8 @@ All uploads return a relative `/uploads/<folder>/<file>` path, never an absolute
 | GET | `/api/attendees/{attendee_id}` | yes |
 | PUT | `/api/attendees/{attendee_id}` | yes |
 | POST | `/api/attendees/{attendee_id}/check-in` | yes |
+| GET | `/api/attendees/{attendee_id}/ticket` | yes |
+| POST | `/api/events/{event_id}/check-in` | yes |
 | GET | `/api/events/{event_id}/attendees/counts` | no |
 | GET | `/api/events/{event_id}/attendees/export/csv` | yes |
 | DELETE | `/api/attendees/{attendee_id}` | yes |
@@ -551,6 +553,16 @@ All uploads return a relative `/uploads/<folder>/<file>` path, never an absolute
 | POST | `/api/role-conflicts` | yes (admin) |
 | DELETE | `/api/role-conflicts/{conflict_id}` | yes (admin) |
 | GET | `/api/roles/{role_id}/check-conflicts` | optional |
+
+## `rooms` → `/api`
+
+| Method | Path | Auth |
+|---|---|---|
+| GET | `/api/rooms` | no |
+| GET | `/api/rooms/{room_id}` | no |
+| POST | `/api/rooms` | yes |
+| PUT | `/api/rooms/{room_id}` | yes |
+| DELETE | `/api/rooms/{room_id}` | yes |
 
 ## `search` → `/api/search`
 

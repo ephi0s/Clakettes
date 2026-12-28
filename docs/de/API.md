@@ -178,6 +178,8 @@ Alle Uploads geben einen relativen Pfad `/uploads/<ordner>/<datei>` zurück, nie
 | GET | `/api/attendees/{attendee_id}` | ja |
 | PUT | `/api/attendees/{attendee_id}` | ja |
 | POST | `/api/attendees/{attendee_id}/check-in` | ja |
+| GET | `/api/attendees/{attendee_id}/ticket` | ja |
+| POST | `/api/events/{event_id}/check-in` | ja |
 | GET | `/api/events/{event_id}/attendees/counts` | nein |
 | GET | `/api/events/{event_id}/attendees/export/csv` | ja |
 | DELETE | `/api/attendees/{attendee_id}` | ja |
@@ -551,6 +553,16 @@ Alle Uploads geben einen relativen Pfad `/uploads/<ordner>/<datei>` zurück, nie
 | POST | `/api/role-conflicts` | ja (Admin) |
 | DELETE | `/api/role-conflicts/{conflict_id}` | ja (Admin) |
 | GET | `/api/roles/{role_id}/check-conflicts` | optional |
+
+## `rooms` → `/api`
+
+| Methode | Pfad | Auth |
+|---|---|---|
+| GET | `/api/rooms` | nein |
+| GET | `/api/rooms/{room_id}` | nein |
+| POST | `/api/rooms` | ja |
+| PUT | `/api/rooms/{room_id}` | ja |
+| DELETE | `/api/rooms/{room_id}` | ja |
 
 ## `search` → `/api/search`
 

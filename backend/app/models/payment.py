@@ -10,6 +10,9 @@ class Payment(BaseModel):
         Integer, ForeignKey("festival_registrations.id", ondelete="SET NULL"), nullable=True, index=True
     )
     event_id = Column(Integer, ForeignKey("events.id", ondelete="SET NULL"), nullable=True, index=True)
+    reservation_id = Column(
+        Integer, ForeignKey("event_reservations.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     amount = Column(Float, nullable=False, default=0.0)
     currency = Column(String(3), default="EUR", nullable=False)
     provider = Column(String(30), default="mock", nullable=False, index=True)
@@ -19,3 +22,4 @@ class Payment(BaseModel):
 
     registration = relationship("FestivalRegistration")
     event = relationship("Event")
+    reservation = relationship("EventReservation")

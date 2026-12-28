@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../services/api_service.dart';
+import '../services/auth_service.dart';
 import '../services/file_downloader.dart';
 import '../models/event_model.dart';
 import '../models/screening_model.dart';
 import '../models/participant_tag_model.dart';
 import '../widgets/reusable_widgets.dart';
 import '../widgets/event_seats_tab.dart';
+import '../widgets/event_attendance_tab.dart';
 import '../widgets/empty_state_widget.dart';
 import '../widgets/loading_skeleton.dart';
 import 'payments_screen.dart';
@@ -25,7 +27,7 @@ class EventDetailScreen extends StatefulWidget {
 
 /// Mantiene el evento cargado, los tipos de entrada, los asientos y la reserva
 /// del usuario.
-class _EventDetailScreenState extends State<EventDetailScreen> with SingleTickerProviderStateMixin {
+class _EventDetailScreenState extends State<EventDetailScreen> with TickerProviderStateMixin {
   final ApiService api = ApiService();
   FestivalEvent? _event;
   List<EventTicketType> _ticketTypes = [];
@@ -35,6 +37,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> with SingleTicker
   bool _isLoading = true;
   bool _hasError = false;
   bool _isExporting = false;
+  bool _canManageTicketTypes = false;
   EventScreenings? _screenings;
   bool _isLoadingScreenings = false;
   String? _screeningStatusFilter;
@@ -48,18 +51,41 @@ class _EventDetailScreenState extends State<EventDetailScreen> with SingleTicker
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    _checkAuth();
     _loadData();
   }
 
-  /// Ajusta el número de pestañas según si el evento es una proyección.
+  /// Habilita la gestión de tipos de entrada, reservas y asistentes solo para
+  /// admin/organización.
+  Future<void> _checkAuth() async {
+    final user = await AuthService().getCurrentUser();
+    if (!mounted) return;
+    setState(() => _canManageTicketTypes = user?.role == 'admin' || user?.role == 'organizer');
+    _syncTabController(_tabCount);
+  }
+
+  int get _tabCount =>
+      2 + (_event?.eventType == 'screening' ? 1 : 0) + (_canManageTicketTypes ? 1 : 0);
+
+  final List<TabController> _retiredTabControllers = [];
+
+  /// Ajusta el número de pestañas según el tipo de evento y los permisos.
   void _syncTabController(int length) {
     if (_tabController.length == length) return;
-    _tabController.dispose();
+    final previous = _tabController;
+    _retiredTabControllers.add(previous);
     _tabController = TabController(length: length, vsync: this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_retiredTabControllers.remove(previous)) previous.dispose();
+    });
   }
 
   @override
   void dispose() {
+    for (final controller in _retiredTabControllers) {
+      controller.dispose();
+    }
+    _retiredTabControllers.clear();
     _tabController.dispose();
     super.dispose();
   }
@@ -77,7 +103,6 @@ class _EventDetailScreenState extends State<EventDetailScreen> with SingleTicker
       if (mounted) {
         final event = results[0] as FestivalEvent;
         final isScreening = event.eventType == 'screening';
-        _syncTabController(isScreening ? 3 : 2);
         setState(() {
           _event = event;
           _ticketTypes = results[1] as List<EventTicketType>;
@@ -85,6 +110,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> with SingleTicker
           _myReservation = results[3] as EventReservation?;
           _isLoading = false;
         });
+        _syncTabController(_tabCount);
         if (isScreening) {
           await _loadScreenings();
         } else if (mounted) {
@@ -568,12 +594,29 @@ class _EventDetailScreenState extends State<EventDetailScreen> with SingleTicker
     );
   }
 
+  /// Edita los campos administrables de un tipo de entrada.
+  Future<void> _editTicketType(EventTicketType type) async {
+    if (type.id == null) return;
+    final fields = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (_) => _TicketTypeEditorDialog(type: type),
+    );
+    if (fields == null) return;
+    try {
+      await api.updateEventTicketType(type.id!, fields);
+      await _loadData();
+      if (mounted) showAppSnack(context, l10n.saved);
+    } catch (e) {
+      if (mounted) showAppSnack(context, l10n.errorFor(e));
+    }
+  }
+
   /// Descarga el CSV de asistentes del evento y notifica el resultado.
   Future<void> _exportAttendees() async {
     if (_isExporting) return;
     setState(() { _isExporting = true; });
     try {
-      final bytes = await api.getBytes('/events/${widget.eventId}/attendees/export/csv');
+      final bytes = await api.exportEventAttendeesCsv(widget.eventId);
       await downloadFile(bytes, 'attendees.csv');
       if (!mounted) return;
       setState(() { _isExporting = false; });
@@ -611,6 +654,8 @@ class _EventDetailScreenState extends State<EventDetailScreen> with SingleTicker
                   Tab(text: '${l10n.seats} (${_seats.length})'),
                   if (_event!.eventType == 'screening')
                     Tab(text: l10n.screening),
+                  if (_canManageTicketTypes)
+                    Tab(text: l10n.attendees),
                 ],
               )
             : null,
@@ -646,6 +691,11 @@ class _EventDetailScreenState extends State<EventDetailScreen> with SingleTicker
                       l10n: l10n,
                     ),
                     if (_event?.eventType == 'screening') _buildScreeningTab(cs),
+                    if (_canManageTicketTypes)
+                      EventAttendanceTab(
+                        eventId: widget.eventId,
+                        onChanged: _loadData,
+                      ),
                   ],
                 ),
     );
@@ -740,12 +790,19 @@ class _EventDetailScreenState extends State<EventDetailScreen> with SingleTicker
           ),
           const SizedBox(height: 12),
           FilledButton.tonalIcon(
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => PaymentsScreen(eventId: widget.eventId)),
-            ),
+            onPressed: () async {
+              final pending = _myReservation?.status == 'pending' ? _myReservation : null;
+              await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => PaymentsScreen(
+                  reservationId: pending?.id,
+                  eventId: pending == null ? widget.eventId : null,
+                )),
+              );
+              if (mounted) _loadData();
+            },
             icon: const Icon(Icons.payments_outlined),
-            label: Text(l10n.eventPayMock),
+            label: Text(_myReservation?.status == 'pending' ? l10n.payReservation : l10n.eventPayMock),
           ),
           const SizedBox(height: 16),
           Text(l10n.ticketTypes, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface)),
@@ -765,6 +822,13 @@ class _EventDetailScreenState extends State<EventDetailScreen> with SingleTicker
                 ),
                 title: Text(t.name, style: const TextStyle(fontWeight: FontWeight.w600)),
                 subtitle: Text('${t.price?.toStringAsFixed(2) ?? '-'}  |  ${l10n.capacityFormat(t.capacity)}'),
+                trailing: _canManageTicketTypes
+                    ? IconButton(
+                        icon: const Icon(Icons.edit_outlined, size: 20),
+                        tooltip: l10n.edit,
+                        onPressed: () => _editTicketType(t),
+                      )
+                    : null,
               ),
             )),
         ],
@@ -784,6 +848,93 @@ class _EventDetailScreenState extends State<EventDetailScreen> with SingleTicker
           Expanded(child: Text(value, style: const TextStyle(fontSize: 13))),
         ],
       ),
+    );
+  }
+}
+
+/// Diálogo de edición de tipo de entrada; posee sus controladores para liberarlos
+/// solo cuando el diálogo se desmonta por completo.
+class _TicketTypeEditorDialog extends StatefulWidget {
+  final EventTicketType type;
+
+  const _TicketTypeEditorDialog({required this.type});
+
+  @override
+  State<_TicketTypeEditorDialog> createState() => _TicketTypeEditorDialogState();
+}
+
+class _TicketTypeEditorDialogState extends State<_TicketTypeEditorDialog> {
+  late final TextEditingController _nameCtl;
+  late final TextEditingController _descriptionCtl;
+  late final TextEditingController _priceCtl;
+  late final TextEditingController _capacityCtl;
+  late bool _isActive;
+  late bool _isHidden;
+
+  @override
+  void initState() {
+    super.initState();
+    final t = widget.type;
+    _nameCtl = TextEditingController(text: t.name);
+    _descriptionCtl = TextEditingController(text: t.description ?? '');
+    _priceCtl = TextEditingController(text: t.price?.toStringAsFixed(2) ?? '0.00');
+    _capacityCtl = TextEditingController(text: t.capacity?.toString() ?? '');
+    _isActive = t.isActive;
+    _isHidden = false;
+  }
+
+  @override
+  void dispose() {
+    for (final ctl in [_nameCtl, _descriptionCtl, _priceCtl, _capacityCtl]) {
+      ctl.dispose();
+    }
+    super.dispose();
+  }
+
+  void _save() {
+    final l10n = AppLocalizations.of(context)!;
+    final name = _nameCtl.text.trim();
+    final description = _descriptionCtl.text.trim();
+    final priceText = _priceCtl.text.trim().replaceFirst(',', '.');
+    final capacityText = _capacityCtl.text.trim();
+    final price = double.tryParse(priceText);
+    final capacity = capacityText.isEmpty ? null : int.tryParse(capacityText);
+    if (name.isEmpty || price == null || price < 0 || (capacityText.isNotEmpty && capacity == null)) {
+      showAppSnack(context, l10n.errorFor(const FormatException('Invalid ticket type')));
+      return;
+    }
+    Navigator.pop(context, {
+      'name': name,
+      'description': description.isEmpty ? null : description,
+      'price': price,
+      'capacity': capacity,
+      'is_active': _isActive,
+      'is_hidden': _isHidden,
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text('${l10n.edit} · ${l10n.ticketTypes}'),
+      content: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SemanticTextField(controller: _nameCtl, label: l10n.name, semanticLabel: l10n.name, textInputAction: TextInputAction.next),
+          const SizedBox(height: 8),
+          SemanticTextField(controller: _descriptionCtl, label: l10n.description, semanticLabel: l10n.description, maxLines: 2),
+          const SizedBox(height: 8),
+          SemanticTextField(controller: _priceCtl, label: l10n.price, semanticLabel: l10n.price, keyboardType: const TextInputType.numberWithOptions(decimal: true), textInputAction: TextInputAction.next),
+          const SizedBox(height: 8),
+          SemanticTextField(controller: _capacityCtl, label: l10n.capacity, semanticLabel: l10n.capacity, keyboardType: TextInputType.number),
+          SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l10n.active), value: _isActive, onChanged: (v) => setState(() => _isActive = v)),
+          SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l10n.hidden), value: _isHidden, onChanged: (v) => setState(() => _isHidden = v)),
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+        FilledButton(onPressed: _save, child: Text(l10n.save)),
+      ],
     );
   }
 }

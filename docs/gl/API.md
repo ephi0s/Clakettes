@@ -178,6 +178,8 @@ Todas as subidas devolven unha ruta relativa `/uploads/<carpeta>/<ficheiro>`, nu
 | GET | `/api/attendees/{attendee_id}` | si |
 | PUT | `/api/attendees/{attendee_id}` | si |
 | POST | `/api/attendees/{attendee_id}/check-in` | si |
+| GET | `/api/attendees/{attendee_id}/ticket` | si |
+| POST | `/api/events/{event_id}/check-in` | si |
 | GET | `/api/events/{event_id}/attendees/counts` | non |
 | GET | `/api/events/{event_id}/attendees/export/csv` | si |
 | DELETE | `/api/attendees/{attendee_id}` | si |
@@ -551,6 +553,16 @@ Todas as subidas devolven unha ruta relativa `/uploads/<carpeta>/<ficheiro>`, nu
 | POST | `/api/role-conflicts` | si (admin) |
 | DELETE | `/api/role-conflicts/{conflict_id}` | si (admin) |
 | GET | `/api/roles/{role_id}/check-conflicts` | opcional |
+
+## `rooms` → `/api`
+
+| Método | Ruta | Auth |
+|---|---|---|
+| GET | `/api/rooms` | non |
+| GET | `/api/rooms/{room_id}` | non |
+| POST | `/api/rooms` | si |
+| PUT | `/api/rooms/{room_id}` | si |
+| DELETE | `/api/rooms/{room_id}` | si |
 
 ## `search` → `/api/search`
 

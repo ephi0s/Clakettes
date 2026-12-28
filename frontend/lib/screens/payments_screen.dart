@@ -7,8 +7,9 @@ import '../widgets/reusable_widgets.dart';
 class PaymentsScreen extends StatefulWidget {
   final int? registrationId;
   final int? eventId;
+  final int? reservationId;
 
-  const PaymentsScreen({super.key, this.registrationId, this.eventId});
+  const PaymentsScreen({super.key, this.registrationId, this.eventId, this.reservationId});
 
   @override
   State<PaymentsScreen> createState() => _PaymentsScreenState();
@@ -21,6 +22,9 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
   bool _isLoading = true;
   bool _isPaying = false;
   Object? _error;
+
+  bool get _reservationPaid => widget.reservationId != null &&
+      _items.any((p) => p.reservationId == widget.reservationId && p.isPaid);
 
   @override
   void initState() {
@@ -44,6 +48,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
       var payment = await _api.createPaymentCheckout(
         registrationId: widget.registrationId,
         eventId: widget.eventId,
+        reservationId: widget.reservationId,
       );
       payment = await _api.confirmPayment(payment.id!);
       if (mounted) {
@@ -78,11 +83,21 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
             : ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  FilledButton.icon(
-                    onPressed: _isPaying ? null : _checkout,
-                    icon: const Icon(Icons.payments_outlined),
-                    label: Text(_isPaying ? l10n.paymentsProcessing : l10n.paymentsPayMock),
-                  ),
+                  if (_reservationPaid)
+                    ListTile(
+                      leading: const Icon(Icons.check_circle_outline),
+                      title: Text(l10n.reservationConfirmed),
+                    )
+                  else
+                    FilledButton.icon(
+                      onPressed: _isPaying ? null : _checkout,
+                      icon: const Icon(Icons.payments_outlined),
+                      label: Text(_isPaying
+                          ? l10n.paymentsProcessing
+                          : widget.reservationId != null
+                              ? l10n.payReservation
+                              : l10n.paymentsPayMock),
+                    ),
                   const SizedBox(height: 8),
                   Text(l10n.paymentsMockHint, style: const TextStyle(fontSize: 12)),
                   const SizedBox(height: 16),

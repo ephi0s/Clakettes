@@ -178,6 +178,8 @@ Totes las pujadas retornan un camin relatiu `/uploads/<dossièr>/<fichièr>`, ja
 | GET | `/api/attendees/{attendee_id}` | òc |
 | PUT | `/api/attendees/{attendee_id}` | òc |
 | POST | `/api/attendees/{attendee_id}/check-in` | òc |
+| GET | `/api/attendees/{attendee_id}/ticket` | òc |
+| POST | `/api/events/{event_id}/check-in` | òc |
 | GET | `/api/events/{event_id}/attendees/counts` | non |
 | GET | `/api/events/{event_id}/attendees/export/csv` | òc |
 | DELETE | `/api/attendees/{attendee_id}` | òc |
@@ -551,6 +553,16 @@ Totes las pujadas retornan un camin relatiu `/uploads/<dossièr>/<fichièr>`, ja
 | POST | `/api/role-conflicts` | òc (admin) |
 | DELETE | `/api/role-conflicts/{conflict_id}` | òc (admin) |
 | GET | `/api/roles/{role_id}/check-conflicts` | opcional |
+
+## `rooms` → `/api`
+
+| Metòde | Camin | Auth |
+|---|---|---|
+| GET | `/api/rooms` | non |
+| GET | `/api/rooms/{room_id}` | non |
+| POST | `/api/rooms` | òc |
+| PUT | `/api/rooms/{room_id}` | òc |
+| DELETE | `/api/rooms/{room_id}` | òc |
 
 ## `search` → `/api/search`
 

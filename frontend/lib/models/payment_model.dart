@@ -2,6 +2,7 @@ class Payment {
   final int? id;
   final int? registrationId;
   final int? eventId;
+  final int? reservationId;
   final double amount;
   final String currency;
   final String provider;
@@ -13,6 +14,7 @@ class Payment {
     this.id,
     this.registrationId,
     this.eventId,
+    this.reservationId,
     this.amount = 0,
     this.currency = 'EUR',
     this.provider = 'mock',
@@ -26,6 +28,7 @@ class Payment {
       id: json['id'],
       registrationId: json['registration_id'],
       eventId: json['event_id'],
+      reservationId: json['reservation_id'],
       amount: (json['amount'] as num?)?.toDouble() ?? 0,
       currency: json['currency'] ?? 'EUR',
       provider: json['provider'] ?? 'mock',

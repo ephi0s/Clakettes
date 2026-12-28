@@ -42,18 +42,28 @@ class EventService(BaseService[Event, EventCreate, EventUpdate]):
         start: datetime,
         end: datetime | None,
         exclude_event_id: int | None = None,
+        room_id: int | None = None,
     ) -> Event | None:
-        if not venue or not venue.strip():
-            return None
+        """Detecta solapamientos por sala reutilizable o por `venue` textual legado."""
+        from app.models.event import Room
+
         end_eff = end or start
         q = db.query(Event).filter(
             Event.festival_id == festival_id,
-            Event.venue == venue,
             Event.is_active.is_(True),
             Event.start_date <= end_eff,
         )
         if exclude_event_id is not None:
             q = q.filter(Event.id != exclude_event_id)
+        if room_id is not None:
+            room = db.query(Room).filter(Room.id == room_id).first()
+            if room is None:
+                return None
+            q = q.filter((Event.room_id == room_id) | ((Event.room_id.is_(None)) & (Event.venue == room.name)))
+        elif venue and venue.strip():
+            q = q.filter((Event.venue == venue) | Event.room.has(Room.name == venue))
+        else:
+            return None
         for cand in q.all():
             cand_end = cand.end_date or cand.start_date
             if cand.start_date <= end_eff and cand_end >= start:

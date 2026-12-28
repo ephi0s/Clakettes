@@ -178,6 +178,8 @@ Karga guztiek `/uploads/<karpeta>/<fitxategia>` bide erlatiboa itzultzen dute, i
 | GET | `/api/attendees/{attendee_id}` | bai |
 | PUT | `/api/attendees/{attendee_id}` | bai |
 | POST | `/api/attendees/{attendee_id}/check-in` | bai |
+| GET | `/api/attendees/{attendee_id}/ticket` | bai |
+| POST | `/api/events/{event_id}/check-in` | bai |
 | GET | `/api/events/{event_id}/attendees/counts` | ez |
 | GET | `/api/events/{event_id}/attendees/export/csv` | bai |
 | DELETE | `/api/attendees/{attendee_id}` | bai |
@@ -551,6 +553,16 @@ Karga guztiek `/uploads/<karpeta>/<fitxategia>` bide erlatiboa itzultzen dute, i
 | POST | `/api/role-conflicts` | bai (admin) |
 | DELETE | `/api/role-conflicts/{conflict_id}` | bai (admin) |
 | GET | `/api/roles/{role_id}/check-conflicts` | aukerakoa |
+
+## `rooms` → `/api`
+
+| Metodoa | Ibilbidea | Auth |
+|---|---|---|
+| GET | `/api/rooms` | ez |
+| GET | `/api/rooms/{room_id}` | ez |
+| POST | `/api/rooms` | bai |
+| PUT | `/api/rooms/{room_id}` | bai |
+| DELETE | `/api/rooms/{room_id}` | bai |
 
 ## `search` → `/api/search`
 

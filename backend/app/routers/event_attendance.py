@@ -16,6 +16,9 @@ from app.schemas.event import (
     EventAttendeeUpdate,
     EventAttendeeResponse,
     EventAttendeePage,
+    EventTicketCodeResponse,
+    EventCheckInRequest,
+    EventCheckInResponse,
 )
 from app.services.event_service import (
     EventService,
@@ -233,6 +236,52 @@ def check_in_attendee(
     if not result:
         raise HTTPException(status_code=404, detail="Asistente no encontrado")
     return {"message": "Check-in successful", "attendee": result}
+
+
+@router.get("/attendees/{attendee_id}/ticket", response_model=EventTicketCodeResponse)
+def get_attendee_ticket(
+    attendee_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Devuelve el código opaco de entrada al propietario o a admin del festival."""
+    attendee = attendee_service.get_or_issue_code(db, attendee_id)
+    if attendee is None:
+        raise HTTPException(status_code=404, detail="Asistente no encontrado")
+    event = get_or_404(db, Event, attendee.event_id, "Event")
+    owner = attendee.user_id == current_user.id
+    if not owner and attendee.reservation_id is not None:
+        res = db.query(EventReservation).filter(EventReservation.id == attendee.reservation_id).first()
+        owner = bool(res and res.user_id == current_user.id)
+    if not owner and not is_admin(current_user):
+        require_festival_admin(db, current_user, event.festival_id)
+    return EventTicketCodeResponse(
+        attendee_id=attendee.id,
+        event_id=attendee.event_id,
+        code=attendee.ticket_code or "",
+        status=attendee.status,
+    )
+
+
+@router.post("/events/{event_id}/check-in", response_model=EventCheckInResponse)
+def check_in_by_code(
+    event_id: int,
+    body: EventCheckInRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Valida un código de entrada en la puerta del evento."""
+    event = get_or_404(db, Event, event_id, "Event")
+    require_festival_admin(db, current_user, event.festival_id)
+    att = attendee_service.check_in_by_code(db, event_id, body.code, actor_user_id=current_user.id)
+    return EventCheckInResponse(
+        attendee_id=att.id,
+        event_id=att.event_id,
+        status=att.status,
+        checked_in_at=att.checked_in_at,
+        user_id=att.user_id,
+        guest_name=att.guest_name,
+    )
 
 
 @router.get("/events/{event_id}/attendees/counts", response_model=dict)

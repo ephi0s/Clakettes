@@ -126,11 +126,13 @@ extension EventApi on ApiService {
   Future<Payment> createPaymentCheckout(
       {int? registrationId,
       int? eventId,
+      int? reservationId,
       double? amount,
       String currency = 'EUR'}) async {
     final body = <String, dynamic>{'currency': currency};
     if (registrationId != null) body['registration_id'] = registrationId;
     if (eventId != null) body['event_id'] = eventId;
+    if (reservationId != null) body['reservation_id'] = reservationId;
     if (amount != null) body['amount'] = amount;
     final data = await create('/payments/checkout', body);
     return Payment.fromJson(data);
@@ -155,10 +157,13 @@ extension EventApi on ApiService {
   }
 
   /// Obtiene los tipos de entrada de un evento.
-  Future<List<EventTicketType>> getEventTicketTypes(int eventId) async {
-    final data = await request('GET', '/events/$eventId/ticket-types/');
-    return (data['items'] as List)
-        .map((j) => EventTicketType.fromJson(j))
+  Future<List<EventTicketType>> getEventTicketTypes(int eventId,
+      {int page = 1, int size = 20}) async {
+    final data = await _get(
+        '/events/$eventId/ticket-types/', {'page': '$page', 'size': '$size'});
+    return _extractItems(data)
+        .map((j) =>
+            EventTicketType.fromJson(Map<String, dynamic>.from(j as Map)))
         .toList();
   }
 
@@ -166,6 +171,13 @@ extension EventApi on ApiService {
   Future<EventTicketType> createEventTicketType(
       int eventId, EventTicketType t) async {
     final data = await create('/events/$eventId/ticket-types/', t.toJson());
+    return EventTicketType.fromJson(data);
+  }
+
+  /// Actualiza los campos indicados de un tipo de entrada.
+  Future<EventTicketType> updateEventTicketType(
+      int ticketTypeId, Map<String, dynamic> fields) async {
+    final data = await _put('/ticket-types/$ticketTypeId', fields);
     return EventTicketType.fromJson(data);
   }
 
@@ -248,13 +260,115 @@ extension EventApi on ApiService {
   /// Confirma una reserva.
   Future<EventReservation> confirmReservation(int reservationId) async {
     final data = await request('POST', '/reservations/$reservationId/confirm');
-    return EventReservation.fromJson(data);
+    final reservation = data is Map ? data['reservation'] ?? data : data;
+    return EventReservation.fromJson(
+        Map<String, dynamic>.from(reservation as Map));
   }
 
   /// Cancela una reserva.
   Future<EventReservation> cancelReservation(int reservationId) async {
     final data = await request('POST', '/reservations/$reservationId/cancel');
+    final reservation = data is Map ? data['reservation'] ?? data : data;
+    return EventReservation.fromJson(
+        Map<String, dynamic>.from(reservation as Map));
+  }
+
+  /// Actualiza los campos indicados de una reserva.
+  Future<EventReservation> updateReservation(
+      int reservationId, Map<String, dynamic> fields) async {
+    final data = await _put('/reservations/$reservationId', fields);
     return EventReservation.fromJson(data);
+  }
+
+  /// Elimina una reserva.
+  Future<void> deleteReservation(int reservationId) async {
+    await request('DELETE', '/reservations/$reservationId');
+  }
+
+  /// Obtiene los asistentes paginados de un evento, con filtros opcionales.
+  ///
+  /// Devuelve mapas completos del backend para conservar campos de gestión
+  /// (invitado, hidden, asiento, tipo de entrada) aún no modelados en Hive.
+  Future<PaginatedResult<Map<String, dynamic>>> getEventAttendees(int eventId,
+      {int page = 1,
+      int size = 20,
+      String? status,
+      bool includeHidden = false}) async {
+    final params = <String, String>{'page': '$page', 'size': '$size'};
+    if (status != null) params['status'] = status;
+    if (includeHidden) params['include_hidden'] = 'true';
+    final data = await _get('/events/$eventId/attendees/', params);
+    return _paginated(data, (j) => Map<String, dynamic>.from(j));
+  }
+
+  /// Crea un asistente en un evento (usuario registrado o invitado manual).
+  Future<Map<String, dynamic>> createEventAttendee(
+      int eventId, Map<String, dynamic> body) async {
+    return Map<String, dynamic>.from(
+        await create('/events/$eventId/attendees/', body) as Map);
+  }
+
+  /// Obtiene un asistente por su id.
+  Future<Map<String, dynamic>> getAttendee(int attendeeId) async {
+    return Map<String, dynamic>.from(
+        await request('GET', '/attendees/$attendeeId') as Map);
+  }
+
+  /// Actualiza los campos indicados de un asistente.
+  Future<Map<String, dynamic>> updateAttendee(
+      int attendeeId, Map<String, dynamic> fields) async {
+    return Map<String, dynamic>.from(
+        await _put('/attendees/$attendeeId', fields) as Map);
+  }
+
+  /// Elimina un asistente y libera su asiento si lo tenía asignado.
+  Future<void> deleteAttendee(int attendeeId) async {
+    await request('DELETE', '/attendees/$attendeeId');
+  }
+
+  /// Registra el check-in de un asistente y devuelve el asistente actualizado.
+  Future<Map<String, dynamic>> checkInAttendee(int attendeeId) async {
+    final data = await request('POST', '/attendees/$attendeeId/check-in');
+    final attendee = data is Map ? data['attendee'] ?? data : data;
+    return Map<String, dynamic>.from(attendee as Map);
+  }
+
+  /// Obtiene el código opaco de entrada de un asistente (emite uno si es legacy).
+  Future<Map<String, dynamic>> getAttendeeTicket(int attendeeId) async {
+    return Map<String, dynamic>.from(
+        await request('GET', '/attendees/$attendeeId/ticket') as Map);
+  }
+
+  /// Valida un código de entrada en la puerta del evento.
+  Future<Map<String, dynamic>> checkInByCode(int eventId, String code) async {
+    return Map<String, dynamic>.from(await create(
+        '/events/$eventId/check-in', {'code': code.trim()}) as Map);
+  }
+
+  /// Obtiene los contadores de asistentes de un evento.
+  Future<Map<String, dynamic>> getAttendeeCounts(int eventId) async {
+    return Map<String, dynamic>.from(
+        await request('GET', '/events/$eventId/attendees/counts') as Map);
+  }
+
+  /// Descarga el CSV de asistentes de un evento.
+  Future<Uint8List> exportEventAttendeesCsv(int eventId) async {
+    return getBytes('/events/$eventId/attendees/export/csv');
+  }
+
+  /// Asigna un usuario de plataforma como VIP/invitado del evento.
+  Future<Map<String, dynamic>> assignVip(int eventId,
+      {required int userId,
+      int? seatId,
+      int? ticketTypeId,
+      bool isHidden = false}) async {
+    final params = <String, String>{'user_id': '$userId'};
+    if (seatId != null) params['seat_id'] = '$seatId';
+    if (ticketTypeId != null) params['ticket_type_id'] = '$ticketTypeId';
+    if (isHidden) params['is_hidden'] = 'true';
+    final query = _buildQuery(params);
+    final data = await request('POST', '/events/$eventId/assign-vip?$query');
+    return Map<String, dynamic>.from(data as Map);
   }
 
   /// Estado de cribado de las obras de un festival, agregado por evento.

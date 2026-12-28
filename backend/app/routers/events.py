@@ -7,6 +7,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.models.event import Room
 from app.auth import get_current_user
 from app.schemas.event import (
     EventCreate,
@@ -141,13 +142,20 @@ def create_event(
     get_or_404(db, Festival, festival_id, "Festival")
     require_festival_admin(db, current_user, festival_id)
     _validate_visibility_scope(event.visibility_scope)
+    room = get_or_404(db, Room, event.room_id, "Room") if event.room_id is not None else None
     conflict = event_service.find_conflict(
-        db, festival_id, event.venue, _to_naive_utc(event.start_date), _to_naive_utc(event.end_date)
+        db,
+        festival_id,
+        event.venue,
+        _to_naive_utc(event.start_date),
+        _to_naive_utc(event.end_date),
+        room_id=event.room_id,
     )
     if conflict:
+        place = room.name if room else event.venue
         raise HTTPException(
             status_code=409,
-            detail=f"Conflicto de horario con el evento {conflict.id} en '{event.venue}'",
+            detail=f"Conflicto de horario con el evento {conflict.id} en '{place}'",
         )
     created = event_service.create(db, event, festival_id=festival_id, created_by=current_user.id)
     return event_service.set_visible_roles(db, created, event.visible_role_ids)
@@ -172,13 +180,22 @@ def update_event(
     new_start = _to_naive_utc(event.start_date) if event.start_date is not None else existing.start_date
     new_end = _to_naive_utc(event.end_date) if event.end_date is not None else existing.end_date
     new_venue = event.venue if event.venue is not None else existing.venue
+    new_room_id = event.room_id if event.room_id is not None else existing.room_id
+    room = get_or_404(db, Room, new_room_id, "Room") if new_room_id is not None else None
     conflict = event_service.find_conflict(
-        db, existing.festival_id, new_venue, new_start, new_end, exclude_event_id=event_id
+        db,
+        existing.festival_id,
+        new_venue,
+        new_start,
+        new_end,
+        exclude_event_id=event_id,
+        room_id=new_room_id,
     )
     if conflict:
+        place = room.name if room else new_venue
         raise HTTPException(
             status_code=409,
-            detail=f"Conflicto de horario con el evento {conflict.id} en '{new_venue}'",
+            detail=f"Conflicto de horario con el evento {conflict.id} en '{place}'",
         )
     updated = event_service.update(db, event_id, event)
     if not updated:
@@ -228,18 +245,27 @@ def get_programacion(
 @router.get("/festivals/{festival_id}/events/check-conflict")
 def check_conflict(
     festival_id: int,
-    venue: str,
-    start_date: datetime,
+    venue: str | None = None,
+    start_date: datetime | None = None,
     end_date: datetime | None = None,
     exclude_event_id: int | None = None,
+    room_id: int | None = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     require_festival_admin(db, current_user, festival_id)
+    if room_id is not None:
+        get_or_404(db, Room, room_id, "Room")
     conflict = event_service.find_conflict(
-        db, festival_id, venue, _to_naive_utc(start_date), _to_naive_utc(end_date), exclude_event_id
+        db,
+        festival_id,
+        venue,
+        _to_naive_utc(start_date) if start_date is not None else None,
+        _to_naive_utc(end_date),
+        exclude_event_id,
+        room_id=room_id,
     )
-    return {"conflict": conflict.id if conflict else None, "venue": venue}
+    return {"conflict": conflict.id if conflict else None, "venue": venue, "room_id": room_id}
 
 
 def _can_view_screening_details(db: Session, user: User | None, festival_id: int) -> bool:

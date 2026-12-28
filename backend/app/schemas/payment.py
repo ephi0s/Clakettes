@@ -10,6 +10,7 @@ PaymentStatusValue = Literal[tuple(s.value for s in PaymentStatus)]
 class PaymentCheckoutRequest(BaseModel):
     registration_id: int | None = None
     event_id: int | None = None
+    reservation_id: int | None = None
     amount: float | None = None
     currency: str = "EUR"
 
@@ -18,6 +19,7 @@ class PaymentResponse(BaseModel):
     id: int
     registration_id: int | None = None
     event_id: int | None = None
+    reservation_id: int | None = None
     amount: float
     currency: str
     provider: str

@@ -44,6 +44,7 @@ from app.routers import (
     notifications,
     roles,
     events,
+    rooms,
     event_attendance,
     event_public,
     event_venue,
@@ -235,6 +236,7 @@ app.include_router(role_groups.router, prefix="/api", tags=["role-groups"])
 app.include_router(committees.router, prefix="/api", tags=["committees"])
 app.include_router(delegations.router, prefix="/api", tags=["delegations"])
 app.include_router(events.router, prefix="/api", tags=["events"])
+app.include_router(rooms.router, prefix="/api", tags=["rooms"])
 app.include_router(event_venue.router, prefix="/api", tags=["events"])
 app.include_router(event_attendance.router, prefix="/api", tags=["events"])
 app.include_router(event_public.router, prefix="/api", tags=["events"])

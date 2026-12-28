@@ -178,6 +178,8 @@ Tous les téléversements renvoient un chemin relatif `/uploads/<dossier>/<fichi
 | GET | `/api/attendees/{attendee_id}` | oui |
 | PUT | `/api/attendees/{attendee_id}` | oui |
 | POST | `/api/attendees/{attendee_id}/check-in` | oui |
+| GET | `/api/attendees/{attendee_id}/ticket` | oui |
+| POST | `/api/events/{event_id}/check-in` | oui |
 | GET | `/api/events/{event_id}/attendees/counts` | non |
 | GET | `/api/events/{event_id}/attendees/export/csv` | oui |
 | DELETE | `/api/attendees/{attendee_id}` | oui |
@@ -551,6 +553,16 @@ Tous les téléversements renvoient un chemin relatif `/uploads/<dossier>/<fichi
 | POST | `/api/role-conflicts` | oui (admin) |
 | DELETE | `/api/role-conflicts/{conflict_id}` | oui (admin) |
 | GET | `/api/roles/{role_id}/check-conflicts` | optionnel |
+
+## `rooms` → `/api`
+
+| Méthode | Chemin | Auth |
+|---|---|---|
+| GET | `/api/rooms` | non |
+| GET | `/api/rooms/{room_id}` | non |
+| POST | `/api/rooms` | oui |
+| PUT | `/api/rooms/{room_id}` | oui |
+| DELETE | `/api/rooms/{room_id}` | oui |
 
 ## `search` → `/api/search`
 

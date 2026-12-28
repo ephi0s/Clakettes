@@ -18,8 +18,11 @@ from app.schemas.event import (
     EventAttendeeCreate,
     EventAttendeeUpdate,
 )
+from app.services.audit_service import AuditService
 from app.services.base_service import BaseService
 from app.services.event._helpers import claim_seat
+from app.services.event.codes import issue_ticket_code
+from app.services.event.counters import _adjust
 
 
 class EventAttendeeService(BaseService[EventAttendee, EventAttendeeCreate, EventAttendeeUpdate]):
@@ -82,8 +85,25 @@ class EventAttendeeService(BaseService[EventAttendee, EventAttendeeCreate, Event
         data = obj_in.model_dump()
         data["event_id"] = event_id
         data["invited_by"] = invited_by
+        data["ticket_code"] = issue_ticket_code()
         db_obj = EventAttendee(**data)
         db.add(db_obj)
+        if db_obj.reservation_id is None:
+            _adjust(db, db_obj.ticket_type_id, "assigned_count", 1)
+        db.commit()
+        db.refresh(db_obj)
+        return db_obj
+
+    def update(self, db: Session, id: int, obj_in: EventAttendeeUpdate) -> EventAttendee | None:
+        db_obj = self.get(db, id)
+        if not db_obj:
+            return None
+        previous_tt = db_obj.ticket_type_id
+        for field, value in self._dump(obj_in, exclude_unset=True).items():
+            setattr(db_obj, field, value)
+        if db_obj.reservation_id is None and previous_tt != db_obj.ticket_type_id:
+            _adjust(db, previous_tt, "assigned_count", -1)
+            _adjust(db, db_obj.ticket_type_id, "assigned_count", 1)
         db.commit()
         db.refresh(db_obj)
         return db_obj
@@ -96,6 +116,8 @@ class EventAttendeeService(BaseService[EventAttendee, EventAttendeeCreate, Event
             seat = db.query(EventSeat).filter(EventSeat.id == db_obj.seat_id).first()
             if seat:
                 seat.status = SeatStatus.AVAILABLE.value
+        if db_obj.reservation_id is None:
+            _adjust(db, db_obj.ticket_type_id, "assigned_count", -1)
         db.delete(db_obj)
         db.commit()
         return True
@@ -119,8 +141,10 @@ class EventAttendeeService(BaseService[EventAttendee, EventAttendeeCreate, Event
             invited_by=invited_by,
             is_hidden=is_hidden,
             status=AttendeeStatus.REGISTERED.value,
+            ticket_code=issue_ticket_code(),
         )
         db.add(attendee)
+        _adjust(db, ticket_type_id, "assigned_count", 1)
         if seat_id:
             seat = db.query(EventSeat).filter(EventSeat.id == seat_id).first()
             if seat and seat.status == SeatStatus.AVAILABLE.value:
@@ -135,6 +159,51 @@ class EventAttendeeService(BaseService[EventAttendee, EventAttendeeCreate, Event
             return None
         att.status = AttendeeStatus.ATTENDED.value
         att.checked_in_at = datetime.now(timezone.utc)
+        db.commit()
+        db.refresh(att)
+        return att
+
+    def get_or_issue_code(self, db: Session, attendee_id: int) -> EventAttendee | None:
+        """Emite un código opaco si el asistente es legacy y aún no tiene uno."""
+        att = self.get(db, attendee_id)
+        if not att:
+            return None
+        if not att.ticket_code:
+            att.ticket_code = issue_ticket_code()
+            db.commit()
+            db.refresh(att)
+        return att
+
+    def check_in_by_code(
+        self,
+        db: Session,
+        event_id: int,
+        code: str,
+        actor_user_id: int | None = None,
+    ) -> EventAttendee:
+        """Valida un código de entrada en la puerta del evento."""
+        code = (code or "").strip()
+        if not code or len(code) > 64:
+            raise AppError(404, "Código de entrada no válido", code="ticket_code_invalid")
+        att = (
+            db.query(EventAttendee)
+            .filter(EventAttendee.event_id == event_id, EventAttendee.ticket_code == code)
+            .first()
+        )
+        if not att:
+            raise AppError(404, "Código de entrada no válido", code="ticket_code_invalid")
+        if att.status == AttendeeStatus.CANCELLED.value:
+            raise AppError(409, "La entrada está cancelada", code="ticket_cancelled")
+        if att.status == AttendeeStatus.ATTENDED.value:
+            raise AppError(409, "La entrada ya fue validada", code="already_checked_in")
+        att.status = AttendeeStatus.ATTENDED.value
+        att.checked_in_at = datetime.now(timezone.utc)
+        AuditService().log(
+            db,
+            "event.check_in",
+            actor_user_id=actor_user_id,
+            detail={"event_id": event_id, "attendee_id": att.id},
+        )
         db.commit()
         db.refresh(att)
         return att

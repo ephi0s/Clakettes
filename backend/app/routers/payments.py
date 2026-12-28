@@ -41,6 +41,14 @@ def _require_payment_access(db: Session, current_user: User, obj) -> None:
         reg = db.query(FestivalRegistration).filter(FestivalRegistration.id == obj.registration_id).first()
         if reg and (reg.user_id == current_user.id or _manages_festival(db, current_user, reg.festival_id)):
             return
+    elif obj.reservation_id is not None:
+        from app.models.event import EventReservation
+
+        res = db.query(EventReservation).filter(EventReservation.id == obj.reservation_id).first()
+        if res:
+            event = db.query(Event).filter(Event.id == res.event_id).first()
+            if res.user_id == current_user.id or (event and _manages_festival(db, current_user, event.festival_id)):
+                return
     elif obj.event_id is not None:
         event = db.query(Event).filter(Event.id == obj.event_id).first()
         if event and _manages_festival(db, current_user, event.festival_id):
@@ -54,11 +62,14 @@ def checkout(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    from app.models.event import Event
+    from app.models.event import Event, EventReservation
     from app.models.registration import FestivalRegistration
 
-    if body.registration_id is None and body.event_id is None:
-        raise HTTPException(status_code=422, detail="Se requiere registration_id o event_id")
+    targets = [body.registration_id is not None, body.event_id is not None, body.reservation_id is not None]
+    if sum(targets) != 1:
+        raise HTTPException(
+            status_code=422, detail="Se requiere exactamente registration_id, event_id o reservation_id"
+        )
 
     if body.registration_id is not None:
         reg = db.query(FestivalRegistration).filter(FestivalRegistration.id == body.registration_id).first()
@@ -67,13 +78,32 @@ def checkout(
         if reg.user_id != current_user.id and not _manages_festival(db, current_user, reg.festival_id):
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
         amount = float(getattr(reg.form, "fee_amount", None) or 0)
-    else:
+    elif body.event_id is not None:
         event = db.query(Event).filter(Event.id == body.event_id).first()
         if event is None:
             raise HTTPException(status_code=404, detail="Evento no encontrado")
         if not _manages_festival(db, current_user, event.festival_id):
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
         amount = float(body.amount or 0)
+    else:
+        res = db.query(EventReservation).filter(EventReservation.id == body.reservation_id).first()
+        if res is None:
+            raise HTTPException(status_code=404, detail="Reserva no encontrada")
+        event = db.query(Event).filter(Event.id == res.event_id).first()
+        if res.user_id != current_user.id and not (event and _manages_festival(db, current_user, event.festival_id)):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permisos insuficientes")
+        if res.status != "pending":
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="La reserva no está pendiente de pago")
+        already_paid = db.query(Payment).filter(Payment.reservation_id == res.id, Payment.status == "paid").first()
+        if already_paid:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="La reserva ya tiene un pago confirmado")
+        typed = [att.ticket_type for att in res.attendees if att.ticket_type is not None]
+        currencies = {tt.currency for tt in typed}
+        if len(currencies) > 1 or (currencies and body.currency not in currencies):
+            raise HTTPException(status_code=422, detail="Moneda incompatible con los tipos de entrada")
+        amount = round(sum(float(tt.price or 0) for tt in typed), 2)
+        if amount <= 0:
+            raise HTTPException(status_code=422, detail="La reserva no tiene entradas de pago; no requiere checkout")
 
     return payment_service.create_checkout(db, body, amount=amount)
 
@@ -90,10 +120,14 @@ def list_payments(
     if status:
         q = q.filter(payment_service.model.status == status)
     if not is_admin(current_user):
+        from app.models.event import EventReservation
         from app.models.registration import FestivalRegistration
 
         reg_ids = db.query(FestivalRegistration.id).filter(FestivalRegistration.user_id == current_user.id)
-        q = q.filter(payment_service.model.registration_id.in_(reg_ids))
+        res_ids = db.query(EventReservation.id).filter(EventReservation.user_id == current_user.id)
+        q = q.filter(
+            (payment_service.model.registration_id.in_(reg_ids)) | (payment_service.model.reservation_id.in_(res_ids))
+        )
     return payment_service.paginate(q.order_by(payment_service.model.id.desc()), page, size)
 
 
@@ -129,7 +163,14 @@ def confirm_payment(
 @router.post("/payments/{payment_id}/refund", response_model=PaymentResponse)
 def refund_payment(payment_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     obj = get_or_404(db, Payment, payment_id, "Payment")
-    if obj.registration_id is not None:
+    if obj.reservation_id is not None:
+        from app.models.event import Event, EventReservation
+
+        res = db.query(EventReservation).filter(EventReservation.id == obj.reservation_id).first()
+        event = db.query(Event).filter(Event.id == res.event_id).first() if res else None
+        if not (is_admin(current_user) or (event and _manages_festival(db, current_user, event.festival_id))):
+            raise HTTPException(status_code=403, detail="Permisos insuficientes")
+    elif obj.registration_id is not None:
         from app.models.registration import FestivalRegistration
 
         reg = db.query(FestivalRegistration).filter(FestivalRegistration.id == obj.registration_id).first()

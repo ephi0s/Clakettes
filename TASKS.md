@@ -1,7 +1,50 @@
-# TASKS.md — Vídeo: almacenamiento, procesamiento y reproductor
+# TASKS.md — Pendientes: vídeo y gestión de salas/entradas
+
+## Prioridades por facilidad de implementación
+
+Las etiquetas se aplican a las tareas de implementación pendientes; las decisiones fijadas, el estado detectado y los criterios de aceptación no se etiquetan.
+
+- `P1` — **Fácil** (horas): decisiones/documentación, configuración sobre patrones existentes, exponer en cliente backend ya implementado, ajustes acotados de UI o validaciones que reutilizan infraestructura actual.
+- `P2` — **Media** (días): columnas/migración acotada, endpoints nuevos con permisos, abstracciones y adaptador local, integración backend↔frontend, UI con estados, ajustes de despliegue.
+- `P3` — **Difícil** (semanas o estructural): worker de vídeo/ffmpeg, buckets externos, reproductor multiplataforma, invitaciones/RSVP, asistente de configuración con preflight, limpieza de huérfanos y pruebas e2e.
+
+El bloque «Salas, entradas e invitaciones» conserva su **prioridad de negocio**; dentro de él, las tareas se ordenan por facilidad.
+
+## Estado actual
+
+- **Salas y entradas (implementado)**: entidad `Room` reutilizable con CRUD (`/api/rooms/`), `Event.room_id` y detección de conflictos por sala compatible con `venue` textual; operativa admin en frontend (tipos de entrada, reservas, asistentes, check-in, VIP e invitados manuales); ticketing propio integrado con `Payment.reservation_id`, importe calculado en servidor, contadores de `EventTicketType` y acreditación por código opaco único. Pendientes: invitaciones RSVP, imagen QR, sesión virtual y modelo fiscal.
+- **Vídeo (base detectada)**: `POST /api/uploads/video` guarda en `uploads/videos/` con validación/saneado (`backend/app/routers/uploads.py`, `backend/app/services/media_sanitize_service.py`, montaje `/uploads` en `backend/app/main.py`); `ShortFilm.video_url` existe (`backend/app/models/shortfilm.py`, `backend/app/schemas/shortfilm.py`, `frontend/lib/models/shortfilm_model.dart`); el frontend solo tiene campos de URL de texto (`frontend/lib/screens/create_shortfilm_screen.dart`, `frontend/lib/screens/shortfilm_profile_screen.dart`) y no tiene dependencia de reproductor en `frontend/pubspec.yaml`. Gaps: tokens de acceso, limpieza de huérfanos, worker de procesamiento, bucket externo, volumen Docker para uploads en prod y tests de upload.
+
+## Decisión fijada: alcance de «entrada» (ticketing propio integrado)
+
+- Entrada = `EventAttendee` con `EventTicketType` y `EventSeat` opcional, agrupada en `EventReservation`. La plataforma gestiona venta, cobro, emisión y acreditación; la venta no se delega a herramientas externas.
+- Pago: `Payment.reservation_id`, proveedores `mock`/Stripe/Redsys y webhooks existentes; el importe se calcula en backend a partir de `EventTicketType.price` y las plazas de la reserva, nunca desde el cliente.
+- Flujo: reserva `pending` → checkout → webhook/confirmación de pago → reserva `confirmed` y asistentes con entitlement → check-in por código opaco único (no id secuencial), con `checked_in_at`.
+- Cancelación y reembolso: sincronización de `Payment`, `EventReservation`, `EventAttendee`, contadores y liberación de asientos, con auditoría; el reembolso sigue al proveedor de pago.
+- Invitaciones: flujo independiente de la asignación manual VIP (crear, enlace/aceptación RSVP, estado y caducidad), sin cobro obligatorio.
+- Bloqueante para producción con cobros reales: definir modelo legal/fiscal de cuotas, impuestos y facturación (ver `FUTURE_VIDEO_STREAMING.md`); en desarrollo usar proveedor `mock`.
+
+---
+
+# A. Salas, entradas e invitaciones (prioridad de negocio)
+
+## P1 — Fácil
+- [ ] [P1] No mezclar implementación de streaming en vivo con la operativa base de salas/entradas; mantener dependencias explícitas.
+
+## P2 — Media
+- [ ] [P2] Renderizar el código de entrada como imagen QR en frontend (requiere decidir la dependencia; hoy se muestra y copia como texto y se valida por código).
+
+## P3 — Difícil
+- [ ] [P3] Completar plantillas de sala reutilizables y la asociación de sesión/evento a una sala + franja horaria (backend listo; falta integración en UI de creación/edición de eventos y vistas de sala).
+- [ ] [P3] Diseñar invitaciones como flujo real (crear invitación, envío/enlace de aceptación/RSVP, estado, caducidad), separado de la asignación manual VIP.
+- [ ] [P3] Al modelar sesión/sala, dejar lista la asociación a sesión virtual/en vivo (ver `FUTURE_VIDEO_STREAMING.md`: sesiones, entradas online, sala virtual).
+
+---
+
+# B. Vídeo: almacenamiento, procesamiento y reproductor
 
 ## Objetivo
-Implementar de extremo a extremo la gestión de vídeos de cortometrajes: subida segura, almacenamiento (local/bucket), procesamiento asíncrono (criba, recodificación, marca de agua), control de acceso por tokens/visibilidad, reproductor en frontend y configuración operativa desde admin.
+Implementar de extremo a extremo la gestión de vídeos de cortometrajes: subida segura, almacenamiento (local/bucket), procesamiento asíncrono (criba, recodificación, marca de agua opcional con `ffmpeg`), control de acceso por tokens/visibilidad, reproductor en frontend y configuración operativa desde admin.
 
 ## Decisiones fijadas (según indicación)
 - [ ] Acceso a vídeos mediante **tokens de acceso** (no exposición directa/incontrolada de la carpeta).
@@ -12,159 +55,62 @@ Implementar de extremo a extremo la gestión de vídeos de cortometrajes: subida
 - [ ] `ffmpeg` disponible en Docker; arquitectura preparada para ejecución separada/aceleración.
 - [ ] Políticas ajustables desde **panel de administración** (backend + reflejo en frontend).
 
-## Estado actual (base detectada)
-- [ ] Backend parcial: `POST /api/uploads/video` guarda en `uploads/videos/` con validación/saneado (`backend/app/routers/uploads.py`, `backend/app/services/media_sanitize_service.py`, montaje `/uploads` en `backend/app/main.py`).
-- [ ] Modelo/datos: `ShortFilm.video_url` existe (`backend/app/models/shortfilm.py`, `backend/app/schemas/shortfilm.py`, `frontend/lib/models/shortfilm_model.dart`).
-- [ ] Frontend sin reproductor y sin flujo de subida de vídeo (solo campo URL de texto en `frontend/lib/screens/create_shortfilm_screen.dart` y `frontend/lib/screens/shortfilm_profile_screen.dart`; sin deps de player en `frontend/pubspec.yaml`).
-- [ ] Gaps: sin tokens de acceso, sin limpieza de huérfanos, sin worker de procesamiento, sin bucket, sin volumen Docker para uploads en prod, sin tests de upload.
+## P1 — Fácil (quick wins, sin infra nueva)
+- [ ] [P1] Definir estrategia para `video_url` existente: compatibilidad temporal (URL externa/legada) + migración progresiva al nuevo esquema; mantener campo URL externa etiquetado en UI.
+- [ ] [P1] Añadir configuración en `backend/app/config.py` / `.env.example` y actualizar notas de despliegue sin incluir secretos: ruta base media, backend de storage, credenciales/bucket, TTL de token, límites (tamaño/duración/resolución/bitrate), formatos admitidos, preset ffmpeg, marca de agua, modo de procesamiento.
+- [ ] [P1] Definir políticas por defecto seguras (privado por defecto, límites conservadores, tipos permitidos explícitos) y documentar claves de configuración y valores por entorno.
+- [ ] [P1] Registrar auditoría de cambios de políticas sensibles (quién, cuándo, valor anterior/nuevo) con `AuditService`.
+- [ ] [P1] Normalizar manejo de claves/rutas (sin path traversal, nombres seguros, sin colisiones); mantener sanitizado de metadatos y aislamiento de temporales.
+- [ ] [P1] Añadir rate limit específico a subidas y emisión de tokens/streaming según riesgo; evitar nombres predecibles y no registrar tokens en logs.
+- [ ] [P1] Decisión de despliegue ffmpeg: incluir `ffmpeg` en imagen backend para utilidades básicas/validación ligera y ejecutar el pipeline en **servicio worker separado** (`video-worker`) con la misma base de código/config.
+- [ ] [P1] Definir y documentar rutas de volúmenes para media: dev (montaje consistente para `uploads`/media temporal) y prod (volumen persistente, no capa efímera).
+- [ ] [P1] Revisar privacidad GDPR: tokens con TTL, acceso mínimo, borrado efectivo al eliminar/reemplazar, trazabilidad de publicación; definir política para URLs externas (validar esquema, no tratarlas como asset interno).
+- [ ] [P1] Definir comportamiento offline explícito para binarios (no encolar binario en sync JSON; bloquear subida sin conexión con mensaje claro).
+- [ ] [P1] Mostrar estado (`procesando`, `rechazado`, `listo`) y motivo cuando aplique, y póster efectivo (manual o automático) antes de reproducir en la ficha del cortometraje.
+- [ ] [P1] Elegir librería de reproductor compatible con web/desktop/móvil (evaluar `media_kit`/`video_player` según soporte real del proyecto).
+- [ ] [P1] Localización ARB: añadir claves nuevas en todos los idiomas (`frontend/assets/l10n/`) y mantener paridad.
+- [ ] [P1] No exponer secretos de bucket completos en UI ni en frontend; mostrar solo estado «configurado» y permitir rotación/actualización segura.
+- [ ] [P1] Definir en backend el estado de setup (`setup_completed` o equivalente) persistido en BD/configuración con `AppSetting`, como fuente de verdad.
+- [ ] [P1] Regenerar `API` generada (`python tools/gen_api.py --all`) cuando cambien endpoints/contratos; ejecutar la puerta de calidad (`ruff check . && ruff format --check .`, `pytest`, `flutter analyze`, `flutter test`).
 
-## 1. Modelo de datos y migraciones (backend)
-- [ ] Diseñar modelo de estado de vídeo (mínimo): `pending_upload` / `uploaded` / `processing` / `ready` / `rejected` / `failed`, más motivo de rechazo/error.
-- [ ] Añadir metadatos técnicos del vídeo (almacenados en BD): storage backend (`local|s3|azure|r2`), key/ruta interna, mime, tamaño, duración, resolución, codec, checksum, tamaño/duración tras transcode, fecha de procesamiento.
-- [ ] Añadir campos de visibilidad/publicación: `video_visibility` (p. ej. `private|public`) y auditoría de quién lo cambió (`creator`/organización) según permisos existentes.
-- [ ] Añadir soporte de póster/miniatura del vídeo: `poster_url` (o asset asociado) subido manualmente por cineasta/concursante; si no se aporta, permitir generación automática en el worker.
-- [ ] Añadir referencia de “vídeo activo” del cortometraje (y conservar histórico si se decide) para poder reemplazar sin romper enlaces.
-- [ ] Crear migración Alembic (compatible SQLite/MariaDB) y actualizar modelos/schemas (`backend/app/models/`, `backend/app/schemas/`, `app.enums` si aplica).
-- [ ] Definir estrategia para `video_url` existente: compatibilidad temporal (URL externa/legada) + migración progresiva al nuevo esquema.
+## P2 — Media (días, migración acotada o coordinación backend/frontend)
+- [ ] [P2] Diseñar modelo de estado de vídeo (mínimo): `pending_upload` / `uploaded` / `processing` / `ready` / `rejected` / `failed`, más motivo de rechazo/error.
+- [ ] [P2] Añadir campos de visibilidad/publicación: `video_visibility` (`private|public`) y auditoría de quién lo cambió (`creator`/organización) según permisos existentes.
+- [ ] [P2] Añadir soporte de póster/miniatura del vídeo: `poster_url` (o asset asociado) subido manualmente por cineasta/concursante.
+- [ ] [P2] Crear migración Alembic (compatible SQLite/MariaDB) y actualizar modelos/schemas (`backend/app/models/`, `backend/app/schemas/`, `app.enums` si aplica).
+- [ ] [P2] Exponer API admin para leer/actualizar políticas de vídeo (validada, con permisos admin/organización).
+- [ ] [P2] Crear abstracción de storage (`StorageBackend`): put, get/stream, delete, exists, generar referencia interna; implementar adaptador local con ruta configurable y estructura por entidad (`videos/<shortfilm_id>/<asset_id>/...`).
+- [ ] [P2] Asegurar borrado/retención: al reemplazar vídeo o borrar cortometraje, eliminar o marcar para limpieza el objeto antiguo (local/bucket).
+- [ ] [P2] Sustituir acceso público directo a binarios por acceso controlado: endpoint de streaming/descarga autorizado y tokens de acceso de corta vida (firmados, con expiración, alcance por vídeo/asset).
+- [ ] [P2] Implementar reglas de visibilidad `private` (creador, organización/admin) y `public` (token público de corta vida o modo controlado por política), activables por creador u organización.
+- [ ] [P2] Validar permisos en backend para: subir, procesar, ver estado, reproducir, publicar/despublicar, reemplazar, borrar; no filtrar URLs internas/firmadas como identificadores permanentes.
+- [ ] [P2] Póster manual: validar, sanear y almacenar como asset asociado; publicación del resultado: mover/copiar al storage definitivo y actualizar estado a `ready` limpiando temporales.
+- [ ] [P2] Contratos API: inicio/subida de vídeo (devuelve asset/job en estado inicial), estado de procesamiento (polling/UI), URL/token de reproducción, cambio de visibilidad, póster manual y ajuste de endpoints de shortfilm (estado, póster efectivo, sin rutas internas sensibles).
+- [ ] [P2] Servicio en `frontend/lib/services/api_service.dart` para subida con progreso y manejo de errores, consulta de estado y solicitud de token/URL.
+- [ ] [P2] UI de crear/editar cortometraje: selector opcional de póster (previsualización, reemplazar/quitar), acción de reemplazar/quitar vídeo y control de visibilidad para creador/organización con permiso.
+- [ ] [P2] Pantalla de detalle: integrar reproductor cuando el vídeo esté `ready` y haya URL/token válido; listado de cortometrajes: indicador de «vídeo disponible/procesando» y póster efectivo (sin reproducción en grid).
+- [ ] [P2] Backend y frontend admin: endpoints y sección «Vídeo/Media» para habilitar subida, tamaño/duración máximas, formatos/codecs, visibilidad por defecto, quién puede publicar, TTL de token, modo de acceso, storage activo y parámetros de criba (sin secretos en UI).
+- [ ] [P2] Actualizar `docker-compose.yml` (dev/prod) con volúmenes/rutas y variables de entorno de vídeo/storage; ajustar proxy/nginx (`client_max_body_size`, timeouts).
+- [ ] [P2] Tests frontend (flutter test): modelo/estado de vídeo, UI de subida/estado/visibilidad, reproductor, errores y token expirado.
+- [ ] [P2] Documentar en `docs/es/` canónico, réplicas `docs/<idioma>/` y README correspondientes (skill `docs-i18n-sync`): API de vídeo, estados, tokens/visibilidad, configuración admin, storage, Docker/volúmenes, worker ffmpeg/aceleración, límites y troubleshooting.
+- [ ] [P2] Exponer endpoints admin para consultar estado de setup y guardar configuración por secciones (idempotente), permitir «omitir por ahora» en pasos no críticos sin activar configuraciones sensibles sin validación, y registrar auditoría de cambios sensibles.
 
-## 2. Configuración y políticas (backend + admin)
-- [ ] Añadir configuración en `backend/app/config.py` / `.env.example`: ruta base media, backend de storage, credenciales/bucket, TTL de token, límites (tamaño/duración/resolución/bitrate), formatos admitidos, preset ffmpeg, marca de agua, modo de procesamiento.
-- [ ] Definir políticas por defecto seguras (privado por defecto, límites conservadores, tipos permitidos explícitos).
-- [ ] Exponer API admin para leer/actualizar políticas de vídeo (validada, con permisos admin/organización según modelo actual).
-- [ ] Registrar auditoría de cambios de políticas sensibles (quién, cuándo, valor anterior/nuevo) si encaja con el sistema actual.
-- [ ] Documentar claves de configuración y valores por entorno.
-
-## 3. Almacenamiento (local + buckets)
-- [ ] Crear abstracción de storage (`StorageBackend`) con operaciones: put, get/stream, delete, exists, generar referencia interna; implementación local primero.
-- [ ] Implementar adaptador local con ruta configurable (no hardcodear `uploads/`), estructura por entidad (`videos/<shortfilm_id>/<asset_id>/...`).
-- [ ] Implementar adaptadores de bucket externo: AWS S3, Azure Blob, Cloudflare R2 (S3-compatible); selección por configuración.
-- [ ] Normalizar manejo de claves/rutas (sin path traversal, nombres seguros, sin colisiones).
-- [ ] Asegurar borrado/retención: al reemplazar vídeo o borrar cortometraje, eliminar o marcar para limpieza el objeto antiguo (local/bucket).
-- [ ] Añadir tarea de reconciliación/limpieza de huérfanos (dry-run + ejecución) para storage local y bucket.
-
-## 4. Control de acceso, tokens y visibilidad
-- [ ] Sustituir acceso público directo a binarios por acceso controlado:
-  - [ ] Endpoint de streaming/descarga autorizado que valide permisos o token.
-  - [ ] Tokens de acceso de corta vida (firmados, con expiración, alcance por vídeo/asset, no reutilizables fuera de ventana).
-- [ ] Implementar reglas de visibilidad:
-  - [ ] `private`: solo usuarios autorizados (creador, roles de organización/admin con permiso) mediante token/sesión válida.
-  - [ ] `public`: accesible para reproducción pública (token público de corta vida o modo público controlado por política), activable por creador u organización.
-- [ ] Validar permisos en backend para: subir, procesar, ver estado, reproducir, publicar/despublicar, reemplazar, borrar.
-- [ ] Asegurar que URLs internas/firmadas no se filtren como identificadores permanentes; el frontend debe solicitar URL/token de reproducción vigente.
-- [ ] Añadir rate limit específico a endpoints de emisión de token/streaming según riesgo.
-
-## 5. Pipeline de procesamiento asíncrono (ffmpeg)
-- [ ] Definir arquitectura de worker independiente para vídeo (cola + estados + reintentos con límite/backoff).
-- [ ] Implementar ingesta en dos pasos: subida de binario a zona de cuarentena/entrada + encolado de job de procesamiento; no marcar como “listo” hasta pasar la criba.
-- [ ] Criba (validación técnica) con `ffprobe/ffmpeg`:
-  - [ ] Verificar contenedor/codec/streams, duración, resolución, bitrate, fps, tamaño y coherencia real del archivo.
-  - [ ] Rechazar contenido que no cumpla parámetros de política (estado `rejected` con motivo).
-- [ ] Recodificación:
-  - [ ] Generar versión normalizada (p. ej. MP4 H.264/AAC) según preset configurable.
-  - [ ] Generar metadatos técnicos finales (duración/resolución/codec/tamaño).
-- [ ] Marca de agua opcional:
-  - [ ] Soportar watermark de imagen/texto configurable (posición, opacidad, margen) por política.
-  - [ ] Aplicar en salida recodificada cuando esté habilitado.
-- [ ] Póster/miniatura:
-  - [ ] Si el usuario aporta póster manual, validarlo, sanearlo y almacenarlo como asset asociado.
-  - [ ] Si no hay póster manual, generar uno automático desde el vídeo (frame representativo) como fallback configurable.
-- [ ] Publicación del resultado:
-  - [ ] Mover/copiar asset procesado al storage definitivo (local/bucket).
-  - [ ] Actualizar estado a `ready` y limpiar temporales.
-- [ ] Manejo de fallos: reintentos seguros, timeout, limpieza de temporales, logs estructurados, idempotencia por job/asset.
-- [ ] Decisión de despliegue ffmpeg (recomendada): incluir `ffmpeg` en imagen backend para utilidades básicas/validación ligera y ejecutar el pipeline en **servicio worker separado** (`video-worker`) con la misma base de código/config; permite escalar y habilitar aceleración por hardware (montaje de dispositivo/GPU) sin cargar la API.
-
-## 6. API backend (contratos)
-- [ ] Endpoint de inicio/subida de vídeo (autenticado, autorizado) que devuelva asset/job en estado inicial (no reproducción pública inmediata).
-- [ ] Endpoint de estado de procesamiento del vídeo (para polling/UI).
-- [ ] Endpoint para obtener URL/token de reproducción (resuelve visibilidad/permisos y TTL).
-- [ ] Endpoint para cambiar visibilidad (creador/organización) con validación de permisos.
-- [ ] Endpoint para subir/reemplazar/quitar póster manual del cortometraje (opcional, autorizado al creador/organización).
-- [ ] Endpoint para reemplazar/eliminar vídeo asociado al cortometraje (dispara limpieza de storage).
-- [ ] Ajustar endpoints de shortfilm para exponer estado de vídeo, póster efectivo y campos necesarios al frontend (sin exponer rutas internas sensibles).
-- [ ] Mantener compatibilidad con `video_url` legado/externo si se decide conservarla.
-- [ ] Actualizar OpenAPI/docs API (`python tools/gen_api.py --all` cuando se implemente).
-
-## 7. Frontend (Flutter)
-- [ ] Añadir método de servicio para subida de vídeo con progreso y manejo de errores (`frontend/lib/services/api_service.dart`), incluyendo consulta de estado y solicitud de token/URL de reproducción.
-- [ ] UI de crear/editar cortometraje (`frontend/lib/screens/create_shortfilm_screen.dart`, `frontend/lib/screens/shortfilm_profile_screen.dart`):
-  - [ ] Selector de archivo de vídeo, subida, barra/progreso, estado de procesamiento, errores de criba.
-  - [ ] Selector opcional de póster/miniatura aportado por el cineasta/concursante (previsualización, reemplazar/quitar); si no aporta, usar el póster automático cuando exista.
-  - [ ] Acción de reemplazar/quitar vídeo.
-  - [ ] Control de visibilidad (privado/público) visible solo a creador/organización con permiso.
-  - [ ] Mantener campo URL externa solo si se mantiene compatibilidad (etiquetado claramente).
-- [ ] Pantalla de detalle:
-  - [ ] Mostrar estado (`procesando`, `rechazado`, `listo`) y motivo cuando aplique.
-  - [ ] Mostrar póster efectivo (manual o automático) antes de reproducir.
-  - [ ] Integrar reproductor cuando el vídeo esté `ready` y haya URL/token válido.
-- [ ] Reproductor (nuevo widget en `frontend/lib/widgets/`):
-  - [ ] Elegir librería compatible con web/desktop/móvil (evaluar `media_kit`/`video_player` según soporte real del proyecto).
-  - [ ] Controles básicos, fullscreen, loading/error, accesibilidad (Semantics/tooltip/teclado), sin autoplay.
-  - [ ] Gestión correcta de dispose/controller y refresco de token expirado.
-- [ ] Listado de cortometrajes: no reproducir en grid; mostrar indicador de “vídeo disponible/procesando” y usar póster/miniatura efectiva.
-- [ ] Localización ARB: añadir claves nuevas en todos los idiomas (`frontend/assets/l10n/`) y mantener paridad.
-- [ ] Offline: definir comportamiento explícito para binarios (no encolar binario en sync JSON; bloquear subida sin conexión con mensaje claro o cola de uploads separada en fase posterior).
-
-## 8. Panel de administración (frontend + backend)
-- [ ] Backend: endpoints de configuración de políticas de vídeo (lectura/actualización) con validación y permisos admin.
-- [ ] Frontend admin: sección “Vídeo/Media” en panel admin para ajustar políticas:
-  - [ ] habilitar/deshabilitar subida, tamaño/duración máximas, formatos/codecs permitidos,
-  - [ ] visibilidad por defecto y quién puede publicar,
-  - [ ] TTL de token y modo de acceso,
-  - [ ] storage activo (local/bucket) y parámetros no secretos/estado de configuración,
-  - [ ] activación de recodificación y watermark (imagen/posición/opacidad/texto según diseño),
-  - [ ] parámetros de criba.
-- [ ] No exponer secretos de bucket completos en UI; permitir indicar “configurado”/actualizar credenciales por canal seguro.
-- [ ] Mostrar estado de salud del procesamiento (worker/ffmpeg/storage) en admin.
-
-## 9. Docker, despliegue y operaciones
-- [ ] Definir y documentar rutas de volúmenes para media:
-  - [ ] dev: montaje consistente para `uploads`/media temporal.
-  - [ ] prod: volumen persistente para media y temporales de procesamiento (no usar capa efímera).
-- [ ] Actualizar `docker-compose.yml` (dev/prod) con volúmenes/rutas y variables de entorno de vídeo/storage.
-- [ ] Añadir servicio `video-worker` (perfil dev/prod según necesidad) para procesamiento asíncrono con ffmpeg; API encola y worker consume.
-- [ ] Mantener `ffmpeg` en imagen donde se necesite; para worker permitir opción de aceleración hardware (documentar `devices`/runtime/GPU passthrough) sin acoplarla a la API.
-- [ ] Ajustar proxy/nginx para tamaño máximo de subida y rutas de streaming si aplica (`client_max_body_size`, timeouts).
-- [ ] Añadir healthchecks/observabilidad básica del worker (cola pendiente, jobs fallidos, último procesado).
-
-## 10. Seguridad y cumplimiento
-- [ ] Validar magic bytes + estructura real con ffprobe (no confiar en extensión/MIME declarado).
-- [ ] Mantener sanitizado de metadatos y aislamiento de temporales.
-- [ ] Limitar tasa de subidas/emisión de tokens/streaming.
-- [ ] Evitar path traversal y nombres predecibles; no registrar tokens en logs.
-- [ ] Revisar privacidad GDPR: tokens con TTL, acceso mínimo, borrado efectivo al eliminar/reemplazar, trazabilidad de publicación.
-- [ ] Definir política para URLs externas (si se mantienen): validar esquema y no tratarlas como asset gestionado interno.
-- [ ] Seguimiento dependencias: actualizar `pillow` cuando exista versión > `13.0.0` que cierre las alertas Dependabot abiertas (#55/#56, `ImageMath`); mientras tanto, mantener el uso limitado a sanitizado de imagen (sin `ImageMath` sobre entrada no confiable).
-
-## 11. Pruebas y calidad (al implementar)
-- [ ] Backend (pytest): upload, criba, rechazo por parámetros, transcode/watermark (mock ffmpeg), tokens TTL/alcance, visibilidad pública/privada, permisos creador/organización, reemplazo/borrado limpia storage, adaptadores local/bucket (mock).
-- [ ] Frontend (flutter test): modelo/estado de vídeo, UI de subida/estado/visibilidad, reproductor (widget), manejo de errores/token expirado.
-- [ ] Integración manual e2e: subir → procesar → reproducir → publicar/despublicar → reemplazar → borrar → reiniciar contenedor/servicio y verificar persistencia.
-- [ ] Puerta de calidad: `ruff check . && ruff format --check .`, `python -m pytest tests/ -x -q --tb=short`, `flutter analyze`, `flutter test`.
-
-## 12. Documentación (mismo cambio de implementación)
-- [ ] Actualizar `docs/es/` canónico y réplicas `docs/<idioma>/` + README correspondientes (skill `docs-i18n-sync`).
-- [ ] Documentar: API de vídeo, estados, tokens/visibilidad, configuración admin, storage local/bucket, rutas Docker/volúmenes, worker ffmpeg/aceleración, límites y troubleshooting.
-- [ ] Regenerar `API` generada si cambian endpoints/contratos.
-- [ ] Actualizar `.env.example` y notas de despliegue sin incluir secretos.
-
-## 13. Asistente de primera ejecución / configuración del servidor (admin)
-- [ ] Definir en backend el estado de setup (`setup_completed` o equivalente) persistido en BD/configuración, como fuente de verdad (no solo estado local del cliente).
-- [ ] Exponer endpoints admin para consultar estado de setup y guardar configuración por secciones (idempotente, reejecutable desde panel).
-- [ ] Crear wizard en frontend admin que se active al iniciar sesión de administrador cuando el setup esté incompleto; también accesible desde “Configuración del servidor”.
-- [ ] Incluir pasos mínimos: instancia (`PUBLIC_BASE_URL`/entorno), seguridad básica, media/vídeo (storage, rutas/volumen, tokens, visibilidad por defecto, límites, criba/transcode/watermark, ffmpeg/worker), bucket externo opcional, resumen.
-- [ ] Añadir comprobaciones previas (preflight): storage escribible, ffmpeg/ffprobe disponible, credenciales de bucket válidas, emisión/validación de token, parámetros mínimos correctos.
-- [ ] Permitir “omitir por ahora” en pasos no críticos; no permitir activar configuraciones sensibles sin validación (p. ej. bucket o vídeo público).
-- [ ] No exponer secretos en frontend; mostrar solo estado “configurado” y permitir rotación/actualización segura.
-- [ ] Registrar auditoría de cambios de configuración sensible y mantener acceso restringido a admin/rol autorizado.
-
-## Orden recomendado de ejecución
-- [ ] Fase A: modelo/config/storage local + tokens/visibilidad (backend).
-- [ ] Fase B: worker de criba/transcode/watermark + estados.
-- [ ] Fase C: API frontend + UI subida/estado/admin.
-- [ ] Fase D: reproductor + pulido UX/accesibilidad.
-- [ ] Fase E: adaptadores bucket + hardening Docker/ops + docs/tests finales.
-- [ ] Fase F (transversal): asistente de primera ejecución/configuración admin y comprobaciones preflight (puede avanzarse en paralelo desde Fase A).
+## P3 — Difícil (semanas, nueva infra o subsistema)
+- [ ] [P3] Añadir metadatos técnicos del vídeo en BD: storage backend (`local|s3|azure|r2`), key/ruta interna, mime, tamaño, duración, resolución, codec, checksum, tamaño/duración tras transcode, fecha de procesamiento.
+- [ ] [P3] Añadir referencia de «vídeo activo» del cortometraje (y conservar histórico si se decide) para reemplazar sin romper enlaces.
+- [ ] [P3] Implementar adaptadores de bucket externo (AWS S3, Azure Blob, Cloudflare R2 S3-compatible) seleccionables por configuración; añadir reconciliación/limpieza de huérfanos (dry-run + ejecución) para storage local y bucket.
+- [ ] [P3] Arquitectura de worker independiente para vídeo (cola + estados + reintentos con límite/backoff) e ingesta en dos pasos: cuarentena/entrada + encolado, sin marcar «listo» hasta pasar la criba.
+- [ ] [P3] Criba con `ffprobe/ffmpeg`: contenedor/codec/streams, duración, resolución, bitrate, fps, tamaño y coherencia real (magic bytes + estructura); rechazar por política con estado `rejected` y motivo.
+- [ ] [P3] Recodificación a versión normalizada (MP4 H.264/AAC) según preset, con metadatos técnicos finales; marca de agua opcional de imagen/texto (posición, opacidad, margen) aplicada a la salida.
+- [ ] [P3] Póster automático desde un frame representativo como fallback configurable; manejo de fallos (reintentos seguros, timeout, limpieza de temporales, logs estructurados, idempotencia por job/asset).
+- [ ] [P3] Endpoint para reemplazar/eliminar vídeo asociado al cortometraje (dispara limpieza de storage).
+- [ ] [P3] UI completa de crear/editar cortometraje: selector de archivo, subida con barra/progreso, estado de procesamiento y errores de criba.
+- [ ] [P3] Reproductor (widget en `frontend/lib/widgets/`): controles básicos, fullscreen, loading/error, accesibilidad (Semantics/tooltip/teclado), sin autoplay, dispose/controller y refresco de token expirado.
+- [ ] [P3] Admin: activación de recodificación y watermark (imagen/posición/opacidad/texto) y estado de salud del procesamiento (worker/ffmpeg/storage).
+- [ ] [P3] Añadir servicio `video-worker` (dev/prod), opción de aceleración hardware (`devices`/runtime/GPU passthrough) y healthchecks/observabilidad (cola pendiente, jobs fallidos, último procesado).
+- [ ] [P3] Seguimiento de dependencias: actualizar `pillow` cuando exista versión > `13.0.0` que cierre las alertas Dependabot abiertas (#55/#56, `ImageMath`); mantener el uso limitado a sanitizado de imagen (sin `ImageMath` sobre entrada no confiable).
+- [ ] [P3] Backend (pytest): upload, criba, rechazo por parámetros, transcode/watermark (mock ffmpeg), tokens TTL/alcance, visibilidad, permisos, reemplazo/borrado limpia storage, adaptadores (mock); e integración manual e2e (subir → procesar → reproducir → publicar/despublicar → reemplazar → borrar → reiniciar y verificar persistencia).
+- [ ] [P3] Asistente de primera ejecución en frontend admin (se activa con setup incompleto y accesible desde «Configuración del servidor»), con pasos mínimos (instancia, seguridad, media/vídeo, bucket opcional, resumen) y comprobaciones previas (storage escribible, ffmpeg/ffprobe, credenciales de bucket, emisión/validación de token, parámetros mínimos).
 
 ## Criterios de aceptación
 - [ ] Un usuario autorizado puede subir un vídeo; el binario no se publica sin pasar criba/procesado.

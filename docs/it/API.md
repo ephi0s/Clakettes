@@ -178,6 +178,8 @@ Tutti i caricamenti restituiscono un percorso relativo `/uploads/<cartella>/<fil
 | GET | `/api/attendees/{attendee_id}` | sì |
 | PUT | `/api/attendees/{attendee_id}` | sì |
 | POST | `/api/attendees/{attendee_id}/check-in` | sì |
+| GET | `/api/attendees/{attendee_id}/ticket` | sì |
+| POST | `/api/events/{event_id}/check-in` | sì |
 | GET | `/api/events/{event_id}/attendees/counts` | no |
 | GET | `/api/events/{event_id}/attendees/export/csv` | sì |
 | DELETE | `/api/attendees/{attendee_id}` | sì |
@@ -551,6 +553,16 @@ Tutti i caricamenti restituiscono un percorso relativo `/uploads/<cartella>/<fil
 | POST | `/api/role-conflicts` | sì (admin) |
 | DELETE | `/api/role-conflicts/{conflict_id}` | sì (admin) |
 | GET | `/api/roles/{role_id}/check-conflicts` | opzionale |
+
+## `rooms` → `/api`
+
+| Metodo | Percorso | Auth |
+|---|---|---|
+| GET | `/api/rooms` | no |
+| GET | `/api/rooms/{room_id}` | no |
+| POST | `/api/rooms` | sì |
+| PUT | `/api/rooms/{room_id}` | sì |
+| DELETE | `/api/rooms/{room_id}` | sì |
 
 ## `search` → `/api/search`
 

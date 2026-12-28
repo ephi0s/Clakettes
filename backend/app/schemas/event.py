@@ -4,6 +4,44 @@ from typing import Literal, Optional
 from .common import PageBase
 from app.enums import AttendeeStatus, ReservationStatus, ScreeningStatus, ScreeningAnnotation, SeatStatus
 
+
+class RoomBase(BaseModel):
+    name: str
+    venue: str | None = None
+    capacity: int | None = None
+    layout: str | None = None
+    accessibility: str | None = None
+    is_template: bool = False
+    is_active: bool = True
+    metadata_json: str | None = None
+
+
+class RoomCreate(RoomBase):
+    festival_id: int | None = None
+
+
+class RoomUpdate(BaseModel):
+    name: str | None = None
+    venue: str | None = None
+    capacity: int | None = None
+    layout: str | None = None
+    accessibility: str | None = None
+    is_template: bool | None = None
+    is_active: bool | None = None
+    metadata_json: str | None = None
+
+
+class RoomResponse(RoomBase):
+    id: int
+    festival_id: int | None = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class RoomPage(PageBase):
+    items: list[RoomResponse]
+
+
 SeatStatusValue = Literal[tuple(s.value for s in SeatStatus)]
 AttendeeStatusValue = Literal[tuple(s.value for s in AttendeeStatus)]
 ReservationStatusValue = Literal[tuple(s.value for s in ReservationStatus)]
@@ -19,6 +57,7 @@ class EventBase(BaseModel):
     end_date: datetime | None = None
     location: str | None = None
     venue: str | None = None
+    room_id: int | None = None
     venue_latitude: float | None = None
     venue_longitude: float | None = None
     has_external_page: bool = False
@@ -48,6 +87,7 @@ class EventUpdate(BaseModel):
     end_date: datetime | None = None
     location: str | None = None
     venue: str | None = None
+    room_id: int | None = None
     venue_latitude: float | None = None
     venue_longitude: float | None = None
     has_external_page: bool | None = None
@@ -225,6 +265,26 @@ class EventAttendeeResponse(EventAttendeeBase):
     ticket_type: EventTicketTypeResponse | None = None
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class EventTicketCodeResponse(BaseModel):
+    attendee_id: int
+    event_id: int
+    code: str
+    status: str
+
+
+class EventCheckInRequest(BaseModel):
+    code: str
+
+
+class EventCheckInResponse(BaseModel):
+    attendee_id: int
+    event_id: int
+    status: str
+    checked_in_at: datetime | None = None
+    user_id: int | None = None
+    guest_name: str | None = None
 
 
 class EventReservationBase(BaseModel):

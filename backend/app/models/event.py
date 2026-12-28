@@ -13,11 +13,34 @@ event_visibility_roles = Table(
 )
 
 
+class Room(BaseModel):
+    """Sala reutilizable (plantilla de sala) desacoplada de los eventos.
+
+    ``festival_id`` nulo indica una sala global reutilizable por cualquier festival;
+    en caso contrario pertenece a un festival concreto.
+    """
+
+    __tablename__ = "rooms"
+
+    festival_id = Column(Integer, ForeignKey("festivals.id", ondelete="CASCADE"), nullable=True, index=True)
+    name = Column(String(200), nullable=False, index=True)
+    venue = Column(String(300), nullable=True)
+    capacity = Column(Integer, nullable=True)
+    layout = Column(Text, nullable=True)  # JSON con secciones/filas/plano
+    accessibility = Column(Text, nullable=True)
+    is_template = Column(Boolean, default=False)
+    is_active = Column(Boolean, default=True)
+    metadata_json = Column(Text, nullable=True)
+
+    events = relationship("Event", back_populates="room")
+
+
 class Event(BaseModel):
     """Evento o gala organizado dentro de un festival.
 
     Soporta control de aforo, mapa de asientos, tipos de entrada y gestión de
-    invitados/VIP. La venta de entradas usa herramientas externas; la gestión es interna.
+    invitados/VIP. El alcance acordado es ticketing propio integrado (reserva,
+    pago y acreditación por código único), pendiente de implementación.
 
     ``visibility_scope`` controla quién ve el evento en la agenda compartida.
     Cuando es ``EventVisibilityScope.ROLES``, los roles permitidos se listan en
@@ -36,6 +59,7 @@ class Event(BaseModel):
     end_date = Column(DateTime, nullable=True)
     location = Column(String(300), nullable=True)
     venue = Column(String(300), nullable=True)
+    room_id = Column(Integer, ForeignKey("rooms.id", ondelete="SET NULL"), nullable=True, index=True)
     venue_latitude = Column(Float, nullable=True)
     venue_longitude = Column(Float, nullable=True)
 
@@ -55,6 +79,7 @@ class Event(BaseModel):
     sort_order = Column(Integer, default=0)
 
     festival = relationship("Festival", back_populates="events")
+    room = relationship("Room", back_populates="events")
     ticket_types = relationship("EventTicketType", back_populates="event", cascade="all, delete-orphan")
     seats = relationship("EventSeat", back_populates="event", cascade="all, delete-orphan")
     reservations = relationship("EventReservation", back_populates="event", cascade="all, delete-orphan")
@@ -206,6 +231,7 @@ class EventAttendee(BaseModel):
     guest_email = Column(String(200), nullable=True)
     guest_phone = Column(String(50), nullable=True)
     checked_in_at = Column(DateTime, nullable=True)
+    ticket_code = Column(String(64), nullable=True, unique=True, index=True)
     notes = Column(Text, nullable=True)
 
     event = relationship("Event", back_populates="attendees")

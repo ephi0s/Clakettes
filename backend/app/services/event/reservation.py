@@ -16,6 +16,8 @@ from app.schemas.event import (
     EventReservationUpdate,
 )
 from app.services.base_service import BaseService
+from app.services.event.codes import issue_ticket_code
+from app.services.event.counters import adjust_for_reservation
 
 
 class EventReservationService(BaseService[EventReservation, EventReservationCreate, EventReservationUpdate]):
@@ -106,8 +108,11 @@ class EventReservationService(BaseService[EventReservation, EventReservationCrea
                 guest_phone=att_data.guest_phone,
                 is_hidden=att_data.is_hidden,
                 notes=att_data.notes,
+                ticket_code=issue_ticket_code(),
             )
             db.add(attendee)
+        db.flush()
+        adjust_for_reservation(db, reservation, "reserved_count", 1)
 
         db.commit()
         db.refresh(reservation)
@@ -117,6 +122,8 @@ class EventReservationService(BaseService[EventReservation, EventReservationCrea
         res = self.get(db, reservation_id)
         if not res or res.status != "pending":
             return None
+        adjust_for_reservation(db, res, "reserved_count", -1)
+        adjust_for_reservation(db, res, "sold_count", 1)
         res.status = "confirmed"
         res.confirmed_at = datetime.now(timezone.utc)
         db.commit()
@@ -127,8 +134,15 @@ class EventReservationService(BaseService[EventReservation, EventReservationCrea
         res = self.get(db, reservation_id)
         if not res or res.status == "cancelled":
             return None
+        if res.status == "confirmed":
+            adjust_for_reservation(db, res, "sold_count", -1)
+        elif res.status == "pending":
+            adjust_for_reservation(db, res, "reserved_count", -1)
         res.status = "cancelled"
         res.cancelled_at = datetime.now(timezone.utc)
+        db.query(EventAttendee).filter(EventAttendee.reservation_id == res.id).update(
+            {"status": "cancelled"}, synchronize_session=False
+        )
         seat_ids = [att.seat_id for att in res.attendees if att.seat_id]
         if seat_ids:
             db.query(EventSeat).filter(EventSeat.id.in_(seat_ids)).update(
